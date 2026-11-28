@@ -1320,6 +1320,30 @@ for _name, _face, _value, _volume in (("f12_in1.35", 12, -27 * 0.05, 2375.4048),
                            (_solid.Volume, _solid.Volume - _volume if _value < 0
                             else _solid.Volume + _volume))
 
+# Sec 119: the stadium of sec 85, a fillet of its top removed, where the
+# walls close over it. Pieces of the removed fillet and scraps of the tubes
+# hang on the hollow by edges of three faces, and unwinding them took the
+# hollow along or left them on: refused. After such a refusal the hollow is
+# taken out of the glued offset faces by itself -- the removed face's pieces
+# dropped, every face with a free edge peeled off -- and the solid is the
+# part's skin and that hollow. Refused before, but face 7 at +1.4; an end
+# fillet (7, 9) has the volume of the other end, a side fillet (3, 10) that
+# of the other side.
+for _name, _face, _value, _volume in (("f7_out1.25", 7, 25 * 0.05, 1551.0504),
+                                      ("f7_out1.4", 7, 28 * 0.05, 1769.9430),
+                                      ("f7_in1.2", 7, -24 * 0.05, 1090.5130),
+                                      ("f7_in1.35", 7, -27 * 0.05, 1199.4659),
+                                      ("f9_out1.3", 9, 26 * 0.05, 1623.2871),
+                                      ("f9_out1.45", 9, 29 * 0.05, 1844.3780),
+                                      ("f9_in1.25", 9, -25 * 0.05, 1127.5126),
+                                      ("f3_out1.2", 3, 24 * 0.05, 1474.3689),
+                                      ("f3_out1.4", 3, 28 * 0.05, 1765.4923),
+                                      ("f10_out1.5", 10, 30 * 0.05, 1915.4047)):
+    _solid = _probe1.SHAPES["stadium"]()
+    _sealed_at_level5_case("stadium_%s_hollow_alone" % _name, _solid, _face, _value,
+                           (_solid.Volume, _solid.Volume - _volume if _value < 0
+                            else _solid.Volume + _volume))
+
 # Sec 101: a plate with a slot, the rounded end of the slot removed. The end
 # is half a cylinder, and the one that lies across the cylinder's seam runs
 # from -pi/2 to pi/2 once the two halves the seam cut are one face again. The
@@ -3513,7 +3537,9 @@ def _holds_its_shape_cases():
     side = [i + 1 for i, f in enumerate(stadium.Faces)
             if "Cylinder" in str(f.Surface) and f.BoundBox.ZMin > 6][0]
     own_refusal_case("stadium_end_fillet_out1.15_refused", stadium, [end], 1.15)
-    own_refusal_case("stadium_side_fillet_out1.4_refused", stadium, [side], 1.4)
+    # The side fillet up to level 4: from level 5 it has the answer of sec 119.
+    own_refusal_case("stadium_side_fillet_out1.4_refused", stadium, [side], 1.4,
+                     False, 0, min(FIX_LEVEL, 4))
 
 
 _holds_its_shape_cases()

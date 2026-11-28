@@ -7107,6 +7107,85 @@ level 5: 48.56, 49.39, 49.61 s before and 50.04, 49.27, 49.03 s now (load
 single shell too and cost 4 % (49.17, 49.45, 49.10 before; 51.64, 51.42,
 50.85): two volumes now where the result is two shells, nothing else.
 
+## The hollow taken out by itself (level 5, 2026-11-29, sec 119)
+
+The stadium of sec 85 (30 x 10 x 8, its top edge filleted 1.5), one fillet
+of the top removed. From about 1.2 the tubes round the fillet's edges
+cover it whole and the answer is as in sec 117 and 118: the part's skin,
+the fillet in it, and a hollow of its own. The scan had it refused at 27
+of the values where the walls close: an end fillet (faces 7 and 9) in
+islands among made values (+1.25 to +1.35, +1.45, -1.2, -1.25, -1.35 on
+face 7; one less on face 9), a side fillet (faces 3 and 10) at every value
+outward from 1.2.
+
+**The cause.** The hollow's faces are all there among the offset's faces
+when they are glued. But the loops also cut the removed fillet by the
+tubes' lines on it -- differently at one end than at the other, as
+comparisons below any tolerance fall -- and the fillet's pieces, with
+scraps of the tubes between them, hang on the hollow by edges of three
+faces. Unwinding them (the faces with a free edge, one after the other)
+either takes the hollow along or leaves them on, and every attempt is
+refused. The end fillet's made values are those where the pieces happen to
+come off. Found by the method of sec 118: a made and a refused thickness
+side by side, the shapes of each stage written out and compared.
+
+**The fix** (`MakeCoveredThickSolid`). From fix level 5, after a refusal,
+with one face removed, the Arc join, and the tubes covering the face (the
+test of sec 117: every edge of the face tangent to its neighbour, no point
+of the face farther from its edges than 0.99 of the thickness), the thick
+solid is asked once more and the hollow taken out of the glued offset
+faces by itself: the removed face's own pieces dropped, then every face
+with a free edge, until none has one. What is left has to be closed shells
+with no edge on more than two faces, or nothing is made. The solid is the
+part's skin with them for voids -- outward the one shell, larger than the
+part, with the part's skin for its void. The result has to be valid.
+
+**The measure.** On two values the kernel makes without it, the same
+construction on the shapes written out gives the kernel's volume (face 7
+at +1.2 1479.5268, at -1.3 1163.8262). Each newly made value has the
+volume of the mirror face (7 and 9, 3 and 10) and lies on the line of the
+values beside it: face 3 outward 1333.0226 at 1.1, then 1474.3689,
+1546.0911, 1618.5093, 1691.6391, 1765.4923, 1840.0783, 1915.4047 from 1.2
+to 1.5, steps of 71.7 to 75.3. Against the offset of the whole stadium
+less the stadium (1789.3542 at 1.4), by booleans: a made result lies
+wholly in it and nowhere in the part, and what it lacks is over the
+removed fillet only (23.8619 for face 3 at +1.4, 19.4113 for face 7; the
+kernel's own answer for face 7 at +1.2 lacks 19.2821 the same way).
+
+**The cases** (`run_tests.py`): ten, `stadium_*_hollow_alone`, two closed
+shells of the part's volume and the hollow's. `stadium_side_fillet_out1.4_
+refused` of sec 86 is asked at level 4 at most: from level 5 it is one of
+the answers here, 1765.4923 where the wrong answer refused there was
+6157.8056.
+
+**Left refused** in the stadium's scan: +1.15 on the four faces and -1.15
+on face 9 (the tubes do not cover the fillet yet: half its arc is 1.178),
+and -1.5 (the thickness is the fillet's radius).
+
+**Results.** The scan at level 5: 27 refused runs made (13296 of 13440
+made, 144 refused, 24 islands; 13269, 171 and 28 before), no made value
+moved. Nothing else differs.
+
+**Validation** (on Linux): thickness PASS=1140 at levels 0, 4 and 5 and at
+5 with every input frozen; on the libraries before, nine of the ten new
+cases fail (refused) and nothing else differs -- the tenth, face 7 at
++1.4, was made before with the same volume and is here for the values
+beside it. With the kernel change and the tests
+before these cases: thickness at levels 0, 3 frozen, 4 and 5 and at 5
+frozen every case line as before but the one of sec 86 above; boolean
+114, draft 105, fillet 984 + 1 XFAIL, each the same frozen; the corpus at
+levels 0, 4 and 5, the sweep at 0 and 5, the probe at 0 and 5 and turned,
+the bench and the NURBS bench: no line differing; the scans at level 0 as
+before, at level 5 the 27 runs above. FreeCAD's Python suite 4388 OK
+(FreeCAD branch OcctFix at 67936c97e3, not main). Not run: macOS.
+
+**The cost**, old and new by turns (another job on one core throughout):
+the thickness bench of 896 runs at level 5 51.97, 52.45, 52.30 s before
+and 52.51, 52.58, 52.38 s now; the cup's scan 1.70, 1.69, 1.72 and 1.73,
+1.72, 1.72; the corpus at level 5 469.8, 472.7 s before and 473.6, 468.8
+now, at level 4 439.0, 480.3 and 439.4, 431.8. The extra attempt is made
+only after a refusal where the tubes cover the one removed face.
+
 ## Determinism cases (intersection mode, Arc join)
 
 `arc_inter_boss_same_every_run`, `arc_inter_lbox_same_every_run`,
