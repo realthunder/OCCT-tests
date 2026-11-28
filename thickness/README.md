@@ -7158,13 +7158,46 @@ refused` of sec 86 is asked at level 4 at most: from level 5 it is one of
 the answers here, 1765.4923 where the wrong answer refused there was
 6157.8056.
 
-**Left refused** in the stadium's scan: +1.15 on the four faces and -1.15
-on face 9 (the tubes do not cover the fillet yet: half its arc is 1.178),
-and -1.5 (the thickness is the fillet's radius).
+**Left refused** in the stadium's scan after this: +1.15 on the four faces
+and -1.15 on face 9, made by the follow-up below, and -1.5 (the thickness
+is the fillet's radius).
+
+**Follow-up, the same day: 1.15.** Face 7 was made at 1.15 inward and its
+mirror, face 9, refused, in a band of at least 1e-6 either side; outward
+all four fillets were refused there. The answer is two shells from 1.15
+(one, with a slit, at 1.14: the farthest point of the fillet is 1.1481
+from its edges, the chord of half its arc), but the attempt above was not
+made: its entry test is that of sec 117, 0.99 of the thickness, and 1.1481
+is more than 1.1385. For this attempt the test is the thickness itself
+now; the test of sec 117, which changes a made answer, is as it was. The
+five runs are made, each with its mirror's volume and in step with the
+values beside it (face 9 at -1.15 1052.8101 as face 7; outward 1408.7000
+on the ends between 1394.6183 at 1.14 and 1422.8108 at 1.16, 1403.3185 on
+the sides), and by booleans as above: wholly in the whole offset less the
+stadium (1428.0517), nothing in the part, 19.3517 and 24.7332 lacking over
+the removed fillet. Four cases more, `stadium_*1.15_hollow_alone`;
+`stadium_end_fillet_out1.15_refused` of sec 86 is asked at level 4 at
+most, like the side fillet's: at level 5 it is made, 1408.7000 where the
+wrong answer refused there was 5798.4033.
+
+Tried first and dropped: 1.05 of the thickness. The full gate had the five
+runs and one more, a box with its uprights filleted 5 and its bottom edges
+2 (`enclosure`), a bottom corner fillet removed, 1.5 inward: made with
+5711.9737 where the three other corners give 5711.9630. There the tubes
+do not cover the corner yet (farthest point 1.53) and the answer has a pit
+in the skin, 0.0107, that this construction fills: not the same answer,
+and so not made.
+
+**Open, found on the way** (in the libraries before these sections too):
+the same four corners of `enclosure` disagree with one another off the
+scan's grid, 1.52 to 1.7 inward -- at 1.52 two give 5780.2083 (a skin with
+a pit of 0.0012, the hollow 11787.4888) and two 5780.3954 (the skin whole,
+the hollow 11787.3030); the like at 1.58, 1.6, 1.62 and 1.7. Not traced.
 
 **Results.** The scan at level 5: 27 refused runs made (13296 of 13440
 made, 144 refused, 24 islands; 13269, 171 and 28 before), no made value
-moved. Nothing else differs.
+moved. Nothing else differs. With the follow-up: five more (13301 made, 139
+refused, 19 islands), the three scans at level 5 otherwise line for line.
 
 **Validation** (on Linux): thickness PASS=1140 at levels 0, 4 and 5 and at
 5 with every input frozen; on the libraries before, nine of the ten new
@@ -7177,9 +7210,16 @@ frozen every case line as before but the one of sec 86 above; boolean
 levels 0, 4 and 5, the sweep at 0 and 5, the probe at 0 and 5 and turned,
 the bench and the NURBS bench: no line differing; the scans at level 0 as
 before, at level 5 the 27 runs above. FreeCAD's Python suite 4388 OK
-(FreeCAD branch OcctFix at 67936c97e3, not main). Not run: macOS.
+(FreeCAD branch OcctFix at 67936c97e3, not main). Not run: macOS. With
+the follow-up: thickness PASS=1144 at levels 0, 4 and 5 and at 5 frozen;
+on the libraries before it the four new cases fail (refused) and nothing
+else differs; the three scans at level 5; FreeCAD's Python suite 4388 OK.
+The full gate was run with 1.05 of the thickness, not again with the
+thickness itself, which admits less: every line of it as before but the
+six runs named above.
 
-**The cost**, old and new by turns (another job on one core throughout):
+**The cost**, measured before the follow-up, which changes one threshold;
+old and new by turns (another job on one core throughout):
 the thickness bench of 896 runs at level 5 51.97, 52.45, 52.30 s before
 and 52.51, 52.58, 52.38 s now; the cup's scan 1.70, 1.69, 1.72 and 1.73,
 1.72, 1.72; the corpus at level 5 469.8, 472.7 s before and 473.6, 468.8

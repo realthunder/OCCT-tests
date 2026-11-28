@@ -1338,7 +1338,12 @@ for _name, _face, _value, _volume in (("f7_out1.25", 7, 25 * 0.05, 1551.0504),
                                       ("f9_in1.25", 9, -25 * 0.05, 1127.5126),
                                       ("f3_out1.2", 3, 24 * 0.05, 1474.3689),
                                       ("f3_out1.4", 3, 28 * 0.05, 1765.4923),
-                                      ("f10_out1.5", 10, 30 * 0.05, 1915.4047)):
+                                      ("f10_out1.5", 10, 30 * 0.05, 1915.4047),
+                                      # where the tubes only just cover the fillet
+                                      ("f9_in1.15", 9, -23 * 0.05, 1052.8101),
+                                      ("f7_out1.15", 7, 23 * 0.05, 1408.7000),
+                                      ("f3_out1.15", 3, 23 * 0.05, 1403.3185),
+                                      ("f10_out1.15", 10, 23 * 0.05, 1403.3185)):
     _solid = _probe1.SHAPES["stadium"]()
     _sealed_at_level5_case("stadium_%s_hollow_alone" % _name, _solid, _face, _value,
                            (_solid.Volume, _solid.Volume - _volume if _value < 0
@@ -3536,8 +3541,9 @@ def _holds_its_shape_cases():
     end = [i + 1 for i, f in enumerate(stadium.Faces) if "Toroid" in str(f.Surface)][0]
     side = [i + 1 for i, f in enumerate(stadium.Faces)
             if "Cylinder" in str(f.Surface) and f.BoundBox.ZMin > 6][0]
-    own_refusal_case("stadium_end_fillet_out1.15_refused", stadium, [end], 1.15)
-    # The side fillet up to level 4: from level 5 it has the answer of sec 119.
+    # Both up to level 4: from level 5 they have the answers of sec 119.
+    own_refusal_case("stadium_end_fillet_out1.15_refused", stadium, [end], 1.15,
+                     False, 0, min(FIX_LEVEL, 4))
     own_refusal_case("stadium_side_fillet_out1.4_refused", stadium, [side], 1.4,
                      False, 0, min(FIX_LEVEL, 4))
 
