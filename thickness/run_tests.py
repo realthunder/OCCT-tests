@@ -3852,6 +3852,21 @@ def issue474_coil_offset_vertex():
 
 issue474_coil_offset_vertex()
 
+
+# Sec 121: #474's helix with its second fillet, its first face removed, a
+# thick solid 0.004 of the shape's diagonal outward. A section edge came to
+# BRepOffset_Tool::OrientSection with no curve on one of its two faces and
+# was read there unlooked at: a segmentation fault, at every level, found by
+# the determinism check (../determinism). Refused now.
+def issue474_fillet002_section_without_pcurve():
+    shape = Part.read(os.path.join(HERE, "..", "draft", "sweep", "shapes",
+                                   "issue474_Fillet002.brep"))
+    own_refusal_case("issue474_fillet002_f1_out_refused_not_a_crash", shape, [1],
+                     shape.BoundBox.DiagonalLength * 0.004)
+
+
+issue474_fillet002_section_without_pcurve()
+
 # Sec 109: a shape frozen, as a FreeCAD document's value is (the TKBRep
 # Immutable flag): every case of the suite runs so in the gate too
 # (frozen_run.py). Three causes made a frozen shape refused where the same

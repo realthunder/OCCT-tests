@@ -7314,6 +7314,33 @@ cup's scan 1.68, 1.69, 1.67 and 1.68, 1.69, 1.69; the corpus at level 5
 474.9, 451.5 s before and 474.2, 450.6 now, at level 4 420.4, 417.2 and
 419.8, 422.8.
 
+## A section edge without its curve on a face: a crash (2026-11-29, sec 121)
+
+The determinism check (`../determinism`) had one case that gave no answer
+in any of its three runs: #474's helix with its second fillet
+(`../draft/sweep/shapes/issue474_Fillet002.brep`), its first face removed,
+a thick solid outward by 0.004 of the shape's diagonal. A segmentation
+fault after 1.6 s, at every fix level, and on the libraries of 2026-11-23
+and 2026-11-28 as well.
+
+**The cause.** `BRepOffset_Tool::OrientSection`, called from
+`BRepOffset_Inter3d::ContextIntByArc`, reads the section edge's curve and
+its curve on each of the two faces and uses them unlooked at; here one is
+not there. Why the edge comes without it was not looked into.
+
+**The fix.** The function throws (`Standard_ConstructionError`) where the
+edge has no curve, or none on one of the faces, or a face has no surface.
+The thick solid is refused, 1.6 s. Nothing else can change by it: where it
+throws now it read a null handle before. At every level.
+
+**The case** (`run_tests.py`): `issue474_fillet002_f1_out_refused_not_a_
+crash`. On the libraries before it ends the suite.
+
+**Validation** (on Linux): thickness PASS=1153 at levels 0 and 5, every
+other case line as before; the determinism check on the same build, 425
+cases, none differing, none without an answer. Not run: the other suites,
+the scans and the corpus (see the fix), macOS.
+
 ## Determinism cases (intersection mode, Arc join)
 
 `arc_inter_boss_same_every_run`, `arc_inter_lbox_same_every_run`,
