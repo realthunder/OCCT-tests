@@ -7325,8 +7325,25 @@ and 2026-11-28 as well.
 
 **The cause.** `BRepOffset_Tool::OrientSection`, called from
 `BRepOffset_Inter3d::ContextIntByArc`, reads the section edge's curve and
-its curve on each of the two faces and uses them unlooked at; here one is
-not there. Why the edge comes without it was not looked into.
+its curve on each of the two faces and uses them unlooked at; here none of
+the three is there.
+
+Where the edge comes from (traced the same day, after the fix): it is the
+fork's own path, not upstream's. At a vertex where a removed face's
+tangent edge ends, `BRepOffset_MakeOffset::ToContext` builds a piece of
+sphere and gives the vertex that sphere for its face image and the
+sphere's arc on the removed face for its edge image, taking the image the
+vertex had away first -- the first one. This vertex had more than one;
+with one taken away it is still bound, binding the arc throws
+(`BRepAlgo_Image::Bind`), and the failure is caught there with the sphere
+already bound. `ContextIntByArc` then finds a vertex with a face image and
+an edge image, takes the first edge image for the sphere's arc on the cap
+and has it oriented: one of the vertex's old images, an edge with no curve
+of its own and none on either face. (Upstream's own call of
+`OrientSection` in that function looks for the two curves first.)
+Left as it is: the corner is not made and the thick solid is refused,
+which the throw now says cleanly; building that corner where a vertex has
+several images is a construction of its own.
 
 **The fix.** The function throws (`Standard_ConstructionError`) where the
 edge has no curve, or none on one of the faces, or a face has no surface.
