@@ -35,3 +35,11 @@ headers, static_asserts them. On Windows (from an x64 developer prompt):
 On Linux and macOS the same with c++ (`-fsyntax-only` for the check);
 `layout_expected_linux_x86_64.h` and `layout_expected_macos_arm64.h` come from
 the probe built there against upstream.
+
+macOS arm64 (2026-11-29, conda clang 21, RelWithDebInfo, shared): the probe against
+upstream 8.0.1 b8f597c677 gave the same 121 keys as MSVC's; the check against the fork
+at the repair (4e8419cfde) passes, and against the fork before it (0ea7cd444b) fails
+10 static_asserts, in the classes the repair is about. symbols.py there: the repaired
+fork lacks 0 of upstream's 68405 exports; the fork before it lacks 6, all TKDESTEP.
+Upstream b8f597c677 needs `#include <mutex>` in two .cxx files to build against
+that libc++ (the fork's d58f0d2fa5): no header, layout-neutral.
