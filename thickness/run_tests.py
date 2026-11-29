@@ -993,7 +993,9 @@ for value in (1.0, -1.0):
 # faces -- a manifold, which the user's rule of 2026-11-19 keeps.
 
 
-def _sealed_at_level5_case(name, shape, face, value, shell_volumes):
+def _sealed_at_level5_case(name, shape, face, value, shell_volumes, volume=None):
+    """`volume`: the solid's own, held to 0.005 -- the shells' volumes are held
+    to RELTOL each, which lets a hollow 0.1 off in 11500 through."""
     previous = set_offset_fix_level(5)
     try:
         r = shape.makeThickness([shape.Faces[face - 1]], value, 1e-7, False, False, 0, 0)
@@ -1005,6 +1007,8 @@ def _sealed_at_level5_case(name, shape, face, value, shell_volumes):
             for got, want in zip(vols, sorted(shell_volumes)):
                 if abs(got - want) > RELTOL * want:
                     problems.append("shell %.4f != %.4f" % (got, want))
+        if volume is not None and abs(r.Volume - volume) > 0.005:
+            problems.append("vol %.4f != %.4f" % (r.Volume, volume))
         report(name, not problems, False,
                "; ".join(problems) if problems else "vol=%.4f, two shells" % r.Volume)
     except Exception as e:
@@ -1216,9 +1220,12 @@ for _name, _shape, _face, _value, _volume in (
                            (_shape().Volume, _shape().Volume - _volume))
     own_refusal_case(_tag + "_refused_level4", _shape(), [_face], _value, False, 0, fix_level=4)
 # The tube's flat end, 2 wide, at 1: its two tubes just touch. Invalid below
-# level 5.
-thickness_case("tube_fillet_f4_out1_flush_rim", _probe1.SHAPES["tube_fillet"](), 4, 1.0, "pass",
-               1499.2407, fix_level=5)
+# level 5. Level 5 answered without the tubes, 1499.2407 between 1701.6848 at
+# 0.999999 and 1702.6550 at 1.0005; refused since sec 120 -- that attempt is
+# not made where the tubes cover the removed face, and with the tubes there
+# is no sound solid at 1 (sec 112).
+own_refusal_case("tube_fillet_f4_out1_tubes_touch_refused", _probe1.SHAPES["tube_fillet"](), [4],
+                 1.0, False, 0, 5)
 # Just under it the two tubes are apart, by 0.0002 and by 0.00002, and each
 # ends on the removed face: the answer with the tubes, as at every level
 # before 5. Level 5 took two tubes within a thousandth of the thickness for
@@ -1348,6 +1355,27 @@ for _name, _face, _value, _volume in (("f7_out1.25", 7, 25 * 0.05, 1551.0504),
     _sealed_at_level5_case("stadium_%s_hollow_alone" % _name, _solid, _face, _value,
                            (_solid.Volume, _solid.Volume - _volume if _value < 0
                             else _solid.Volume + _volume))
+
+# Sec 120: a box with its uprights filleted 5 and its bottom edges 2, a bottom
+# corner fillet removed inward where the walls close over it. The attempt
+# without the tubes round the tangent edges (sec 100) answered at some
+# corners and not at others, with a hollow short of the one the tubes bound:
+# 6051.1771 at three corners for 6051.0797 at the fourth, 0.0975 counted as
+# wall that is farther than the thickness from every face that stays. That
+# attempt is not made where the tubes cover the removed face, or all but:
+# the four corners agree, and just short of covered (1.52, 1.53) the two
+# answers that were of that kind are refused.
+for _face in (6, 9, 16, 17):
+    _solid = _probe2.SHAPES["enclosure"]()
+    _sealed_at_level5_case("enclosure_f%d_in1.6_hollow_of_the_tubes" % _face, _solid, _face, -1.6,
+                           (_solid.Volume, _solid.Volume - 6051.0797), 6051.0797)
+for _face, _value, _volume in ((9, -1.55, 5882.1734), (6, -1.7, 6385.0502)):
+    _solid = _probe2.SHAPES["enclosure"]()
+    _sealed_at_level5_case("enclosure_f%d_in%g_hollow_of_the_tubes" % (_face, abs(_value)), _solid,
+                           _face, _value, (_solid.Volume, _solid.Volume - _volume), _volume)
+for _face, _value in ((16, -1.52), (6, -1.53)):
+    own_refusal_case("enclosure_f%d_in%g_not_without_tubes_refused" % (_face, abs(_value)),
+                     _probe2.SHAPES["enclosure"](), [_face], _value, False, 0, 5)
 
 # Sec 101: a plate with a slot, the rounded end of the slot removed. The end
 # is half a cylinder, and the one that lies across the cylinder's seam runs

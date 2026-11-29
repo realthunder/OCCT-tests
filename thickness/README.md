@@ -7226,6 +7226,94 @@ and 52.51, 52.58, 52.38 s now; the cup's scan 1.70, 1.69, 1.72 and 1.73,
 now, at level 4 439.0, 480.3 and 439.4, 431.8. The extra attempt is made
 only after a refusal where the tubes cover the one removed face.
 
+## Mirror corners that disagreed: no flush rim where the walls close (level 5, 2026-11-29, sec 120)
+
+A box with its uprights filleted 5 and its bottom edges 2 (`enclosure` of
+the probe's second set), a bottom corner fillet removed inward: one of
+four faces that mirror one another (6, 9, 16, 17). Off the scan's grid,
+from 1.52 to 1.8, they gave two answers, which corner which changing with
+the thickness: at 1.6 three corners 6051.1771 and the fourth 6051.0797; at
+1.52 two corners 5780.2083 and two 5780.3954. All valid, two closed
+shells, the skin the part's. Found beside sec 119; in the libraries before
+it too.
+
+**Which is right.** The two differ in the hollow, 17 faces or 21. At 1.6
+the larger holds the smaller and 0.0975 more, and of 40 points taken in
+that difference each is farther than the thickness from every face that
+stays (1.6024 to 1.68) and nearer than it to the removed one: hollow, by
+what a wall is. And the larger hollow's volumes go on from those before
+the walls close (differences of 34.14, 34.09 per 0.01, then 33.99 to
+33.88), where the smaller steps. The answer with the larger hollow is
+right; the other counts a part of the hollow as wall.
+
+**The cause.** The smaller hollow is the answer of the attempt of sec 100,
+made last when all else is refused: no tube round the removed face's
+tangent edges, the neighbours' offsets carried on and the wall cut off
+flush by the removed face's surface. That is for a rim; here there is
+none, the walls close over the face, and the carried-on offsets close a
+hollow of their own short of the one the tubes bound. It answered where
+the attempts before it happened to fail, at one corner and not at its
+mirror; where it failed too the hollow taken out by itself (sec 119) gave
+the right one. Traced by the stack of the last construction of each
+answer.
+
+**The fix.** From fix level 5 the attempt of sec 100 is not made where the
+tubes cover the one removed face (sec 117's test) or all but cover it, to
+1.05 of the thickness. Where they cover it the hollow is then taken out by
+itself; just short of that the run is refused.
+
+**Tried first and dropped:** as well as this, an answer of that attempt
+that opens nowhere refused. The full gate had 358 runs of the scans made
+before and refused -- the box with its top edges filleted, the hexagon,
+the pocket, the box filleted below and chamfered above, sec 100's own
+sealed cases: their walls do close, rightly.
+
+**What moved.** `enclosure`'s four corners, 1.45 to 1.8 inward in steps of
+0.01: from 1.54 on every corner the answer with the larger hollow, at
+every step the same on the four (57 of the 108 values there moved, by
+0.011 to 0.16; 6051.0797 at 1.6, 5882.1734 at 1.55, 6385.0502 at 1.7). At
+1.52 and 1.53 the four answers that were of the other kind are refused,
+beside the two corners that have at 1.52 the answer with a pit left in the
+skin (5780.2083); the refusals at 1.46, 1.5 and 1.51 are as they were. On
+the scan's grid one run: the tube's flat end between its fillets, 2 wide,
+1 outward (`tube_fillet`, face 4), made 1499.2407 and now refused. That
+value was sec 100's, known out of line since (sec 104, sec 112: 1701.6848
+at 0.999999, 1702.6550 at 1.0005), and the probe had 7 of its 400 points
+wrong; at 1 the tubes touch along a circle and there is no sound solid
+with them (sec 112). The same at 1.00001 and 1.0001 (1499.2564,
+1499.3977). The case `tube_fillet_f4_out1_flush_rim` is
+`tube_fillet_f4_out1_tubes_touch_refused` now.
+
+**The cases** (`run_tests.py`): `enclosure_f6/f9/f16/f17_in1.6_hollow_of_
+the_tubes`, `enclosure_f9_in1.55_..`, `enclosure_f6_in1.7_..`, and two
+refusals, `enclosure_f16_in1.52_not_without_tubes_refused` and
+`enclosure_f6_in1.53_..`.
+
+**Validation** (on Linux): thickness PASS=1152 at levels 0, 4 and 5 and at
+5 with every input frozen (1144, the tube's case turned to a refusal, and
+eight new); on the libraries before, seven of those nine fail -- the
+tube's is answered, three corners at 1.6 and one at 1.7 have the other
+volume, the two refusals are answered -- and two pass, corners that had
+the right answer already (face 16 at 1.6, face 9 at 1.55). The full gate
+on this build, against the one before (sec 119's follow-up): thickness at
+levels 0, 3 frozen, 4 and 5 and at 5 frozen every case line the same but
+the tube's; boolean 114, draft 105, fillet 984 + 1 XFAIL, each the same
+frozen; the corpus at levels 0, 4 and 5, the sweep at 0 and 5, the bench
+and the NURBS bench: no line differing; the scans at level 0 as before, at
+level 5 the tube's one run; the probe at level 5 and turned that run,
+nothing else. FreeCAD's Python suite 4388 OK (FreeCAD branch OcctFix at
+67936c97e3, not main). The gate's suites ran on the account's own profile
+until this section; run again on an empty profile each, on the same build,
+the thickness, fillet and boolean suites are line for line the same but
+the cases changed here. Not run: macOS.
+
+**The cost**, old and new by turns (another job on one core throughout):
+the thickness bench of 896 runs at level 5 50.01, 49.15, 51.13 s before
+and 49.91, 50.87, 50.89 s now (876 made for 877: the tube's run); the
+cup's scan 1.68, 1.69, 1.67 and 1.68, 1.69, 1.69; the corpus at level 5
+474.9, 451.5 s before and 474.2, 450.6 now, at level 4 420.4, 417.2 and
+419.8, 422.8.
+
 ## Determinism cases (intersection mode, Arc join)
 
 `arc_inter_boss_same_every_run`, `arc_inter_lbox_same_every_run`,

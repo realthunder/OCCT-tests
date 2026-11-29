@@ -47,6 +47,10 @@ for name, path in shapes:
     done, total, finished = [], None, False
     while not finished and (total is None or len(done) < total):
         env = dict(os.environ, SHAPE=path, NAME=name, MODE=mode, START=str(len(done)))
+        # A profile of its own, made first: never the account's real one.
+        if "FREECAD_USER_HOME" not in env:
+            env["FREECAD_USER_HOME"] = os.path.join(os.path.dirname(os.path.abspath(out)), "home")
+        os.makedirs(env["FREECAD_USER_HOME"], exist_ok=True)
         p = subprocess.Popen([RUN] + pre + [FC, WORKER], env=env,
                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                              stdin=subprocess.DEVNULL)
