@@ -21,6 +21,23 @@ hidden, private member functions and free functions included. Before the STEP/
 XCAF repair (2026-11-30) Windows lacked 2 upstream exports and Linux 6
 (symbols.py): run both.
 
+From an x64 developer prompt (dumpbin on PATH, or DUMPBIN naming it):
+
+    python msvc_audit.py exports <upstream>\win64\vc14\bini <fork>\win64\vc14\bini
+
+## Imports: does an application built against the fork load on upstream (Windows)
+
+The other half. What a binary built against the fork asks of OCCT is in its import
+table: every OCCT symbol each .dll/.pyd of the application imports must be exported
+by upstream's DLL of that name, or the binary does not load there. For FreeCAD only
+PMIStep.pyd (its STEP GD&T exchange) may need the fork:
+
+    python msvc_audit.py imports <upstream>\win64\vc14\bini <FreeCAD build tree> PMIStep.pyd
+
+2026-11-29, FreeCAD pmi fc65003905 built against the fork at LinkVibe-801 0ea7cd444b:
+31 binaries import OCCT, and only PMIStep.pyd needs the fork (39 symbols): OK.
+
+
 ## Layouts
 
 `layout_probe.cxx`, built against upstream's headers, prints the size of every
