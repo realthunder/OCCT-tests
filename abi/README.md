@@ -103,6 +103,12 @@ Use the INSTALLED headers: the build tree's `include/opencascade` holds
 one-line files that include the sources by absolute path, and a build
 tree moved to another folder leaves them pointing nowhere.
 
+`layouts.py` reads which headers the fork changed from the fork's own
+history (`git diff` at the fork's root, three folders above the script):
+run it from `tests/fork/abi` inside a clone of the fork, not from a clone
+of this repository standing by itself, where it ends with git's exit 129
+(the mini, 2026-11-30).
+
 `layouts.py` on the Linux box was run with the clang of the emsdk
 (clang 23, target x86_64-linux, the system's libstdc++ 13): the conda
 environment has no clang. Both header sets are compiled the same way, so a
