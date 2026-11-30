@@ -46,3 +46,25 @@ three runs: #474's helix with its second fillet, its first face removed, a
 thick solid outward. Fixed, `../thickness/README.md` sec 121.
 
 To be run again before each release candidate.
+
+## The documents: a file recomputed twice
+
+`models.sh <outdir> [runs]` is the same question for what a user has: each
+`.FCStd` of `../occ-issues/models` (29, the issues' own documents) opened,
+every object touched, the document recomputed whole (`models.py`), in
+`runs` processes of its own (default 3, `JOBS` at a time, default 4), each
+on a profile of its own; a line for every object that has a shape -- its
+state and the digest of its shape as above -- and the runs compared file
+by file. The models are opened and never saved.
+
+    FCBUILD=<FreeCAD build tree> determinism/models.sh /some/new/dir
+
+| Date | FreeCAD, OCCT | Models | Objects with a shape | Models differing |
+|------|---------------|--------|----------------------|------------------|
+| 2026-11-30, Linux | main `b4ce1e2ea1`, `f568acc2a7` | 29 | 792 | 0 |
+
+Of the 792, 761 were up to date after the recompute; 31 were not made
+again and carry the shape the file has (26 waiting for a migration the
+document asks for, the rest in error or left touched): those say nothing
+either way. It takes 1 min 45 s on Linux, four models at a time.
+

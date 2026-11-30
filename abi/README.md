@@ -80,6 +80,31 @@ of 2026-10-13), `layouts.py` no `BREAK` over 60 headers and 4373 records,
 `layout_check.cxx` compiling against `layout_expected_linux_x86_64.h`
 (made by `layout_probe.cxx` against the upstream build below).
 
+**Open: what the repair of `BRep_CurveRepresentation` costs** (measured
+2026-11-30 on Linux; accepted for the landing by the coordinating
+session). An answer kept in the edge's bits is slower to give than one
+kept in a member of the representation: 2000 frozen boxes, 96000
+representations asked, twenty passes answered from what is kept
+(1,920,000 calls), the libraries before and after by turns on one core,
+seven rounds, in CPU seconds --
+
+| | before (member) | after (the edge's bits) |
+|---|---|---|
+| twenty kept passes, each round | 0.0239 0.0224 0.0291 0.0261 0.0353 0.0246 0.0195 | 0.1137 0.1138 0.0972 0.0965 0.0920 0.1011 0.0974 |
+| median, per call | 0.0246, 12.8 ns | 0.0974, 50.7 ns |
+| the first pass, computing (median) | 0.0530 | 0.0561 |
+| twenty passes with nothing kept | 2.1877 | 2.1340 |
+
+Computing an answer is about 1120 ns either way, so a kept one is a
+twenty-second of it where it was an eighty-seventh. The difference is, by
+reading and not by a profile, the `dynamic_cast` of the edge's shape record
+on every call and the fingerprint's walk of the edge's list, three virtual
+calls and a location hash for each representation. To do after the release
+candidate if a save shows it (the figure of FreeCAD's save probe is still
+owed): the type compared in place of the `dynamic_cast`, and the
+fingerprint read through one type test for each representation. A change
+in TKBRep: the whole round again, on the three platforms.
+
 **The upstream build**, kept on a box that pushes the fork, outside any
 cache or scratch folder (`~/works/sw/occt-upstream-801` on the Linux box).
 From the fork's clone, which has upstream's commit -- nothing is
