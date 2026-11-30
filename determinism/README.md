@@ -62,9 +62,11 @@ by file. The models are opened and never saved.
 | Date | FreeCAD, OCCT | Models | Objects with a shape | Models differing |
 |------|---------------|--------|----------------------|------------------|
 | 2026-11-30, Linux | main `b4ce1e2ea1`, `f568acc2a7` | 29 | 792 | 0 |
+| 2026-11-30, Linux | main `bfe3915a83` (#580's chamfer made again), `082e9fe3a9` | 29 | 792 | 0 |
 
-Of the 792, 761 were up to date after the recompute; 31 were not made
-again and carry the shape the file has (26 waiting for a migration the
-document asks for, the rest in error or left touched): those say nothing
-either way. It takes 1 min 45 s on Linux, four models at a time.
+Of the 792, 761 were up to date after the recompute on `b4ce1e2ea1` (769
+on `bfe3915a83`, with #580's eight); the others were not made
+again and carry the shape the file has -- each is in error or depends on
+an object in error (the ledger's four files: #64, #172, #474, #613), and
+says nothing either way. It takes 1 min 45 s on Linux, four models at a time.
 

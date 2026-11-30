@@ -53,11 +53,11 @@ fix was made, not re-measured for this note.
   three processes each: no result differs between runs (425 cases,
   2026-11-29; tests/fork/determinism, to be rerun before each release
   candidate).
-- **The issue models.** 24 of the 29 ledger models recompute clean on main
-  (25 on 2026-11-13; #580's chamfer fails on main since, under
-  investigation -- a FreeCAD-side regression, the kernel gives it). Each
-  recomputed in three processes on 2026-11-30: no model's shapes differ
-  between runs (tests/fork/determinism/models.sh).
+- **The issue models.** 25 of the 29 ledger models recompute clean on main
+  (2026-11-30, FreeCAD main `bfe3915a83`; #580's chamfer, which failed on
+  main for a while after a renaming of faces in FreeCAD, is made again
+  since `0c92f5d283`). Each recomputed in three processes: no model's
+  shapes differ between runs (tests/fork/determinism/models.sh).
 
 ## Refused on purpose
 
