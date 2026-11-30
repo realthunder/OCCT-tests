@@ -43,6 +43,72 @@ differing, where the headers before these fixes give the same eight
 breaks at libstdc++'s sizes (`BRepTools_ShapeSet` 528 -> 760). The libraries of the development environment that import OCCT
 (SMESH's, netgen's, ifcopenshell's) lack none of the symbols they import.
 
+## Checked before every push (2026-11-29)
+
+The audit of 2026-10-13 was run once. On 2026-11-29, run again for the
+release, it found the rule broken in six symbols and five classes, every
+one dated after it -- `BRep_CurveRepresentation`, which that audit had
+repaired, grown again thirteen days later:
+
+| | found 2026-11-29 (Linux) | from |
+|---|---|---|
+| symbols | 6 strong of upstream's 83784 missing, all in TKDESTEP, each a function that gained parameters: `STEPCAFControl_GDTProperty::GetTessellation(const TopoDS_Shape&)`, `STEPCAFControl_Writer::writePresentation` and `writeToleranceZone`, `STEPControl_ActorRead::TransferEntity` (constructive geometry relationship) and `TransferRelatedSRR`, `readPMIPresentation` | one before 2026-11-23, five between then and 2026-11-28 |
+| `BRep_CurveRepresentation` 24 -> 32 | a member, the answer of `BRepTools::IsPCurveOmittable` | `473e9f6224` (2026-10-26) |
+| `TopoDSToStep_WireframeBuilder` 32 -> 88 | | `aef92b0bf2` (2026-11-26) |
+| `XCAFDimTolObjects_DatumObject` 448 -> 456, `_DimensionObject` 688 -> 696, `_GeomToleranceObject` 512 -> 544 | | `a335e13516` (2026-11-22), `3e533b7bfb` (2026-11-23) |
+
+Nothing in the development environment was broken by them that day: its
+41 binaries that use OCCT (SMESH's, netgen's, ifcopenshell's) import 2914
+symbols, none of the six, and none holds one of the five classes.
+
+So the two checks are part of what a push of the fork carries, from that
+day (the coordinating session's rule): `symbols.py` with no strong symbol
+missing and `layouts.py` with no `BREAK`, against an upstream build, the
+two result lines in the request to push. A rule that is checked once is
+not a rule.
+
+**The repairs** (2026-11-29 and 30). The STEP and XCAF classes and the
+six signatures: `4e8419cfde`, with `layout_check.cxx` and its expected
+numbers per platform (`README-msvc.md`). `BRep_CurveRepresentation`: the
+answer of `BRepTools::IsPCurveOmittable` is kept in the edge now, in bits
+of `BRep_TEdge`'s flags that upstream leaves unused -- two for each of the
+edge's first eight representations and a fingerprint of the list in
+twelve -- and the representation is upstream's text again; no member is
+added anywhere, so there is nothing a compiler could lay out otherwise.
+After both, on Linux: `symbols.py` no strong symbol missing (the weak one
+of 2026-10-13), `layouts.py` no `BREAK` over 60 headers and 4373 records,
+`layout_check.cxx` compiling against `layout_expected_linux_x86_64.h`
+(made by `layout_probe.cxx` against the upstream build below).
+
+**The upstream build**, kept on a box that pushes the fork, outside any
+cache or scratch folder (`~/works/sw/occt-upstream-801` on the Linux box).
+From the fork's clone, which has upstream's commit -- nothing is
+downloaded:
+
+```
+U=~/works/sw/occt-upstream-801; mkdir -p $U/src
+git -C <fork clone> archive b8f597c677 | tar -x -C $U/src
+# the fork build's own options: every BUILD_*, USE_*, 3RDPARTY_* and compiler
+# flag line of its CMakeCache.txt as set(... CACHE ... FORCE) in a file, the
+# lines that name the fork's own directories left out, and
+#   set(CMAKE_CXX_FLAGS_RELWITHDEBINFO "-O2 -DNDEBUG" CACHE STRING "" FORCE)
+cmake -S $U/src -B $U/build -G Ninja -C $U/initial.cmake
+ninja -C $U/build                      # 51 libraries; 34 minutes with eight jobs, another build beside it
+cmake --install $U/build --prefix $U/install
+./symbols.py $U/install/lib <fork install>/lib
+CXX=clang++ ./layouts.py $U/install/include/opencascade <fork install>/include/opencascade
+```
+
+Use the INSTALLED headers: the build tree's `include/opencascade` holds
+one-line files that include the sources by absolute path, and a build
+tree moved to another folder leaves them pointing nowhere.
+
+`layouts.py` on the Linux box was run with the clang of the emsdk
+(clang 23, target x86_64-linux, the system's libstdc++ 13): the conda
+environment has no clang. Both header sets are compiled the same way, so a
+record that differs between them differs; a size printed there may not be
+the size the environment's gcc 16 gives.
+
 ## The checks
 
 An upstream build first, of the commit the fork stands on, configured as

@@ -27,7 +27,9 @@ or more than `TMO` seconds (180) -- counts as `no answer`.
 It prints every case whose runs differ (`DIFFER`), every case with no
 answer, and the counts. It needs no baseline and changes nothing; FreeCADCmd
 runs on a profile of its own under the output directory. On Linux (20
-threads) it takes 10 minutes.
+threads, six processes at a time) it takes 10 minutes. It uses no
+`timeout` and no `wait -n`, which macOS lacks; `JOBS` sets how many
+processes run at a time.
 
 ## Results
 
@@ -36,6 +38,8 @@ threads) it takes 10 minutes.
 | 2026-11-15 (an earlier script, lost; `../boolean/README.md`, "The same looked for elsewhere") | after `1f8bc54aec` | 414 | 1: the offset of #474's coil, a vertex at x -12.998 or -13.000; fixed, `6a0d5260bf`, `../thickness/README.md` sec 72 | 76 | - |
 | 2026-11-29 | `fe3b4971b1` (thickness sec 120) | 425 | 0 | 72 | 1: a crash, below |
 | 2026-11-29 | the same with the fix of sec 121 | 425 | 0 | 73 | 0 |
+| 2026-11-29, macOS arm64 (the mini, with a shim for `timeout` and `wait -n`, three at a time) | `0ea7cd444b` | 425 | 0 | 73 | 0 |
+| 2026-11-30, Linux, the script as it is now (no `timeout`, no `wait -n`; 8 min 34 s) | `4e8419cfde` with the repair of `BRep_CurveRepresentation` (`../abi/README.md`) | 425 | 0 | 73 | 0 |
 
 The one case with no answer was a segmentation fault, the same in the
 three runs: #474's helix with its second fillet, its first face removed, a
