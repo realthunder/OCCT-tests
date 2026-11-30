@@ -95,15 +95,41 @@ seven rounds, in CPU seconds --
 | the first pass, computing (median) | 0.0530 | 0.0561 |
 | twenty passes with nothing kept | 2.1877 | 2.1340 |
 
+(That run was on a machine loaded by other work. Quiet, five rounds: the
+twenty kept passes 0.0167 0.0161 0.0159 0.0164 0.0161 before and 0.0835
+0.0758 0.0748 0.0795 0.0858 after -- 8.4 ns and 41.4 ns a call.)
+
 Computing an answer is about 1120 ns either way, so a kept one is a
 twenty-second of it where it was an eighty-seventh. The difference is, by
 reading and not by a profile, the `dynamic_cast` of the edge's shape record
 on every call and the fingerprint's walk of the edge's list, three virtual
-calls and a location hash for each representation. To do after the release
-candidate if a save shows it (the figure of FreeCAD's save probe is still
-owed): the type compared in place of the `dynamic_cast`, and the
-fingerprint read through one type test for each representation. A change
-in TKBRep: the whole round again, on the three platforms.
+calls and a location hash for each representation. What could be done
+about it: the type compared in place of the `dynamic_cast`, and the
+fingerprint read through one type test for each representation -- a change
+in TKBRep, the whole round again on the three platforms.
+
+**A save does not show it** (2026-11-30, the machine quiet). FreeCAD's own
+save probe, the one the member was added for (600 objects, the last ones
+edited, five saves each; FreeCAD main `74155eec04` and one commit, the
+kernel as repaired), the phase the kept answers serve -- every object's
+`beforeSave` -- in ms, the median of five, with the answers kept and with
+none kept (the shapes not frozen):
+
+| | kept | none kept |
+|---|---|---|
+| boxes | 8.40 | 9.06 |
+| boxes, every shape meshed first | 8.99 | 9.40 |
+| cuts | 9.40 | 9.61 |
+| cuts, meshed | 10.21 | 10.38 |
+
+The five saves of one row spread over 1 to 2 ms. Keeping the answers is
+worth 0.2 to 0.7 ms of a phase of 8 to 10 ms on today's FreeCAD (it was
+38-41 ms without and 20-22 ms with on 2026-10-26, FreeCAD's
+`docs/TransactionLogJournal.md` sec 38.19: FreeCAD has changed around it
+since), so 33 ns more for a kept answer is nothing a save can show. On
+this evidence there is nothing to do; the two kinds of document measured
+are the probe's own, and one whose saves spend more in this test has not
+been looked for.
 
 **The upstream build**, kept on a box that pushes the fork, outside any
 cache or scratch folder (`~/works/sw/occt-upstream-801` on the Linux box).
