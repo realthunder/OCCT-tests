@@ -53,9 +53,11 @@ fix was made, not re-measured for this note.
   three processes each: no result differs between runs (425 cases,
   2026-11-29; tests/fork/determinism, to be rerun before each release
   candidate).
-- **The issue models.** Of the 29 models attached to the fork's `occ`
-  issues, 25 recompute with no error and no invalid shape (ledger table of
-  2026-11-13; not rescanned for this note).
+- **The issue models.** 24 of the 29 ledger models recompute clean on main
+  (25 on 2026-11-13; #580's chamfer fails on main since, under
+  investigation -- a FreeCAD-side regression, the kernel gives it). Each
+  recomputed in three processes on 2026-11-30: no model's shapes differ
+  between runs (tests/fork/determinism/models.sh).
 
 ## Refused on purpose
 
