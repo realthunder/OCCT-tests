@@ -1641,3 +1641,46 @@ thickness corpus at levels 0, 4 and 5, the sweep at levels 0 and 5, the
 probe (both halves, levels 0 and 5, and turned), the scans and the
 NURBS bench all line for line as before. FreeCAD's Python suite 4388 OK
 in 31 modules. Not run: macOS.
+
+## What a cut edge generated, listed in another order every run (`3fa7fba802`, 2026-12-25)
+
+**Where it was met.** A user's document of 686 objects, recomputed twice
+whole in one process with nothing changed: one or two features -- a pad
+and a pocket, both on arcs widened by a 2D offset -- had 12 to 48 names of
+their elements on another edge or face than before. A reference by name
+went to the neighbour, and was called valid.
+
+**What was broken.** `BRepFill_OffsetWire` cuts an edge of an open wire
+into pieces where its bisectors ask for it: an arc under 180 degrees, a
+spline, an arc of an ellipse. The results are kept under the pieces, and
+`GeneratedShapes()` gathers them under the edge -- by a walk over the map
+from piece to edge, which is keyed by address. FreeCAD's name of an
+element made from an edge has its place in that list in it (`;:G2`,
+`;:G3`), so the names changed places. One arc of 90 degrees offset by 1:
+two orders in 40 recomputes, about half and half; a spline through four
+points, 18 to 22 in 40.
+
+**The fix.** The pieces are walked in the order in which they came into
+the map of results, an indexed one. The list holds the same shapes, and
+the order is one of those the walk by address gave; that of an edge which
+is not cut is as it was. No class has a new member.
+
+**The cases.** `run_tests.py`, `offset_wire_generated_order`: ten wires,
+each offset 40 times on other addresses, and one map of names to places
+wanted. Five had two and more before; five had one before too, and have
+the same one.
+
+**What stays.** Which of the orders a file was saved with, no one can
+tell: there is none that comes more often (24 fresh starts: 15 to 9 for
+the arc, 17 different ones for the spline). A reference to an edge of a
+widened arc in such a file may go to the neighbour once, at the first
+recompute, and stays there.
+
+**Validation** (against `989735d8cc`, on Linux): boolean 124 (114 + these
+ten; 5 of the ten red before), draft 105, the fillet suite PASS=984
+XFAIL=1, thickness PASS=1153. FreeCAD's Python suites of Part, PartDesign,
+Sketcher, CAM, Draft, TechDraw and Surface OK. The document it was met in,
+recomputed twice whole, in two runs: no name on another place, where every
+run before had one or two features. No strong symbol of upstream's
+missing, no record laid out otherwise. Not run: macOS, Windows, the levels
+of the thickness suite above its default.

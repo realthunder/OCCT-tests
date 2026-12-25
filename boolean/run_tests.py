@@ -746,6 +746,67 @@ def makesolid_face_order():
 
 guarded(makesolid_face_order)
 
+
+# What the pieces of an edge generate comes in the order of the pieces: a 2D
+# offset widens an open wire, cuts an arc of it into pieces first, and gave
+# what they made in the order of their addresses, another one from recompute
+# to recompute. FreeCAD's names of the result count along that list, so they
+# changed places. One map of names to places in 40 recomputes, for each wire.
+# The last five came in one order before as well.
+def offset_wire_generated_order():
+    def arc(r, a, b, c=(0, 0, 0)):
+        return Part.makeCircle(r, V(*c), V(0, 0, 1), a, b)
+
+    def line(a, b):
+        return Part.makeLine(V(*a), V(*b))
+
+    def rounded(w, h, r):
+        return [line((r, 0, 0), (w - r, 0, 0)), arc(r, 270, 360, (w - r, r, 0)),
+                line((w, r, 0), (w, h - r, 0)), arc(r, 0, 90, (w - r, h - r, 0)),
+                line((w - r, h, 0), (r, h, 0)), arc(r, 90, 180, (r, h - r, 0)),
+                line((0, h - r, 0), (0, r, 0)), arc(r, 180, 270, (r, r, 0))]
+
+    spline = Part.BSplineCurve()
+    spline.interpolate([V(0, 0, 0), V(5, 4, 0), V(10, -3, 0), V(16, 5, 0)])
+    ellipse = Part.Arc(Part.Ellipse(V(), 9, 4), 0, 2.2)
+    # name, edges of the wire, offset, edges and length of the result
+    wires = [("arc 90 deg", [arc(5, 0, 90)], 1, 6, 21.9911),
+             ("arc 90 deg, -1", [arc(5, 0, 90)], -1, 6, 21.9911),
+             ("arc 45 deg", [arc(5, 0, 45)], 1, 6, 14.1372),
+             ("spline", [spline.toShape()], 0.5, 10, 60.3001),
+             ("arc of an ellipse", [ellipse.toShape()], 0.5, 8, 35.0697),
+             ("arc 270 deg", [arc(5, 0, 270)], 1, 4, 53.4071),
+             ("two arcs in a row", [arc(5, 0, 90), arc(5, 180, 270, (0, 10, 0))], 1, 6, 37.6991),
+             ("arc and line", [arc(5, 0, 90), line((0, 5, 0), (-10, 5, 0))], 1, 6, 41.9911),
+             ("closed, outward", rounded(30, 20, 4), 2, 8, 105.6991),
+             ("closed, inward", rounded(30, 20, 4), -2, 8, 80.5664)]
+    doc = App.newDocument("OffsetOrder")
+    held = []  # so that the addresses are not the same each time
+    for name, edges, value, count, length in wires:
+        source = doc.addObject("Part::Feature", "Source")
+        source.Shape = Part.Wire(Part.__sortEdges__(edges))
+        offset = doc.addObject("Part::Offset2D", "Offset")
+        offset.Source = source
+        offset.Value = value
+        maps = set()
+        for i in range(40):
+            held.append(bytearray(1000 + 137 * len(held)))
+            offset.touch()
+            doc.recompute()
+            shape = offset.Shape
+            maps.add(tuple(sorted(
+                (n, tuple(round(x, 3) + 0.0 for x in shape.getElement(e).CenterOfMass))
+                for n, e in shape.ElementMap.items() if e.startswith("Edge"))))
+        got = len(shape.Edges), shape.Length
+        ok = len(maps) == 1 and got[0] == count and abs(got[1] - length) < 1e-3
+        report("offset_order " + name, ok,
+               "%d maps of names in 40 recomputes (want 1), %d edges (%d), length %.4f (%.4f)" % (
+                   len(maps), got[0], count, got[1], length))
+    App.closeDocument(doc.Name)
+
+
+guarded(offset_wire_generated_order)
+
 failed = results.count(False)
 emit("---")
 emit("summary: PASS=%d%s" % (results.count(True), "  FAIL=%d" % failed if failed else ""))
