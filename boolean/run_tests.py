@@ -606,9 +606,7 @@ guarded(section_walked_both_ways)
 # own, so that it ends on a kernel that does not. The loops beside them are
 # small closed sections, which are not to be taken for a walk that stands.
 def walk_that_stands():
-    exe = os.path.join(App.getHomePath(), "bin", "FreeCADCmd")
-    if sys.platform == "win32":
-        exe += ".exe"
+    exe = sys.executable  # the program that runs this, by whatever name
     limit = 120
     t = time.time()
     try:
