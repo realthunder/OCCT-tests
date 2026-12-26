@@ -1770,7 +1770,7 @@ equal radii: a plain cylinder with a B-spline one, both plain, both through
 STEP as plain ones, and B-spline ones whose radii differ by 1e-3, are right at
 all 48; B-spline ones through STEP are wrong at all.
 
-**Validation** of the two (against `e7a2b1805a`, on Linux): boolean 134 (124
+**Validation** of these two (against `e7a2b1805a`, on Linux): boolean 134 (124
 and these ten, red before), draft 105, the fillet suite PASS=984 XFAIL=1,
 thickness PASS=1153, not a line of the last three changed. In the boolean
 suite only #617's own on the symmetric and the tilted torus change, green to
@@ -1781,5 +1781,38 @@ mathematics' last bit moved by chance, 100 seeds: 1500 of 1500. Every cut,
 common and fuse of the suite by points at random (`points.py`): 108
 operations, 12959 points, none wrong; on the kernel before, 29 of the 32 wrong
 operations of `issue617_moved_pad` are told by 60 points each. No strong
-symbol of upstream's missing; no header is touched. Not run: macOS, Windows.
+symbol of upstream's missing; no header is touched. The suite of before, 124
+cases, takes 46 s where it took 61 to 66.
 
+## A step without bounds at a pole (`f67833edf0`, 2026-12-26)
+
+**Where it was met.** The section of the sphere and the cylinder above, on
+arm64 macOS: at one of the places nothing at all, three points and no line.
+There it is 19 of the 720 places of every whole degree about (1,2,3) in both
+orders, on x86 Linux 20, mostly others; with the mathematics' last bit moved
+by chance 43 of 1920. No other wrong length.
+
+**What was broken.** Where the point a walk comes to is the last one again,
+`IntWalk_PWalking` makes the step longer by how far the parameter moves the
+point. At a pole of the sphere U moves none, and what was measured was the
+rounding of the coordinates, 1e-15 for 0: the step in U became 1.9e5, then
+1.6e13, then 1.4e21, and for that `Geom_BSplineSurface` throws. The pave
+filler takes it for a pair of faces it can not intersect, with a warning, and
+the lines found by then are gone too. Upstream's code, 8.0.1 the same.
+
+**The fix.** A step longer than the surface in that parameter (what it spans
+there, first to last, of a face that is what the face spans) is not taken, as
+it is not where the measure is 0.
+
+**The cases.** `section_walked_both_ways` again: 28 of those degrees, in both
+orders, 20 of the 56 without a section before on x86 Linux. Looked at beside
+them, every whole degree in both orders: a revolution whose profile meets its
+axis square, its pole on a cylinder, 21 of 720 empty before and none after;
+its pole on a sphere, and a cone's tip on a cylinder, none before or after.
+
+**Validation** (against `8ceea6eece`, on Linux): boolean 136 (134 and
+the two by degrees, red before), draft 105, the fillet suite PASS=984
+XFAIL=1, thickness PASS=1153, no line of any changed. The 720 places: none
+wrong; the 48 with 40 seeds: 1920 of 1920. By points at random: 108
+operations, 10799 points, none wrong. No strong symbol of upstream's missing;
+no header is touched. The two before it on Windows: boolean 134 of 134.

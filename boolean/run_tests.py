@@ -527,7 +527,11 @@ guarded(issue617_moved_pad)
 # was 13.67 to 18.88 at 9 of these 48 -- short, and long where a line went
 # round for the missing piece. And the prism of issue617_symtorus_pad_back,
 # whose line began 0.24 short of its corner at 12 of 192 places: the common
-# empty (README.md, "A section walked from its start one way only").
+# empty (README.md, "A section walked from its start one way only"). And the
+# two bodies turned by whole degrees about (1,2,3), where the walk starts at a
+# pole of the sphere: a step in U was measured by the coordinates' rounding,
+# grew to 1.4e21, and no section came of it at all, at 20 of 720 on x86 Linux
+# (README.md, "A step without bounds at a pole").
 def section_walked_both_ways():
     want = 15.2808
     sphere = Part.makeSphere(2).toNurbs()
@@ -547,6 +551,22 @@ def section_walked_both_ways():
         report("section_walked viviani, %s" % order, not bad,
                "%d of 24 places wrong (want length %.4f)%s"
                % (len(bad), want, " [" + "; ".join(bad) + "]" if bad else ""))
+
+    # those that had none on x86 Linux and on arm64 macOS
+    degrees = (5, 15, 18, 21, 30, 42, 46, 88, 118, 124, 146, 151, 155, 159, 177, 183, 194, 220,
+               228, 229, 238, 278, 328, 341, 344, 350, 353, 356)
+    for order in ("sphere first", "cylinder first"):
+        bad = []
+        for k in degrees:
+            a, b = sphere.copy(), cyl.copy()
+            for s in (a, b):
+                s.rotate(V(0, 0, 0), V(1, 2, 3), k)
+            sec = a.section(b) if order == "sphere first" else b.section(a)
+            if abs(sec.Length - want) > 1e-3:
+                bad.append("%d: %.4f" % (k, sec.Length))
+        report("section_walked viviani by degrees, %s" % order, not bad,
+               "%d of %d places wrong (want length %.4f)%s"
+               % (len(bad), len(degrees), want, " [" + "; ".join(bad) + "]" if bad else ""))
 
     torus = Part.read(os.path.join(HERE, "models", "issue617_symtorus.brep"))
     pads = Part.read(os.path.join(HERE, "models", "issue617_symtorus_pad_back.brep")).Solids
