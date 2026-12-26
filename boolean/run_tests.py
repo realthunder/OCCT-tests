@@ -599,8 +599,11 @@ guarded(section_walked_both_ways)
 # under the tolerance, until its 250000th point; the curve made of that had
 # 25891 knots for 0.0007 of length, and the first projections of a vertex on
 # it were not through after 17 minutes. The two faces are one of #876's part and the sliver a fillet
-# of 0.3 leaves beside it (README.md, "A walk that stands"). In a process of
-# its own, so that it ends on a kernel that does not. The loops beside it are
+# of 0.3 leaves beside it (README.md, "A walk that stands"). And two that lie
+# on each other for a length, one mirrored: there the line is led on through
+# the tangent zone, which had no limit of points at all, and took gigabytes
+# (README.md, "A walk that stands in a tangent zone"). In a process of its
+# own, so that it ends on a kernel that does not. The loops beside them are
 # small closed sections, which are not to be taken for a walk that stands.
 def walk_that_stands():
     exe = os.path.join(App.getHomePath(), "bin", "FreeCADCmd")
@@ -620,7 +623,7 @@ def walk_that_stands():
         if line.startswith("RESULT "):
             name, edges, length, knots = line[7:].split("|")
             got[name] = (int(edges), float(length), int(knots))
-    for name in ("section", "section back"):
+    for name in ("two", "two back", "mirrored", "mirrored back"):
         edges, length, knots = got.get(name, (0, 0.0, 0))
         report("walk_that_stands issue876, %s" % name, edges > 0 and knots <= 100,
                "%d edge(s), %.4f long, at most %d knots (want some, and <= 100), %.0f s"

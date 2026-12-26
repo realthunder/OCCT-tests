@@ -1858,3 +1858,30 @@ solid and its copy with one edge filleted, cut both ways, common and fuse:
 1719 pairs, the same to the last figure written, but for the one that did not
 end in 60 s and now does. By points at random: 108 operations, 21598 points,
 none wrong. No symbol of the toolkit added or gone; no header is touched.
+
+## A walk that stands in a tangent zone (`aad0d4afcb`, 2026-12-26)
+
+**Where it was met.** The memory of the run that found the walk above: a
+pattern of a fillet of #876's part, edge 110 by 1, took 7 GB in the fuse of
+the part and the mirrored piece, and alone in a fresh document did not come
+back in 200 s.
+
+**What was broken.** Two of the faces lie on each other for a length. There
+the line is led on point by point through the zone where the surfaces are
+tangent (`IntWalk_PWalking::ExtendLineInCommonZone`), which had no limit of
+points, not the 250000 either: it stood in one place and made a curve of
+1569615 knots, 4.5 GB and 90 s for the one pair of faces, and the section of
+the two came out 9.04 long for 4.32. Upstream's 8.0.1 does the same.
+
+**The fix.** The rule above, asked there too.
+
+**The cases.** `walk_that_stands` again, with
+`models/issue876_mirrored_faces.brep`, both ways: red before (9.04 long,
+1569615 knots, 106 s for the process), 2 s for the whole process after.
+
+**Validation** (against `835a086135`, on Linux): boolean 141 (139, the
+section's two rows now by the name of their faces, and two more), draft 105,
+the fillet suite PASS=984 XFAIL=1, thickness PASS=1153, no line of any
+changed but the times. The 1719 pairs above: the same to the last figure
+written. The 140 small closed sections: the same. By points at random: none
+wrong. No symbol of the toolkit added or gone; no header is touched.
