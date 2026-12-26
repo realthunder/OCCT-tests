@@ -87,6 +87,10 @@ A refusal is the kernel saying it has no sound answer; these are deliberate.
 - **#273**: a fillet strip wider than the land it runs on is refused.
 - **#631**: 22 corner chamfers are as upstream makes them.
 - **Prisms within 0.0007 of a torus surface** (#617 family): not sound.
+- **Two cylinders of exactly one radius crossing**, both as free-form
+  (B-spline) surfaces: their common, cut and fuse can come out wrong with no
+  error. Plain cylinders, one plain and one free-form, and free-form ones
+  whose radii differ by 0.1% are right. Upstream's 8.0.1 has it too.
 - **One corner construction** (a tangent edge ending at a vertex with
   several stored images) is not made; the thick solid is refused. It
   crashed until 2026-11-29.
