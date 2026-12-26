@@ -3850,6 +3850,31 @@ for _name, _inp, _es, _old, _new, _told, _tnew in (
     fillet_case("%s_r1_level4" % _name, sweep_shape(_inp), _es, 1.0, "pass", _new, _tnew,
                 vol_tol=1e-3, fix_level=4)
 
+
+# A fillet that extends a B-spline face beside it raised the degree of the
+# face's own surface, the input's with it (README.md, "The surface of the
+# input raised in degree"): #876's part, edge 4, whose face 8 came back of
+# degree 8 x 2 for 8 x 1.
+def input_surfaces_as_they_were():
+    def degrees(shape):
+        return [(f.Surface.UDegree, f.Surface.VDegree, f.Surface.NbUPoles, f.Surface.NbVPoles)
+                if hasattr(f.Surface, "UDegree") else f.Surface.TypeId for f in shape.Faces]
+
+    part = sweep_shape("issue876_Fillet")
+    before = degrees(part)
+    for edge in (4, 7):
+        made = part.makeFillet(0.3, [part.Edges[edge - 1]])
+        after = degrees(part)
+        bad = ["Face%d: %s -> %s" % (i + 1, b, a)
+               for i, (b, a) in enumerate(zip(before, after)) if a != b]
+        report("input_surfaces_issue876_e%d" % edge, made.isValid() and not bad, False,
+               "%s, the input's surfaces %s" % ("valid" if made.isValid() else "invalid",
+                                                "; ".join(bad) or "as they were"))
+        before = after
+
+
+input_surfaces_as_they_were()
+
 counts = {}
 for _, verdict, _ in results:
     counts[verdict] = counts.get(verdict, 0) + 1

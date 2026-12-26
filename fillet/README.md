@@ -7703,6 +7703,35 @@ differs; draft 105; FreeCAD's Python suite 4388 OK (FreeCAD branch
 OcctFix at 67936c97e3, not main). Not run: thickness, boolean, the 29
 issue models (the change is in TKFillet only).
 
+## The surface of the input raised in degree (`d75e02b975`, 2026-12-26)
+
+**Where it was met.** A cut of #876's part and its filleted copy that did not
+come back, and did when the two were made afresh: four fillets tried on the
+part before had changed it. Its bytes grew from 45.6 to 74.9 KB, and its face
+8, a B-spline surface of degree 8 x 1, was of degree 8 x 2.
+
+**What was broken.** A fillet that ends on a B-spline face extends the face's
+surface (`GeomLib::ExtendSurfByLength`), and that raised the degree of the
+surface it was given, in place, before it made the longer one. The geometry
+is the same, but the input is another shape: each operation on it after
+goes another way in the last digits. Upstream's code, 8.0.1 the same.
+
+**The fix.** The degree is raised on a copy.
+
+**What stays.** An edge the result shares with its input gets its curve on
+the longer surface, which the result's face needs; so the input grows by
+those, 18 of 224 fillets of one edge on that part. And where the input is not
+frozen, as FreeCAD's documents have it, a fillet may raise the tolerance of a
+vertex it shares with the result, 1e-7 to 1e-4.
+
+**The cases.** `input_surfaces_issue876_e4` (red before) and `_e7`.
+
+**Validation** (against `aad0d4afcb`, on Linux): the four suites, no line
+changed but for these two. The 1719 pairs of `../boolean/README.md`, "A walk
+that stands": the same volumes but for two on #876, by 1e-4 of 8666, whose part
+is no longer changed by those before. No symbol of the toolkit added or gone; no
+header is touched.
+
 ## Known broken (XFAIL)
 
 | Case | Symptom |
