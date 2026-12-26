@@ -10,6 +10,7 @@
 
 import math
 import os
+import subprocess
 import sys
 import time
 import traceback
@@ -591,6 +592,47 @@ def section_walked_both_ways():
 
 
 guarded(section_walked_both_ways)
+
+
+# A walk that stands. Near a point where two B-spline surfaces are all but
+# tangent the walk of their section went to and fro in one place, in steps
+# under the tolerance, until its 250000th point; the curve made of that had
+# 25891 knots for 0.0007 of length, and the first projections of a vertex on
+# it were not through after 17 minutes. The two faces are one of #876's part and the sliver a fillet
+# of 0.3 leaves beside it (README.md, "A walk that stands"). In a process of
+# its own, so that it ends on a kernel that does not. The loops beside it are
+# small closed sections, which are not to be taken for a walk that stands.
+def walk_that_stands():
+    exe = os.path.join(App.getHomePath(), "bin", "FreeCADCmd")
+    if sys.platform == "win32":
+        exe += ".exe"
+    limit = 120
+    t = time.time()
+    try:
+        out = subprocess.run([exe, os.path.join(HERE, "standing_walk.py")], timeout=limit,
+                             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                             stderr=subprocess.STDOUT).stdout.decode("utf-8", "replace")
+    except subprocess.TimeoutExpired:
+        report("walk_that_stands issue876", False, "not back after %d s" % limit)
+        return
+    got = {}
+    for line in out.replace("\r", "\n").split("\n"):
+        if line.startswith("RESULT "):
+            name, edges, length, knots = line[7:].split("|")
+            got[name] = (int(edges), float(length), int(knots))
+    for name in ("section", "section back"):
+        edges, length, knots = got.get(name, (0, 0.0, 0))
+        report("walk_that_stands issue876, %s" % name, edges > 0 and knots <= 100,
+               "%d edge(s), %.4f long, at most %d knots (want some, and <= 100), %.0f s"
+               % (edges, length, knots, time.time() - t))
+    bad = ["%s: %.3f" % (n, got.get("loop " + n, (0, 0.0, 0))[1]) for n in ("0.0001", "0.001", "0.01")
+           if abs(got.get("loop " + n, (0, 0.0, 0))[1] / 9.156 - 1) > 0.05]
+    report("walk_that_stands small loops", not bad,
+           "%d of 3 wrong (want 9.156 of the radius within 5%%)%s"
+           % (len(bad), " [" + "; ".join(bad) + "]" if bad else ""))
+
+
+guarded(walk_that_stands)
 
 
 # The prism of cut curves moved into the symmetric torus, 0.003, 0.01 and

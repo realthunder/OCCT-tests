@@ -1816,3 +1816,45 @@ XFAIL=1, thickness PASS=1153, no line of any changed. The 720 places: none
 wrong; the 48 with 40 seeds: 1920 of 1920. By points at random: 108
 operations, 10799 points, none wrong. No strong symbol of upstream's missing;
 no header is touched. The two before it on Windows: boolean 134 of 134.
+
+## A walk that stands (`835a086135`, 2026-12-26)
+
+**Where it was met.** A pattern of a fillet in PartDesign cuts the part and
+its filleted copy from each other; with #876's part, edge 10 filleted by 0.3,
+that did not come back: 17 minutes when it was stopped. The part had been
+through other booleans before; a fresh copy of the pair is through in 0.4 s,
+the pair as it was then is not.
+
+**What was broken.** The fillet leaves a sliver 0.005 long beside a B-spline
+face that is all but tangent to it. The walk of their section makes five
+points, comes to where the normals are 0.004 rad apart, and stands: it goes to
+and fro in steps of 3.6e-7 where the tolerance is 6.8e-6, every point new and
+good, until `IntWalk_PWalking`'s own limit of 250000 points. The curve made of
+them has 25891 knots and is 0.0007 long. A projection of a vertex on it tries
+181231 places, had found 100996 nearest points when it was looked at, and
+compares each new one with all before. Upstream's 8.0.1 makes the same curve,
+in 40 s for the two faces.
+
+**The fix.** A line whose last 500 points all are within the tolerance of the
+one before them ends at that one, and the walk goes the other way from its
+start, as at any end. What decides is what the walk did, not how many points
+it has: a long line keeps all its points.
+
+![A walk that stands: before and after](models/pictures/issue876_standing_walk.png)
+
+**The cases.** `walk_that_stands`: the section of the two faces
+(`models/issue876_two_faces.brep`) both ways, in a process of its own with a
+limit of 120 s, not back within it before, 3 s after. Beside them closed
+sections with a radius of 1000 to 100000 tolerances, which are not to be taken for a walk
+that stands. Smaller ones were looked at too, a cylinder of 1e-6 to 0.01
+through a sphere and a torus, straight and tilted, at five tolerances up to
+1e-3: of 140 sections 7 changed, two of them found where there was none
+before, none lost.
+
+**Validation** (against the kernel step before it, on Linux): boolean 139 (136
+and these three, the section's red before), draft 105, the fillet suite
+PASS=984 XFAIL=1, thickness PASS=1153, no line of any changed but the times. A
+solid and its copy with one edge filleted, cut both ways, common and fuse:
+1719 pairs, the same to the last figure written, but for the one that did not
+end in 60 s and now does. By points at random: 108 operations, 21598 points,
+none wrong. No symbol of the toolkit added or gone; no header is touched.
