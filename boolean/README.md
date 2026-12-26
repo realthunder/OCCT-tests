@@ -8,6 +8,7 @@ and area integrals. Most come from the issues of `../occ-issues/`.
 
 ```
 FreeCADCmd tests/fork/boolean/run_tests.py      # the cases, through FreeCAD
+FreeCADCmd tests/fork/boolean/points.py         # the same, each result checked by points
 pictures/make_pictures.sh                       # models/pictures, before and after
 ```
 
@@ -1684,3 +1685,101 @@ recomputed twice whole, in two runs: no name on another place, where every
 run before had one or two features. No strong symbol of upstream's
 missing, no record laid out otherwise. Not run: macOS, Windows, the levels
 of the thickness suite above its default.
+
+## #617: one line for two branches of a section (`9af008f707`, 2026-12-26)
+
+**Where it was met.** The suite on Windows: the pad on the symmetric torus
+towards +x (`issue617_symtorus_pad.brep`, "the same line more than once past
+a tangent point" above) valid and wrong there, the cut 76958.86 for
+68644.34, the common 8314.52 in one solid for 16629.04 in two, the fuse
+106048.31 for 126823.24: half of the pad's part in the torus not seen. Green
+on x86 Linux and arm64 macOS, but by luck: with the last bit of sin, cos,
+atan2 and pow moved by chance in three calls of ten, Linux gives the same
+three volumes in 5 runs of 12. And no noise is needed: the torus and one half
+of the pad moved together by k, 2k and 3k mm, or turned k degrees about z,
+for k to 31, gave an empty common at 17 of the 64, valid and with no error.
+
+**What was broken.** The pad's wall is tangent to the torus at two points of
+the profile, where the second branch of their section leaves the edge. A
+walking line that comes to such a point passes it 0.022 off, the faces within
+tolerance of each other all round, and goes on along the edge or on the other
+branch, by rounding. One went down the first branch, along the profile for 26
+and at the second point up the second branch for 1.5: one line for two
+branches. `bridgeToVertex()` looks for a side of the line that is lost; here
+neither was. Its last 1.5 lay on the line that had reached the second point
+already, so it was taken for that line once more and all before the second
+point was dropped -- the whole first branch, which no other line had.
+
+This came with `066e82ba7d` and `dec6b59a04`. With the pave filler of before
+them the 64 are wrong one and all, by up to 0.06%, some invalid, none empty;
+upstream's 8.0.1 is wrong at all 64.
+
+**The fix.** Such a line is two before anything is put on it
+(`splitBetweenTangents()`): cut at both points, where it runs along the edges
+both faces share from the one to the other and leaves them before the one and
+after the other. The run between is the edges', which are there. With it:
+
+- a line was held for done where another's bridge starts at its nearest
+  point; the same line once more may pass that very point, to 1e-7, uncut. It
+  must end there. (2 of the 64.)
+- a line cut to end on another and then lying on it from end to end goes
+  (`onAnotherCurve()`): its ends were vertices beside the other line, as wide
+  as the two are apart.
+- a line approximated round its turn off the edge, by 8e-4 for faces 7e-5
+  apart, counted as on the vertex and grew it to 0.002. The vertex is taken
+  off it and joined as to any line that passes near.
+
+**The cases.** `run_tests.py`, `issue617_moved_pad`: each half of the pad
+with the torus, the common at 16 of those places, the cut and the fuse at 4;
+20 of the 32 commons and 12 of the 16 cuts and fuses were wrong. The three
+volumes are wrong together -- nothing in common, nothing cut off, both in the
+fuse -- so no sum of them tells, and each is compared.
+`models/issue617_symtorus_pad.cpp ... moved` is the whole pad at (12, 24, 36).
+
+![#617: one line for two branches: before and after](models/pictures/issue617_symtorus_moved.png)
+
+## A section walked from its start one way only (`8ceea6eece`, 2026-12-26)
+
+**Where it was met.** The same check on the pad towards -x: with the fix
+above its common was still empty at 12 of 192 places.
+
+**What was broken.** Here the section itself was short: it began 0.24 from
+the corner it comes from, so nothing closed the face. `IntWalk_PWalking`
+starts a line at a point of it, goes to its end, turns it round and goes the
+other way from the start. Where the point it finds at the border would turn
+the line back on itself, which is what happens at a point of tangency, it
+left the loop there and then, without the second half. The start was 0.24
+from the corner. The code is upstream's, 8.0.1 the same.
+
+**The fix.** The second half is walked there as at every other end.
+
+**The cases.** `run_tests.py`, `section_walked_both_ways`. A sphere of
+radius 2 and a cylinder of radius 1 touching it from inside, as B-spline
+surfaces (as analytic ones the section is not walked): the section is
+Viviani's curve, an eight through the tangent point, 15.2808 long
+(4 R sqrt(2) E(1/sqrt(2))). At 24 places in both orders it was 13.67 to 18.88
+at 9 of the 48 -- short, or a part of it there twice -- and is right at all;
+a closed section without such a point (the cylinder of radius 0.8 at 0.9) is
+10.88 before and after. And the pad towards -x, each half at 12 places.
+
+**What stays.** Two cylinders of one radius crossing at right angles, as
+B-spline surfaces: the section is right at all of 48 places, 15.28 long, and
+the common wrong at 33 of them, mostly empty and valid, before this as after.
+Upstream's 8.0.1 has the same 33. Only two such surfaces have it, and only at
+equal radii: a plain cylinder with a B-spline one, both plain, both through
+STEP as plain ones, and B-spline ones whose radii differ by 1e-3, are right at
+all 48; B-spline ones through STEP are wrong at all.
+
+**Validation** of the two (against `e7a2b1805a`, on Linux): boolean 134 (124
+and these ten, red before), draft 105, the fillet suite PASS=984 XFAIL=1,
+thickness PASS=1153, not a line of the last three changed. In the boolean
+suite only #617's own on the symmetric and the tilted torus change, green to
+green, by the seventh figure, the loosest vertex from 8.7e-5 to 8.1e-5 and
+from 5.2e-4 to 2.6e-4. The commons of each half of both pads at 96 places, in
+both orders: 768 of 768 right. The five pads' cut, common and fuse with the
+mathematics' last bit moved by chance, 100 seeds: 1500 of 1500. Every cut,
+common and fuse of the suite by points at random (`points.py`): 108
+operations, 12959 points, none wrong; on the kernel before, 29 of the 32 wrong
+operations of `issue617_moved_pad` are told by 60 points each. No strong
+symbol of upstream's missing; no header is touched. Not run: macOS, Windows.
+

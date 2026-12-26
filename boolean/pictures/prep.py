@@ -822,6 +822,41 @@ for stage, title in (("before", "the cut, before"), ("after", "the cut, after"))
           bad=not (valid == "valid" and solids == 2 and abs(vol - 68634.65) <= 0.69))
 pictures.append(pic)
 
+# #617: the pad on the symmetric torus, the two moved together by (12, 24, 36)
+# -- the input, and the fuse before and after (issue617_symtorus_pad.cpp moved
+# --write).
+def moved_line(stage):
+    for line in open(os.path.join(W, "617moved", stage + ".txt")):
+        if line.startswith("fuse:"):
+            w = line.split(":", 1)[1].split(",")
+            return w[0].strip(), int(w[1].split()[0]), float(w[3].split()[1])
+
+
+pic = dict(name="issue617_symtorus_moved",
+           title="#617: one line for two branches of a section",
+           caption="BRepAlgoAPI_Fuse of a torus with a prism standing on the torus' own cut "
+                   "through a plane of symmetry, the two moved together by (12, 24, 36); the "
+                   "right volume is 126823.24. A walking line of their section went along the "
+                   "profile from one tangent point to the other and left it there on the second "
+                   "branch; the first branch was dropped with it, and the pad with that, with no "
+                   "error.",
+           panels=[])
+mtorus = Part.read(os.path.join(MODELS, "issue617_symtorus.brep"))
+mpad = Part.read(os.path.join(MODELS, "issue617_symtorus_pad.brep"))
+both = Part.makeCompound([mtorus, mpad])
+both.translate(V(12, 24, 36))
+EYEMOVED = [1.0, 0.7, 0.45]
+CMOVED = [32, 24, 36]
+panel(pic, both, "the input", "the torus, 85273.38, and the prism (orange), 58178.90", EYEMOVED,
+      CMOVED, 120, {str(k): ORANGE for k in range(len(mtorus.Faces), len(both.Faces))})
+for stage, title in (("before", "the fuse, before"), ("after", "the fuse, after")):
+    valid, solids, vol = moved_line(stage)
+    fuse = Part.read(os.path.join(W, "617moved", stage, "fuse.brep"))
+    note = "%s, %d solid%s, %.2f" % (valid, solids, "" if solids == 1 else "s", vol)
+    panel(pic, fuse, title, note, EYEMOVED, CMOVED, 120,
+          bad=not (valid == "valid" and solids == 1 and abs(vol - 126823.24) <= 1.27))
+pictures.append(pic)
+
 json.dump(dict(size=[420, 420], panels=jobs), open(os.path.join(W, "jobs.json"), "w"))
 json.dump(pictures, open(os.path.join(W, "pictures.json"), "w"))
 emit("DONE")

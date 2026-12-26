@@ -473,6 +473,106 @@ def issue617_symtorus_pad():
 guarded(issue617_symtorus_pad)
 
 
+# One half of the +x prism with the torus, the two moved together -- by k, 2k
+# and 3k mm for an even k, turned k degrees about z for an odd one, which
+# changes nothing but the last bits of the coordinates. A walking line that
+# comes to one of the two points where the wall is tangent to the torus goes
+# on along the profile or on the other branch, by rounding; one that took the
+# profile at the first point and the other branch at the second was dropped
+# for a line already there, and the first branch with it: the common empty,
+# the cut the whole torus and the fuse two solids, valid and with no error, at
+# 17 of the first 64 (x86 Linux: 15 of these 16 places in one half or both;
+# which ones is another matter on another machine). The three volumes are wrong together, so no sum of them
+# tells: each is compared (README.md, "One line for two branches of a
+# section").
+def issue617_moved_pad():
+    torus = Part.read(os.path.join(HERE, "models", "issue617_symtorus.brep"))
+    pads = Part.read(os.path.join(HERE, "models", "issue617_symtorus_pad.brep")).Solids
+    places = (0, 2, 3, 7, 8, 10, 11, 12, 16, 17, 20, 22, 23, 26, 27, 28)
+    wants = (("common", 8314.5195, places), ("cut", 76958.8626, (3, 8, 12, 27)),
+             ("fuse", 106048.3119, (3, 8, 12, 27)))
+    for half, pad in enumerate(pads):
+        for name, want, ks in wants:
+            bad, tol = [], 0.0
+            for k in ks:
+                a, b = torus.copy(), pad.copy()
+                for s in (a, b):
+                    if k % 2:
+                        s.rotate(V(0, 0, 0), V(0, 0, 1), k)
+                    else:
+                        s.translate(V(k, 2 * k, 3 * k))
+                res = getattr(a, name)(b)
+                tol = max([tol] + [v.Tolerance for v in res.Vertexes])
+                if not (res.isValid() and len(res.Solids) == 1
+                        and abs(res.Volume - want) <= 1e-5 * want):
+                    bad.append("%d: %s, %d solid(s), %.4f" % (
+                        k, "valid" if res.isValid() else "invalid", len(res.Solids), res.Volume))
+            report("issue617_moved_pad_%d_%s" % (half, name), not bad and tol <= 3e-4,
+                   "%d of %d places wrong (want one solid, %.4f)%s, largest vertex tolerance "
+                   "%.2g (want <= 3e-04)"
+                   % (len(bad), len(ks), want,
+                      " [" + "; ".join(bad) + "]" if bad else "", tol))
+
+
+guarded(issue617_moved_pad)
+
+
+# A line walked one way only. The walk of a section starts at a point of it,
+# goes to its end, and back at the start goes the other way; where it turned
+# back on itself at a point where the faces are tangent it stopped there, and
+# what lies the other way of the start was never walked. A sphere and a
+# cylinder that touch in one point (Viviani's curve, an eight through that
+# point), as B-spline surfaces so that the section is walked, moved together
+# as above, in both orders: the section's length, 4 R sqrt(2) E(1/sqrt(2)),
+# was 13.67 to 18.88 at 9 of these 48 -- short, and long where a line went
+# round for the missing piece. And the prism of issue617_symtorus_pad_back,
+# whose line began 0.24 short of its corner at 12 of 192 places: the common
+# empty (README.md, "A section walked from its start one way only").
+def section_walked_both_ways():
+    want = 15.2808
+    sphere = Part.makeSphere(2).toNurbs()
+    cyl = Part.makeCylinder(1, 6, V(1, 0, -3)).toNurbs()
+    for order in ("sphere first", "cylinder first"):
+        bad = []
+        for k in range(24):
+            a, b = sphere.copy(), cyl.copy()
+            for s in (a, b):
+                if k % 2:
+                    s.rotate(V(0, 0, 0), V(1, 2, 3), 7 * k)
+                else:
+                    s.translate(V(k, 2 * k, 3 * k))
+            sec = a.section(b) if order == "sphere first" else b.section(a)
+            if abs(sec.Length - want) > 1e-3:
+                bad.append("%d: %.4f" % (k, sec.Length))
+        report("section_walked viviani, %s" % order, not bad,
+               "%d of 24 places wrong (want length %.4f)%s"
+               % (len(bad), want, " [" + "; ".join(bad) + "]" if bad else ""))
+
+    torus = Part.read(os.path.join(HERE, "models", "issue617_symtorus.brep"))
+    pads = Part.read(os.path.join(HERE, "models", "issue617_symtorus_pad_back.brep")).Solids
+    want = 17151.6331
+    for half, pad in enumerate(pads):
+        bad = []
+        for k in (0, 1, 5, 14, 19, 35, 38, 41, 61, 77, 78, 87):
+            a, b = torus.copy(), pad.copy()
+            for s in (a, b):
+                if k % 2:
+                    s.rotate(V(0, 0, 0), V(0, 0, 1), k)
+                else:
+                    s.translate(V(k, 2 * k, 3 * k))
+            res = a.common(b)
+            if not (res.isValid() and len(res.Solids) == 1
+                    and abs(res.Volume - want) <= 1e-5 * want):
+                bad.append("%d: %s, %d solid(s), %.4f" % (
+                    k, "valid" if res.isValid() else "invalid", len(res.Solids), res.Volume))
+        report("section_walked pad back %d" % half, not bad,
+               "%d of 12 places wrong (want one solid, %.4f)%s"
+               % (len(bad), want, " [" + "; ".join(bad) + "]" if bad else ""))
+
+
+guarded(section_walked_both_ways)
+
+
 # The prism of cut curves moved into the symmetric torus, 0.003, 0.01 and
 # 0.05 along -x. Its bottom edge crosses the torus at a grazing angle near
 # each tangent point; the vertex made there had its tolerance stretched to

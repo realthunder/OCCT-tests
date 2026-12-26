@@ -54,12 +54,21 @@
 // torus less 31, valid and with no error. Wanted, the prism of whole curves'
 // own at that place: cut 68634.65, common 16638.73, fuse 126813.55.
 //
+// And the prism towards +x and the torus moved together by (12, 24, 36)
+// ("moved", with issue617_symtorus_pad.brep), which changes the last bits of
+// the coordinates only. On x86 Linux a walking line then goes along the
+// profile from one tangent point to the other and leaves it there on the
+// second branch, in each half: the first branch was dropped with it, the
+// common nothing, the cut the whole torus and the fuse the torus alone, no pad
+// on it, valid and with no error. (With MSVC one half was lost where nothing is moved.)
+// See ../README.md, "One line for two branches of a section".
+//
 // Build (OCCT install prefix O; on Linux add -Wl,--enable-new-dtags so that
 // LD_LIBRARY_PATH can put another library first):
 //   c++ -std=c++17 -w -I$O/include/opencascade issue617_symtorus_pad.cpp \
 //     -L$O/lib -Wl,-rpath,$O/lib -lTKBO -lTKTopAlgo -lTKBRep -lTKGeomAlgo \
 //     -lTKGeomBase -lTKG3d -lTKG2d -lTKMath -lTKernel -o issue617_symtorus_pad
-// Run: ./issue617_symtorus_pad <torus.brep> <pad.brep> forward|back|split|tilt|tiltback|sunk
+// Run: ./issue617_symtorus_pad <torus.brep> <pad.brep> forward|back|split|tilt|tiltback|sunk|moved
 //        [--write <dir>]
 //   (exit 0 when every run passes)
 //   --write: each result, <dir>/cut.brep, common.brep, fuse.brep
@@ -187,7 +196,8 @@ int main(int argc, char** argv)
     {"split", {68644.34, 16629.04, 126823.24}, {2, 2, 1}, 3.e-4},
     {"tilt", {46379.70, 32890.45, 108216.35}, {2, 2, 1}, 1.e-4},
     {"tiltback", {63229.37, 16040.78, 125066.03}, {2, 2, 1}, 1.e-3},
-    {"sunk", {68634.65, 16638.73, 126813.55}, {2, 2, 1}, 1.e-4}};
+    {"sunk", {68634.65, 16638.73, 126813.55}, {2, 2, 1}, 1.e-4},
+    {"moved", {68644.34, 16629.04, 126823.24}, {2, 2, 1}, 3.e-4}};
   const Kind* aKind = nullptr;
   for (const Kind& aK : aKinds)
   {
@@ -199,7 +209,7 @@ int main(int argc, char** argv)
   if (!aKind)
   {
     fprintf(stderr,
-            "usage: %s torus.brep pad.brep forward|back|split|tilt|tiltback|sunk [--write dir]\n",
+            "usage: %s torus.brep pad.brep forward|back|split|tilt|tiltback|sunk|moved [--write dir]\n",
             argv[0]);
     return 2;
   }
@@ -216,6 +226,13 @@ int main(int argc, char** argv)
     gp_Trsf aMove;
     aMove.SetTranslation(gp_Vec(-0.01, 0., 0.));
     aTool = BRepBuilderAPI_Transform(aTool, aMove, true).Shape();
+  }
+  if (!strcmp(aKind->Name, "moved"))
+  {
+    gp_Trsf aMove;
+    aMove.SetTranslation(gp_Vec(12., 24., 36.));
+    aPart.Move(TopLoc_Location(aMove));
+    aTool.Move(TopLoc_Location(aMove));
   }
   bool bOK = run<BRepAlgoAPI_Cut>("cut", aPart, aTool, aKind->Vol[0], aKind->Solids[0],
                                   aKind->Tol, aDir);
