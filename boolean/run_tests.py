@@ -970,6 +970,42 @@ def offset_wire_generated_order():
 
 guarded(offset_wire_generated_order)
 
+# A face's normal asked for at a point where it has none. 11d03d433c splits
+# an edge that lies on a face of the other argument where its own face is
+# tangent to that face, and for it took the own face's normal along the edge
+# with BOPTools_AlgoTools3D::GetNormalToFaceOnEdge(), which throws where the
+# surface is singular: a revolution's point on its axis, a sphere's pole, a
+# cone's apex. The throw ended the intersection and the boolean was refused
+# (BOPAlgo_AlertIntersectionFailed), where upstream answers. Three of the
+# public brep-bench (github.com/bmander/brep-bench at 51575ef), the arguments
+# as its solutions pass them: a ball swung across its own centre line and a
+# disc turned about a line through its rim (fused with what their faces
+# sweep), a Meissner body (the Reuleaux tetrahedron less an edge's bite).
+# The volumes are upstream 8.0.1's.
+def normal_at_a_pole():
+    def model(name):
+        return Part.read(os.path.join(HERE, "models", "bench_" + name + ".brep"))
+
+    for name, tools, cut, want in (
+        ("ball_swung", 2, False, 59.3332),
+        ("coin_turned", 3, False, 46.5470),
+        ("meissner", 1, True, 421.3918),
+    ):
+        base = model(name + "_a0")
+        others = [model("%s_t%d" % (name, i)) for i in range(tools)]
+        try:
+            made = base.cut(others) if cut else base.fuse(others)
+            got = made.Volume
+            ok = abs(got - want) < 1e-3
+            detail = "volume %.4f (%.4f)" % (got, want)
+        except Exception as e:
+            ok = False
+            detail = "refused: %s" % str(e)[:80]
+        report("pole_normal " + name, ok, detail)
+
+
+guarded(normal_at_a_pole)
+
 failed = results.count(False)
 emit("---")
 emit("summary: PASS=%d%s" % (results.count(True), "  FAIL=%d" % failed if failed else ""))

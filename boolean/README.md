@@ -1885,3 +1885,39 @@ the fillet suite PASS=984 XFAIL=1, thickness PASS=1153, no line of any
 changed but the times. The 1719 pairs above: the same to the last figure
 written. The 140 small closed sections: the same. By points at random: none
 wrong. No symbol of the toolkit added or gone; no header is touched.
+
+## A face's normal at a pole (brep-bench, 2026-12-29)
+
+**The symptom.** Three booleans of the public brep-bench
+(github.com/bmander/brep-bench at 51575ef) that upstream 8.0.1 makes and the
+fork refused, `BOPAlgo_AlertIntersectionFailed`: a ball swung across its own
+centre line and a disc turned about a line through its rim, each fused with
+what its faces sweep, and a Meissner body, the Reuleaux tetrahedron less an
+edge's bite (the bench's `-round-a-corner` and `-round-a-face` fail at the
+same cut).
+
+**The cause, traced.** `11d03d433c` splits an edge that lies on a face of the
+other argument where the edge's own face is tangent to that face
+(`tangentPointsOnEdge()` in `BOPAlgo_PaveFiller_5.cxx`). For the own face's
+normal along the edge it called
+`BOPTools_AlgoTools3D::GetNormalToFaceOnEdge()`, which makes a `gp_Dir` of
+each derivative and throws where one is null: a revolution's point on its
+axis, a sphere's pole, a cone's apex. The pave filler catches the throw and
+gives the intersection up. Found by putting upstream's file back, one file
+of the toolkit at a time, and by the throw's stack.
+
+**The fix.** The normal is computed in place, the same way, and a point where
+the surface has none is a sample without a sine, as one where the projection
+fails already was: no tangency is looked for across it.
+
+**The cases.** `run_tests.py`, `normal_at_a_pole`, with the arguments as the
+bench's solutions pass them, `models/bench_*.brep`: refused before, upstream's
+volumes after (59.3332, 46.5470, 421.3918). The disc's result is not valid by
+BRepCheck, with upstream as well; the bench passes it by its measures.
+
+![The swung ball, the turned disc and the Meissner body, made](models/pictures/bench_pole_normal.png)
+
+**Validation** (the toolkit alone rebuilt on `8a9cfe7320`, on Linux): boolean
+144 (141 and the three), no line of the 141 changed but the times. The other suites were
+not run again: the change is in a branch taken only where an edge lies on a
+face of the other argument, and gives the same sine wherever it gave one.
