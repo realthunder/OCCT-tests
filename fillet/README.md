@@ -7767,6 +7767,36 @@ at one edge and at two: the 64 that crashed are made and valid (52) or refused
 before; no header is touched. Not run: the other suites (the change is in
 TKFillet only), and the fix levels below the newest.
 
+## Two fillets that add leave less than before (`b1540970db`, 2026-12-29)
+
+**Where it was met.** `roof_block_feet_*`'s block on a hip roof, its two feet
+filleted: fillets of inner edges, which only add material. With the last digit
+of the mathematics moved (`exp`, `sin` and the like, by one unit in the last
+place at random), 4 runs of 72 left the part with 0.54 less than it had, where
+4.61 is added in the others. The plate at the corner of the two edges came out
+another way, valid and tight, so it was kept (`ComputeOppositeCorners`).
+
+**The fix.** Where the plate made the corner of two opposite edges, the result
+is measured. If all the edges are inner ones and the part has less than
+before, or all outer ones and it has more, by over a hundredth of the radius
+cubed, the plate is not kept, and the exact corner stands in, as for an
+invalid one. Only the faces the result does not share with the input are
+measured, against those they replace, so that the size of the part does not
+come into it. At every fix level: a run that goes right is as it was.
+
+**What stays.** It is the net that is looked at: a corner a little to the wrong
+side (`../occ-issues`, local17) passes. Chamfers are not measured (local16).
+
+**The case.** None red before: it needs the last digit moved. The 72 runs: 4
+wrong before, none now.
+
+**Validation** (against `93a605ff42`, on Linux): this suite at fix levels 0 and 4,
+no line changed; 5280 fillets and chamfers of block shapes at levels 0 and 4,
+none changed. The measure takes 20 to 40 ms, 8 per cent of the calls it is
+made in, and is made in 16 of the suite's cases. No symbol of upstream's gone
+but the weak one gone before; no header is touched. Not run: the other suites
+(the change is in TKFillet only).
+
 ## Known broken (XFAIL)
 
 | Case | Symptom |
