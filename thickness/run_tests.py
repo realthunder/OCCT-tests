@@ -4020,6 +4020,48 @@ offset_case(
     "box10_given_inside_out_offset_in2", _box10_turned, -2.0, "pass", -2610.5014, exact=False
 )
 
+
+# A face that shrinks to a ridge and beyond (2026-12-30, README sec 124). A
+# pyramid on a rectangle of 20 x 12, 12 high, and a block of 24 x 16, 20 high,
+# its sides leaning 15 deg inward: shrunk, the pyramid's apex becomes a ridge
+# at once, and the block's top one at 3.4641. Where the offsets of two faces
+# have passed each other the loops kept the face that should be gone, turned
+# over, and the solid came back inside out (-15.5378 for the pyramid by 1.5
+# with every pair of faces intersected, -334.5680 for the block by 4); the
+# offset is made once more with the loops' wires by orientation. The figures
+# are the planes moved and cut again, worked without an offset
+# (probe/shrunk.py); the shapes are brep-bench's (models/bench_LICENSE.md in
+# the boolean suite).
+def _polytope(faces):
+    return Part.Solid(
+        Part.Shell(
+            [Part.Face(Part.makePolygon([App.Vector(*p) for p in f + f[:1]])) for f in faces]
+        )
+    )
+
+
+_base = [(10, -6, 0), (10, 6, 0), (-10, 6, 0), (-10, -6, 0)]
+_pyramid = _polytope([_base] + [[_base[i], _base[(i + 1) % 4], (0, 0, 12)] for i in range(4)])
+_d = 20 * math.tan(math.radians(15))
+_lo = [(12, -8, 0), (12, 8, 0), (-12, 8, 0), (-12, -8, 0)]
+_hi = [
+    (12 - _d, -(8 - _d), 20),
+    (12 - _d, 8 - _d, 20),
+    (-(12 - _d), 8 - _d, 20),
+    (-(12 - _d), -(8 - _d), 20),
+]
+_block = _polytope(
+    [_lo, _hi] + [[_lo[i], _lo[(i + 1) % 4], _hi[(i + 1) % 4], _hi[i]] for i in range(4)]
+)
+for _shape in (_pyramid, _block):
+    if _shape.Volume < 0:
+        _shape.reverse()
+offset_case("pyramid20x12x12_offset_in1.5_all_pairs", _pyramid, -1.5, "pass", 245.7431, inter=True)
+offset_case("pyramid20x12x12_offset_in0.5_inter_join", _pyramid, -0.5, "pass", 651.9496, join=2)
+offset_case("pyramid20x12x12_offset_in3.2_inter_join", _pyramid, -3.2, "pass", 7.3324, join=2)
+offset_case("tapered_block_offset_in4_all_pairs", _block, -4.0, "pass", 339.6538, inter=True)
+offset_case("tapered_block_offset_in2_all_pairs", _block, -2.0, "pass", 1605.9968, inter=True)
+
 counts = {}
 for _, verdict, _ in results:
     counts[verdict] = counts.get(verdict, 0) + 1

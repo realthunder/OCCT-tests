@@ -9,9 +9,14 @@ implementation builds them for the cases
 - `swept/coin-turned-about-a-line-through-its-rim`,
 - `boolean/meissner-body-round-a-corner`,
 
-written out as BREP without change. brep-bench's harness, cases and
-implementations are licensed MIT OR Apache-2.0, at the user's option; they are
-used here under the MIT license:
+written out as BREP without change. The thickness suite makes the solids of two
+more of its cases from their dimensions (`run_tests.py`, sec 124; no file):
+
+- `fillet/rectangular-pyramid-all-edges`,
+- `offset/tapered-block-shrunk-to-a-ridge`.
+
+brep-bench's harness, cases and implementations are licensed MIT OR Apache-2.0,
+at the user's option; they are used here under the MIT license:
 
 ```
 MIT License

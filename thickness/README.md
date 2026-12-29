@@ -7450,6 +7450,100 @@ nothing finer was read).
 
 No picture: the fix is a refusal.
 
+## A face that shrinks to a ridge and beyond (every level, 2026-12-30, sec 124)
+
+**The symptom.** brep-bench's `fillet/rectangular-pyramid-all-edges` and
+`offset/tapered-block-shrunk-to-a-ridge`: a pyramid of 20 x 12, 12 high,
+shrunk by 1.5 with every pair of faces intersected came back a closed solid of
+-15.5378, a block of 24 x 16, 20 high, its sides leaning 15 deg, shrunk by 4
+one of -334.5680. Upstream 8.0.1 has 848.6910 for the pyramid shrunk and grown
+again and 339.6538 for the block. Sec 123's net refuses them.
+
+**The cause**, as far as it is traced (the three libraries TKBool, TKFillet
+and TKOffset built together at steps of the fork's history, in the kernel
+`8a9cfe7320`; the two cases, the bench's rounded half ball and the box of 10
+by -6 judged at every step, and they go together at every one): upstream's
+sources of the three are right, the fork's first change (the wire offset)
+too; from `1789444318`, the port of the thick solid's fixes, they are as
+today. Between lie three steps that do not compile, and among them
+`dfce6bbb3b` (2024), the fork's oldest fix here: `CutEdge` keeps every piece
+of an edge and leaves the choice to the loops, where upstream keeps only the
+pieces between a FORWARD and a REVERSED vertex. Alone on upstream's sources
+it already turns all four (the box by -6: done, +8.0, invalid). Upstream's
+rule put back in today's code mends nothing: today's loops are the fork's
+own, they choose among the regions the pieces bound, and where the offsets of
+two faces have passed each other that region is one like any other to them --
+the face that should be gone stays, turned over. Which line of `FindLoop`
+takes it is not traced.
+
+**The fix** (`f3d3d4d1c4`): with the wires taken by the way their edges run
+(`BRepAlgo_LoopByOrientation`) the passed-over region is dropped on a plane
+and a cylinder. A thick solid without a valid answer has had that second
+attempt since sec 60's plate; the plain offset of a solid had none. Where the
+net finds the plain offset inside out, it is made once more so, and that
+answer is taken where it is a solid facing outward, valid, lighter than the
+shape for an offset inward and heavier outward, and has no vertex nearer to
+the shape's faces than the offset (`BRepOffset_MayBeTheOffset`); with offsets
+of both signs on the faces never. Else it is refused as before. At every
+level: it runs only where the answer was a solid inside out before the net
+and a refusal with it. The second attempt is a part of the same progress: a
+user's stop is heard in it, and an offset stopped has no result and the error
+of a stop, not of a refusal; a lack of memory in it is not caught.
+
+**The cases.** `pyramid20x12x12_offset_in1.5_all_pairs` (245.7431),
+`pyramid20x12x12_offset_in0.5_inter_join` and `_in3.2_` (651.9496, 7.3324:
+upstream has -0.0106 and -2.7872 there, invalid), `tapered_block_offset_in4_
+all_pairs` (339.6538) and `_in2_` (1605.9968, made before as well). Four of
+the five are refused without the fix. The figures are exact: the planes moved
+and cut again, without an offset (`probe/shrunk.py`). In the kernel's driver
+`inside_out.cpp`: the pyramid by the kernel's own classes, and stopped at a
+half, as the first attempt ends and in the second -- the last came back done
+while the second attempt had no progress of its own.
+
+**The scan** (`probe/shrunk.py`, results in `probe/results/`): 15 solids of
+which a part runs out of room, 8 depths, both joins, with and without every
+pair intersected -- 480 plain offsets, 256 of them with an exact figure.
+
+| of 256 | right | wrong | an answer where nothing is left | refused, a solid is right | refused, rightly |
+|---|---|---|---|---|---|
+| `8a9cfe7320` | 172 | 18 | 28 | 10 | 28 |
+| with secs 123 and 124 | 185 | 4 | 13 | 11 | 43 |
+
+On the kernel alone (the same shapes by OCCT's own makers, 448 runs, three
+kernels and the fix): the second attempt is reached 21 times, 13 taken and
+every one of them the exact figure, 8 refused. In brep-bench's 697 cases it
+is reached three times: the two above taken, the half ball refused -- its
+second answer is valid, faces outward and is not the offset. In the corpus
+(1072 runs, levels 0 and 5) never.
+
+**What is left, and the scan is its list.** (1) The sign of the volume finds
+a solid turned over only sometimes: one turned along one axis weighs above
+nothing or below it by how its faces are held -- a box of 20 x 12 x 6 from
+OCCT's maker by -3.2 comes back +30.4640, valid, where nothing is left; a
+trapezoid prism by -2.6 comes back -5.9411 extruded and +5.9411 sewn from its
+faces. The 13 answers where nothing is left are of this kind. (2) The net
+looks at solids: a post on a block by -5.5 comes back a closed shell of
+-375.1239 and no solid, a frustum by -3.2 with every pair intersected an
+open shell. (3) Valid and wrong: a block with a fin of 2, Arc join, every
+pair intersected, by -1.2 and -1.6: 921.3893 and 634.8211 where upstream has
+949.2299 and 711.5914 (the first worked by hand: the block alone 946.176 and
+the ridge under the fin, about 3.05). (4) A first answer that is a refusal
+where a solid is right does not reach the second attempt: the pyramid with
+the Arc join at every depth, the frustum by -3.2 and -4, the stepped block,
+the post by -4.
+
+**Validation** (on Linux, kernel `8a9cfe7320` with line-1406 and this, in
+Thundereal's build of 2026-12-30): thickness 1167 (1162 and the five),
+fillet 1022 and 1 expected failure, draft 105, boolean 144; against
+line-1406 no other line. The corpus at levels 0 and 5: no line differs.
+brep-bench case by case against line-1406: the two cases, no other. The
+library's exported symbols: none differs. Not run: the sweep, the probe of
+thick solids, the scans, macOS, Windows.
+
+![the pyramid shrunk by 1.5](pictures/sec124_pyramid_in1.5.png)
+![shrunk and grown again](pictures/sec124_pyramid_in1.5_out1.5.png)
+![the tapered block shrunk by 4](pictures/sec124_tapered_block_in4.png)
+
 ## Determinism cases (intersection mode, Arc join)
 
 `arc_inter_boss_same_every_run`, `arc_inter_lbox_same_every_run`,

@@ -1,0 +1,480 @@
+pyramid20x12x12 -0.5 arc | refused | 651.9496 | refused, 651.9496 is right
+pyramid20x12x12 -0.5 inter | -651.9390 INVALID Solid | 651.9496 | WRONG
+pyramid20x12x12 -0.5 arc+I | -651.9390 INVALID Solid | 651.9496 | WRONG
+pyramid20x12x12 -0.5 inter+I | 651.9496 valid Solid | 651.9496 | right
+pyramid20x12x12 -1.2 arc | refused | 341.4820 | refused, 341.4820 is right
+pyramid20x12x12 -1.2 inter | -341.3350 INVALID Solid | 341.4820 | WRONG
+pyramid20x12x12 -1.2 arc+I | -341.3350 INVALID Solid | 341.4820 | WRONG
+pyramid20x12x12 -1.2 inter+I | 341.4820 valid Solid | 341.4820 | right
+pyramid20x12x12 -1.6 arc | refused | 218.2363 | refused, 218.2363 is right
+pyramid20x12x12 -1.6 inter | -217.8880 INVALID Solid | 218.2363 | WRONG
+pyramid20x12x12 -1.6 arc+I | -217.8880 INVALID Solid | 218.2363 | WRONG
+pyramid20x12x12 -1.6 inter+I | 218.2363 valid Solid | 218.2363 | right
+pyramid20x12x12 -2.2 arc | refused | 94.0246 | refused, 94.0246 is right
+pyramid20x12x12 -2.2 inter | -93.1189 INVALID Solid | 94.0246 | WRONG
+pyramid20x12x12 -2.2 arc+I | -93.1189 INVALID Solid | 94.0246 | WRONG
+pyramid20x12x12 -2.2 inter+I | 94.0246 valid Solid | 94.0246 | right
+pyramid20x12x12 -2.6 arc | refused | 44.4054 | refused, 44.4054 is right
+pyramid20x12x12 -2.6 inter | -42.9104 INVALID Solid | 44.4054 | WRONG
+pyramid20x12x12 -2.6 arc+I | -42.9104 INVALID Solid | 44.4054 | WRONG
+pyramid20x12x12 -2.6 inter+I | 44.4054 valid Solid | 44.4054 | right
+pyramid20x12x12 -3.2 arc | refused | 7.3324 | refused, 7.3324 is right
+pyramid20x12x12 -3.2 inter | -4.5453 INVALID Solid | 7.3324 | WRONG
+pyramid20x12x12 -3.2 arc+I | -4.5453 INVALID Solid | 7.3324 | WRONG
+pyramid20x12x12 -3.2 inter+I | 7.3324 valid Solid | 7.3324 | right
+pyramid20x12x12 -4 arc | refused | 0.0000 | refused, rightly
+pyramid20x12x12 -4 inter | -2.2335 INVALID Solid | 0.0000 | ANSWER WHERE NOTHING IS LEFT
+pyramid20x12x12 -4 arc+I | 3.9081 valid Solid | 0.0000 | ANSWER WHERE NOTHING IS LEFT
+pyramid20x12x12 -4 inter+I | refused | 0.0000 | refused, rightly
+pyramid20x12x12 -5.5 arc | refused | 0.0000 | refused, rightly
+pyramid20x12x12 -5.5 inter | -4.4403 INVALID Solid | 0.0000 | ANSWER WHERE NOTHING IS LEFT
+pyramid20x12x12 -5.5 arc+I | 14.1514 valid Solid | 0.0000 | ANSWER WHERE NOTHING IS LEFT
+pyramid20x12x12 -5.5 inter+I | refused | 0.0000 | refused, rightly
+frustum24x16x20_15deg -0.5 arc | 3377.3584 valid Solid | 3377.3584 | right
+frustum24x16x20_15deg -0.5 inter | 3377.3584 valid Solid | 3377.3584 | right
+frustum24x16x20_15deg -0.5 arc+I | 3377.3584 valid Solid | 3377.3584 | right
+frustum24x16x20_15deg -0.5 inter+I | 3377.3584 valid Solid | 3377.3584 | right
+frustum24x16x20_15deg -1.2 arc | 2449.7472 valid Solid | 2449.7472 | right
+frustum24x16x20_15deg -1.2 inter | 2449.7472 valid Solid | 2449.7472 | right
+frustum24x16x20_15deg -1.2 arc+I | 2449.7472 valid Solid | 2449.7472 | right
+frustum24x16x20_15deg -1.2 inter+I | 2449.7472 valid Solid | 2449.7472 | right
+frustum24x16x20_15deg -1.6 arc | 2000.5645 valid Solid | 2000.5645 | right
+frustum24x16x20_15deg -1.6 inter | 2000.5645 valid Solid | 2000.5645 | right
+frustum24x16x20_15deg -1.6 arc+I | 2000.5645 valid Solid | 2000.5645 | right
+frustum24x16x20_15deg -1.6 inter+I | 2000.5645 valid Solid | 2000.5645 | right
+frustum24x16x20_15deg -2.2 arc | 1428.1415 valid Solid | 1428.1415 | right
+frustum24x16x20_15deg -2.2 inter | 1428.1415 valid Solid | 1428.1415 | right
+frustum24x16x20_15deg -2.2 arc+I | 1428.1415 valid Solid | 1428.1415 | right
+frustum24x16x20_15deg -2.2 inter+I | 1428.1415 valid Solid | 1428.1415 | right
+frustum24x16x20_15deg -2.6 arc | 1109.1847 valid Solid | 1109.1847 | right
+frustum24x16x20_15deg -2.6 inter | 1109.1847 valid Solid | 1109.1847 | right
+frustum24x16x20_15deg -2.6 arc+I | 1109.1847 valid Solid | 1109.1847 | right
+frustum24x16x20_15deg -2.6 inter+I | 1109.1847 valid Solid | 1109.1847 | right
+frustum24x16x20_15deg -3.2 arc | refused | 716.3218 | refused, 716.3218 is right
+frustum24x16x20_15deg -3.2 inter | 716.3218 valid Solid | 716.3218 | right
+frustum24x16x20_15deg -3.2 arc+I | 519.8449 INVALID Solid | 716.3218 | WRONG
+frustum24x16x20_15deg -3.2 inter+I | 716.3218 valid Solid | 716.3218 | right
+frustum24x16x20_15deg -4 arc | -334.5680 valid Solid | 339.6538 | WRONG
+frustum24x16x20_15deg -4 inter | refused | 339.6538 | refused, 339.6538 is right
+frustum24x16x20_15deg -4 arc+I | -334.5680 INVALID Solid | 339.6538 | WRONG
+frustum24x16x20_15deg -4 inter+I | 339.6538 valid Solid | 339.6538 | right
+frustum24x16x20_15deg -5.5 arc | 31.3166 valid Solid | 23.5488 | WRONG
+frustum24x16x20_15deg -5.5 inter | refused | 23.5488 | refused, 23.5488 is right
+frustum24x16x20_15deg -5.5 arc+I | 31.3166 INVALID Solid | 23.5488 | WRONG
+frustum24x16x20_15deg -5.5 inter+I | 23.5488 valid Solid | 23.5488 | right
+frustum24x16x20_5deg -0.5 arc | 5364.8327 valid Solid | 5364.8327 | right
+frustum24x16x20_5deg -0.5 inter | 5364.8327 valid Solid | 5364.8327 | right
+frustum24x16x20_5deg -0.5 arc+I | 5364.8327 valid Solid | 5364.8327 | right
+frustum24x16x20_5deg -0.5 inter+I | 5364.8327 valid Solid | 5364.8327 | right
+frustum24x16x20_5deg -1.2 arc | 4148.8389 valid Solid | 4148.8389 | right
+frustum24x16x20_5deg -1.2 inter | 4148.8389 valid Solid | 4148.8389 | right
+frustum24x16x20_5deg -1.2 arc+I | 4148.8389 valid Solid | 4148.8389 | right
+frustum24x16x20_5deg -1.2 inter+I | 4148.8389 valid Solid | 4148.8389 | right
+frustum24x16x20_5deg -1.6 arc | 3542.4758 valid Solid | 3542.4758 | right
+frustum24x16x20_5deg -1.6 inter | 3542.4758 valid Solid | 3542.4758 | right
+frustum24x16x20_5deg -1.6 arc+I | 3542.4758 valid Solid | 3542.4758 | right
+frustum24x16x20_5deg -1.6 inter+I | 3542.4758 valid Solid | 3542.4758 | right
+frustum24x16x20_5deg -2.2 arc | 2745.3568 valid Solid | 2745.3568 | right
+frustum24x16x20_5deg -2.2 inter | 2745.3568 valid Solid | 2745.3568 | right
+frustum24x16x20_5deg -2.2 arc+I | 2745.3568 valid Solid | 2745.3568 | right
+frustum24x16x20_5deg -2.2 inter+I | 2745.3568 valid Solid | 2745.3568 | right
+frustum24x16x20_5deg -2.6 arc | 2284.3687 valid Solid | 2284.3687 | right
+frustum24x16x20_5deg -2.6 inter | 2284.3687 valid Solid | 2284.3687 | right
+frustum24x16x20_5deg -2.6 arc+I | 2284.3687 valid Solid | 2284.3687 | right
+frustum24x16x20_5deg -2.6 inter+I | 2284.3687 valid Solid | 2284.3687 | right
+frustum24x16x20_5deg -3.2 arc | 1690.7653 valid Solid | 1690.7653 | right
+frustum24x16x20_5deg -3.2 inter | 1690.7653 valid Solid | 1690.7653 | right
+frustum24x16x20_5deg -3.2 arc+I | 1690.7653 valid Solid | 1690.7653 | right
+frustum24x16x20_5deg -3.2 inter+I | 1690.7653 valid Solid | 1690.7653 | right
+frustum24x16x20_5deg -4 arc | 1065.7082 valid Solid | 1065.7082 | right
+frustum24x16x20_5deg -4 inter | 1065.7082 valid Solid | 1065.7082 | right
+frustum24x16x20_5deg -4 arc+I | 1065.7082 valid Solid | 1065.7082 | right
+frustum24x16x20_5deg -4 inter+I | 1065.7082 valid Solid | 1065.7082 | right
+frustum24x16x20_5deg -5.5 arc | 325.4844 valid Solid | 325.4844 | right
+frustum24x16x20_5deg -5.5 inter | 325.4844 valid Solid | 325.4844 | right
+frustum24x16x20_5deg -5.5 arc+I | 325.4844 valid Solid | 325.4844 | right
+frustum24x16x20_5deg -5.5 inter+I | 325.4844 valid Solid | 325.4844 | right
+box20x12x6 -0.5 arc | 1045.0000 valid Solid | 1045.0000 | right
+box20x12x6 -0.5 inter | 1045.0000 valid Solid | 1045.0000 | right
+box20x12x6 -0.5 arc+I | 1045.0000 valid Solid | 1045.0000 | right
+box20x12x6 -0.5 inter+I | 1045.0000 valid Solid | 1045.0000 | right
+box20x12x6 -1.2 arc | 608.2560 valid Solid | 608.2560 | right
+box20x12x6 -1.2 inter | 608.2560 valid Solid | 608.2560 | right
+box20x12x6 -1.2 arc+I | 608.2560 valid Solid | 608.2560 | right
+box20x12x6 -1.2 inter+I | 608.2560 valid Solid | 608.2560 | right
+box20x12x6 -1.6 arc | 413.9520 valid Solid | 413.9520 | right
+box20x12x6 -1.6 inter | 413.9520 valid Solid | 413.9520 | right
+box20x12x6 -1.6 arc+I | 413.9520 valid Solid | 413.9520 | right
+box20x12x6 -1.6 inter+I | 413.9520 valid Solid | 413.9520 | right
+box20x12x6 -2.2 arc | 189.6960 valid Solid | 189.6960 | right
+box20x12x6 -2.2 inter | 189.6960 valid Solid | 189.6960 | right
+box20x12x6 -2.2 arc+I | 189.6960 valid Solid | 189.6960 | right
+box20x12x6 -2.2 inter+I | 189.6960 valid Solid | 189.6960 | right
+box20x12x6 -2.6 arc | 80.5120 valid Solid | 80.5120 | right
+box20x12x6 -2.6 inter | 80.5120 valid Solid | 80.5120 | right
+box20x12x6 -2.6 arc+I | 80.5120 valid Solid | 80.5120 | right
+box20x12x6 -2.6 inter+I | 80.5120 valid Solid | 80.5120 | right
+box20x12x6 -3.2 arc | -30.4640 valid Solid | 0.0000 | ANSWER WHERE NOTHING IS LEFT
+box20x12x6 -3.2 inter | -30.4640 valid Solid | 0.0000 | ANSWER WHERE NOTHING IS LEFT
+box20x12x6 -3.2 arc+I | -30.4640 valid Solid | 0.0000 | ANSWER WHERE NOTHING IS LEFT
+box20x12x6 -3.2 inter+I | refused | 0.0000 | refused, rightly
+box20x12x6 -4 arc | -96.0000 valid Solid | 0.0000 | ANSWER WHERE NOTHING IS LEFT
+box20x12x6 -4 inter | -96.0000 valid Solid | 0.0000 | ANSWER WHERE NOTHING IS LEFT
+box20x12x6 -4 arc+I | -96.0000 valid Solid | 0.0000 | ANSWER WHERE NOTHING IS LEFT
+box20x12x6 -4 inter+I | refused | 0.0000 | refused, rightly
+box20x12x6 -5.5 arc | -45.0000 valid Solid | 0.0000 | ANSWER WHERE NOTHING IS LEFT
+box20x12x6 -5.5 inter | -45.0000 valid Solid | 0.0000 | ANSWER WHERE NOTHING IS LEFT
+box20x12x6 -5.5 arc+I | -45.0000 valid Solid | 0.0000 | ANSWER WHERE NOTHING IS LEFT
+box20x12x6 -5.5 inter+I | refused | 0.0000 | refused, rightly
+box10 -0.5 arc | 729.0000 valid Solid | 729.0000 | right
+box10 -0.5 inter | 729.0000 valid Solid | 729.0000 | right
+box10 -0.5 arc+I | 729.0000 valid Solid | 729.0000 | right
+box10 -0.5 inter+I | 729.0000 valid Solid | 729.0000 | right
+box10 -1.2 arc | 438.9760 valid Solid | 438.9760 | right
+box10 -1.2 inter | 438.9760 valid Solid | 438.9760 | right
+box10 -1.2 arc+I | 438.9760 valid Solid | 438.9760 | right
+box10 -1.2 inter+I | 438.9760 valid Solid | 438.9760 | right
+box10 -1.6 arc | 314.4320 valid Solid | 314.4320 | right
+box10 -1.6 inter | 314.4320 valid Solid | 314.4320 | right
+box10 -1.6 arc+I | 314.4320 valid Solid | 314.4320 | right
+box10 -1.6 inter+I | 314.4320 valid Solid | 314.4320 | right
+box10 -2.2 arc | 175.6160 valid Solid | 175.6160 | right
+box10 -2.2 inter | 175.6160 valid Solid | 175.6160 | right
+box10 -2.2 arc+I | 175.6160 valid Solid | 175.6160 | right
+box10 -2.2 inter+I | 175.6160 valid Solid | 175.6160 | right
+box10 -2.6 arc | 110.5920 valid Solid | 110.5920 | right
+box10 -2.6 inter | 110.5920 valid Solid | 110.5920 | right
+box10 -2.6 arc+I | 110.5920 valid Solid | 110.5920 | right
+box10 -2.6 inter+I | 110.5920 valid Solid | 110.5920 | right
+box10 -3.2 arc | 46.6560 valid Solid | 46.6560 | right
+box10 -3.2 inter | 46.6560 valid Solid | 46.6560 | right
+box10 -3.2 arc+I | 46.6560 valid Solid | 46.6560 | right
+box10 -3.2 inter+I | 46.6560 valid Solid | 46.6560 | right
+box10 -4 arc | 8.0000 valid Solid | 8.0000 | right
+box10 -4 inter | 8.0000 valid Solid | 8.0000 | right
+box10 -4 arc+I | 8.0000 valid Solid | 8.0000 | right
+box10 -4 inter+I | 8.0000 valid Solid | 8.0000 | right
+box10 -5.5 arc | -1.0000 valid Solid | 0.0000 | ANSWER WHERE NOTHING IS LEFT
+box10 -5.5 inter | -1.0000 valid Solid | 0.0000 | ANSWER WHERE NOTHING IS LEFT
+box10 -5.5 arc+I | -1.0000 valid Solid | 0.0000 | ANSWER WHERE NOTHING IS LEFT
+box10 -5.5 inter+I | refused | 0.0000 | refused, rightly
+wedge_prism -0.5 arc | 514.3237 valid Solid | 514.3237 | right
+wedge_prism -0.5 inter | 514.3237 valid Solid | 514.3237 | right
+wedge_prism -0.5 arc+I | 514.3237 valid Solid | 514.3237 | right
+wedge_prism -0.5 inter+I | 514.3237 valid Solid | 514.3237 | right
+wedge_prism -1.2 arc | 240.1255 valid Solid | 240.1255 | right
+wedge_prism -1.2 inter | 240.1255 valid Solid | 240.1255 | right
+wedge_prism -1.2 arc+I | 240.1255 valid Solid | 240.1255 | right
+wedge_prism -1.2 inter+I | 240.1255 valid Solid | 240.1255 | right
+wedge_prism -1.6 arc | 138.5103 valid Solid | 138.5103 | right
+wedge_prism -1.6 inter | 138.5103 valid Solid | 138.5103 | right
+wedge_prism -1.6 arc+I | 138.5103 valid Solid | 138.5103 | right
+wedge_prism -1.6 inter+I | 138.5103 valid Solid | 138.5103 | right
+wedge_prism -2.2 arc | 45.5363 valid Solid | 45.5363 | right
+wedge_prism -2.2 inter | 45.5363 valid Solid | 45.5363 | right
+wedge_prism -2.2 arc+I | 45.5363 valid Solid | 45.5363 | right
+wedge_prism -2.2 inter+I | 45.5363 valid Solid | 45.5363 | right
+wedge_prism -2.6 arc | 14.5963 valid Solid | 14.5963 | right
+wedge_prism -2.6 inter | 14.5963 valid Solid | 14.5963 | right
+wedge_prism -2.6 arc+I | 14.5963 valid Solid | 14.5963 | right
+wedge_prism -2.6 inter+I | 14.5963 valid Solid | 14.5963 | right
+wedge_prism -3.2 arc | 0.0243 valid Solid | 0.0243 | right
+wedge_prism -3.2 inter | 0.0243 valid Solid | 0.0243 | right
+wedge_prism -3.2 arc+I | 0.0243 valid Solid | 0.0243 | right
+wedge_prism -3.2 inter+I | 0.0243 valid Solid | 0.0243 | right
+wedge_prism -4 arc | refused | 0.0000 | refused, rightly
+wedge_prism -4 inter | 9.1024 valid Solid | 0.0000 | ANSWER WHERE NOTHING IS LEFT
+wedge_prism -4 arc+I | refused | 0.0000 | refused, rightly
+wedge_prism -4 inter+I | refused | 0.0000 | refused, rightly
+wedge_prism -5.5 arc | refused | 0.0000 | refused, rightly
+wedge_prism -5.5 inter | -39.5322 valid Solid | 0.0000 | ANSWER WHERE NOTHING IS LEFT
+wedge_prism -5.5 arc+I | refused | 0.0000 | refused, rightly
+wedge_prism -5.5 inter+I | refused | 0.0000 | refused, rightly
+hex_prism_thin -0.5 arc | 745.1260 valid Solid | 745.1260 | right
+hex_prism_thin -0.5 inter | 745.1260 valid Solid | 745.1260 | right
+hex_prism_thin -0.5 arc+I | 745.1260 valid Solid | 745.1260 | right
+hex_prism_thin -0.5 inter+I | 745.1260 valid Solid | 745.1260 | right
+hex_prism_thin -1.2 arc | 430.7915 valid Solid | 430.7915 | right
+hex_prism_thin -1.2 inter | 430.7915 valid Solid | 430.7915 | right
+hex_prism_thin -1.2 arc+I | 430.7915 valid Solid | 430.7915 | right
+hex_prism_thin -1.2 inter+I | 430.7915 valid Solid | 430.7915 | right
+hex_prism_thin -1.6 arc | 296.3721 valid Solid | 296.3721 | right
+hex_prism_thin -1.6 inter | 296.3721 valid Solid | 296.3721 | right
+hex_prism_thin -1.6 arc+I | 296.3721 valid Solid | 296.3721 | right
+hex_prism_thin -1.6 inter+I | 296.3721 valid Solid | 296.3721 | right
+hex_prism_thin -2.2 arc | 147.9403 valid Solid | 147.9403 | right
+hex_prism_thin -2.2 inter | 147.9403 valid Solid | 147.9403 | right
+hex_prism_thin -2.2 arc+I | 147.9403 valid Solid | 147.9403 | right
+hex_prism_thin -2.2 inter+I | 147.9403 valid Solid | 147.9403 | right
+hex_prism_thin -2.6 arc | 79.8171 valid Solid | 79.8171 | right
+hex_prism_thin -2.6 inter | 79.8171 valid Solid | 79.8171 | right
+hex_prism_thin -2.6 arc+I | 79.8171 valid Solid | 79.8171 | right
+hex_prism_thin -2.6 inter+I | 79.8171 valid Solid | 79.8171 | right
+hex_prism_thin -3.2 arc | refused | 15.9363 | refused, 15.9363 is right
+hex_prism_thin -3.2 inter | 15.9363 valid Solid | 15.9363 | right
+hex_prism_thin -3.2 arc+I | 16.7820 INVALID Solid | 15.9363 | WRONG
+hex_prism_thin -3.2 inter+I | 15.9363 valid Solid | 15.9363 | right
+hex_prism_thin -4 arc | 14.4177 valid Solid | 0.0000 | ANSWER WHERE NOTHING IS LEFT
+hex_prism_thin -4 inter | 14.4177 valid Solid | 0.0000 | ANSWER WHERE NOTHING IS LEFT
+hex_prism_thin -4 arc+I | 14.4177 valid Solid | 0.0000 | ANSWER WHERE NOTHING IS LEFT
+hex_prism_thin -4 inter+I | refused | 0.0000 | refused, rightly
+hex_prism_thin -5.5 arc | refused | 0.0000 | refused, rightly
+hex_prism_thin -5.5 inter | -14.7529 valid Solid | 0.0000 | ANSWER WHERE NOTHING IS LEFT
+hex_prism_thin -5.5 arc+I | refused | 0.0000 | refused, rightly
+hex_prism_thin -5.5 inter+I | refused | 0.0000 | refused, rightly
+trapezoid_prism -0.5 arc | 508.0753 valid Solid | 508.0753 | right
+trapezoid_prism -0.5 inter | 508.0753 valid Solid | 508.0753 | right
+trapezoid_prism -0.5 arc+I | 508.0753 valid Solid | 508.0753 | right
+trapezoid_prism -0.5 inter+I | 508.0753 valid Solid | 508.0753 | right
+trapezoid_prism -1.2 arc | 226.6806 valid Solid | 226.6806 | right
+trapezoid_prism -1.2 inter | 226.6806 valid Solid | 226.6806 | right
+trapezoid_prism -1.2 arc+I | 226.6806 valid Solid | 226.6806 | right
+trapezoid_prism -1.2 inter+I | 226.6806 valid Solid | 226.6806 | right
+trapezoid_prism -1.6 arc | 121.9380 valid Solid | 121.9380 | right
+trapezoid_prism -1.6 inter | 121.9380 valid Solid | 121.9380 | right
+trapezoid_prism -1.6 arc+I | 121.9380 valid Solid | 121.9380 | right
+trapezoid_prism -1.6 inter+I | 121.9380 valid Solid | 121.9380 | right
+trapezoid_prism -2.2 arc | 25.8656 valid Solid | 25.8656 | right
+trapezoid_prism -2.2 inter | 25.8656 valid Solid | 25.8656 | right
+trapezoid_prism -2.2 arc+I | 25.8656 valid Solid | 25.8656 | right
+trapezoid_prism -2.2 inter+I | 25.8656 valid Solid | 25.8656 | right
+trapezoid_prism -2.6 arc | 5.9411 valid Solid | 0.0000 | ANSWER WHERE NOTHING IS LEFT
+trapezoid_prism -2.6 inter | 5.9411 valid Solid | 0.0000 | ANSWER WHERE NOTHING IS LEFT
+trapezoid_prism -2.6 arc+I | 5.9411 valid Solid | 0.0000 | ANSWER WHERE NOTHING IS LEFT
+trapezoid_prism -2.6 inter+I | refused | 0.0000 | refused, rightly
+trapezoid_prism -3.2 arc | refused | 0.0000 | refused, rightly
+trapezoid_prism -3.2 inter | 19.7795 valid Solid | 0.0000 | ANSWER WHERE NOTHING IS LEFT
+trapezoid_prism -3.2 arc+I | refused | 0.0000 | refused, rightly
+trapezoid_prism -3.2 inter+I | refused | 0.0000 | refused, rightly
+trapezoid_prism -4 arc | refused | 0.0000 | refused, rightly
+trapezoid_prism -4 inter | 5.4338 valid Solid | 0.0000 | ANSWER WHERE NOTHING IS LEFT
+trapezoid_prism -4 arc+I | refused | 0.0000 | refused, rightly
+trapezoid_prism -4 inter+I | refused | 0.0000 | refused, rightly
+trapezoid_prism -5.5 arc | refused | 0.0000 | refused, rightly
+trapezoid_prism -5.5 inter | 28.5286 valid Solid | 0.0000 | ANSWER WHERE NOTHING IS LEFT
+trapezoid_prism -5.5 arc+I | refused | 0.0000 | refused, rightly
+trapezoid_prism -5.5 inter+I | refused | 0.0000 | refused, rightly
+L_prism_arm3 -0.5 arc | 1035.4829 valid Solid | - | -
+L_prism_arm3 -0.5 inter | 1035.0000 valid Solid | - | -
+L_prism_arm3 -0.5 arc+I | 1035.4829 valid Solid | - | -
+L_prism_arm3 -0.5 inter+I | 1035.0000 valid Solid | - | -
+L_prism_arm3 -1.2 arc | 550.7646 valid Solid | - | -
+L_prism_arm3 -1.2 inter | 548.4160 valid Solid | - | -
+L_prism_arm3 -1.2 arc+I | 550.7646 valid Solid | - | -
+L_prism_arm3 -1.2 inter+I | 548.4160 valid Solid | - | -
+L_prism_arm3 -1.6 arc | 339.9278 valid Solid | - | -
+L_prism_arm3 -1.6 inter | 336.1920 valid Solid | - | -
+L_prism_arm3 -1.6 arc+I | 339.9278 INVALID Solid | - | -
+L_prism_arm3 -1.6 inter+I | 352.5120 valid Solid | - | -
+L_prism_arm3 -2.2 arc | 105.2726 valid Solid | - | -
+L_prism_arm3 -2.2 inter | 99.4560 valid Solid | - | -
+L_prism_arm3 -2.2 arc+I | 105.2726 INVALID Solid | - | -
+L_prism_arm3 -2.2 inter+I | 193.5360 valid Solid | - | -
+L_prism_arm3 -2.6 arc | -1.4846 valid Solid | - | -
+L_prism_arm3 -2.6 inter | -8.4480 valid Solid | - | -
+L_prism_arm3 -2.6 arc+I | -1.4846 INVALID Solid | - | -
+L_prism_arm3 -2.6 inter+I | 118.2720 valid Solid | - | -
+L_prism_arm3 -3.2 arc | refused | - | -
+L_prism_arm3 -3.2 inter | -103.1040 valid Solid | - | -
+L_prism_arm3 -3.2 arc+I | 43.7760 valid Solid | - | -
+L_prism_arm3 -3.2 inter+I | 43.7760 valid Solid | - | -
+L_prism_arm3 -4 arc | refused | - | -
+L_prism_arm3 -4 inter | refused | - | -
+L_prism_arm3 -4 arc+I | refused | - | -
+L_prism_arm3 -4 inter+I | refused | - | -
+L_prism_arm3 -5.5 arc | refused | - | -
+L_prism_arm3 -5.5 inter | -105.0000 valid Solid | - | -
+L_prism_arm3 -5.5 arc+I | -9.0000 valid Solid | - | -
+L_prism_arm3 -5.5 inter+I | refused | - | -
+T_prism_stem2 -0.5 arc | 945.9657 valid Solid | - | -
+T_prism_stem2 -0.5 inter | 945.0000 valid Solid | - | -
+T_prism_stem2 -0.5 arc+I | 945.9657 valid Solid | - | -
+T_prism_stem2 -0.5 inter+I | 945.0000 valid Solid | - | -
+T_prism_stem2 -1.2 arc | 455.8332 valid Solid | - | -
+T_prism_stem2 -1.2 inter | refused | - | -
+T_prism_stem2 -1.2 arc+I | -455.8332 INVALID Solid | - | -
+T_prism_stem2 -1.2 inter+I | 481.5360 valid Solid | - | -
+T_prism_stem2 -1.6 arc | 245.7436 valid Solid | - | -
+T_prism_stem2 -1.6 inter | refused | - | -
+T_prism_stem2 -1.6 arc+I | -245.7436 INVALID Solid | - | -
+T_prism_stem2 -1.6 inter+I | 319.8720 valid Solid | - | -
+T_prism_stem2 -2.2 arc | refused | - | -
+T_prism_stem2 -2.2 inter | refused | - | -
+T_prism_stem2 -2.2 arc+I | 140.6529 valid Solid | - | -
+T_prism_stem2 -2.2 inter+I | 139.7760 valid Solid | - | -
+T_prism_stem2 -2.6 arc | refused | - | -
+T_prism_stem2 -2.6 inter | refused | - | -
+T_prism_stem2 -2.6 arc+I | 57.4618 valid Solid | - | -
+T_prism_stem2 -2.6 inter+I | 56.8320 valid Solid | - | -
+T_prism_stem2 -3.2 arc | refused | - | -
+T_prism_stem2 -3.2 inter | refused | - | -
+T_prism_stem2 -3.2 arc+I | 19.3023 INVALID Solid | - | -
+T_prism_stem2 -3.2 inter+I | 6.3360 valid Solid | - | -
+T_prism_stem2 -4 arc | refused | - | -
+T_prism_stem2 -4 inter | -73.7143 INVALID Solid | - | -
+T_prism_stem2 -4 arc+I | 52.2296 INVALID Solid | - | -
+T_prism_stem2 -4 inter+I | 24.0000 valid Solid | - | -
+T_prism_stem2 -5.5 arc | refused | - | -
+T_prism_stem2 -5.5 inter | refused | - | -
+T_prism_stem2 -5.5 arc+I | refused | - | -
+T_prism_stem2 -5.5 inter+I | refused | - | -
+step_block_step2 -0.5 arc | 1573.5902 valid Solid | - | -
+step_block_step2 -0.5 inter | 1573.0000 valid Solid | - | -
+step_block_step2 -0.5 arc+I | 1573.5902 valid Solid | - | -
+step_block_step2 -0.5 inter+I | 1573.0000 valid Solid | - | -
+step_block_step2 -1.2 arc | 1018.2627 valid Solid | - | -
+step_block_step2 -1.2 inter | 1015.2960 valid Solid | - | -
+step_block_step2 -1.2 arc+I | 1018.2627 valid Solid | - | -
+step_block_step2 -1.2 inter+I | 1015.2960 valid Solid | - | -
+step_block_step2 -1.6 arc | 763.7466 valid Solid | - | -
+step_block_step2 -1.6 inter | 758.9120 valid Solid | - | -
+step_block_step2 -1.6 arc+I | 763.7466 valid Solid | - | -
+step_block_step2 -1.6 inter+I | 758.9120 valid Solid | - | -
+step_block_step2 -2.2 arc | refused | - | -
+step_block_step2 -2.2 inter | refused | - | -
+step_block_step2 -2.2 arc+I | 459.0253 valid Solid | - | -
+step_block_step2 -2.2 inter+I | refused | - | -
+step_block_step2 -2.6 arc | refused | - | -
+step_block_step2 -2.6 inter | refused | - | -
+step_block_step2 -2.6 arc+I | 302.4419 valid Solid | - | -
+step_block_step2 -2.6 inter+I | refused | - | -
+step_block_step2 -3.2 arc | refused | - | -
+step_block_step2 -3.2 inter | refused | - | -
+step_block_step2 -3.2 arc+I | -129.1669 INVALID Solid | - | -
+step_block_step2 -3.2 inter+I | 121.8560 valid Solid | - | -
+step_block_step2 -4 arc | refused | - | -
+step_block_step2 -4 inter | refused | - | -
+step_block_step2 -4 arc+I | refused | - | -
+step_block_step2 -4 inter+I | 0.0000 valid Solid | - | -
+step_block_step2 -5.5 arc | refused | - | -
+step_block_step2 -5.5 inter | refused | - | -
+step_block_step2 -5.5 arc+I | refused | - | -
+step_block_step2 -5.5 inter+I | refused | - | -
+block_with_fin2 -0.5 arc | 1552.1803 valid Solid | - | -
+block_with_fin2 -0.5 inter | 1551.0000 valid Solid | - | -
+block_with_fin2 -0.5 arc+I | 1552.1803 valid Solid | - | -
+block_with_fin2 -0.5 inter+I | 1551.0000 valid Solid | - | -
+block_with_fin2 -1.2 arc | 921.3893 valid Solid | - | -
+block_with_fin2 -1.2 inter | refused | - | -
+block_with_fin2 -1.2 arc+I | 921.3893 INVALID Solid | - | -
+block_with_fin2 -1.2 inter+I | 946.1760 valid Solid | - | -
+block_with_fin2 -1.6 arc | 634.8211 valid Solid | - | -
+block_with_fin2 -1.6 inter | refused | - | -
+block_with_fin2 -1.6 arc+I | 634.8211 INVALID Solid | - | -
+block_with_fin2 -1.6 inter+I | 709.6320 valid Solid | - | -
+block_with_fin2 -2.2 arc | refused | - | -
+block_with_fin2 -2.2 inter | refused | - | -
+block_with_fin2 -2.2 arc+I | 428.0061 valid Solid | - | -
+block_with_fin2 -2.2 inter+I | 426.8160 valid Solid | - | -
+block_with_fin2 -2.6 arc | refused | - | -
+block_with_fin2 -2.6 inter | refused | - | -
+block_with_fin2 -2.6 arc+I | 282.6842 valid Solid | - | -
+block_with_fin2 -2.6 inter+I | 281.7920 valid Solid | - | -
+block_with_fin2 -3.2 arc | refused | - | -
+block_with_fin2 -3.2 inter | refused | - | -
+block_with_fin2 -3.2 arc+I | 122.4482 valid Solid | - | -
+block_with_fin2 -3.2 inter+I | 121.8560 valid Solid | - | -
+block_with_fin2 -4 arc | refused | - | -
+block_with_fin2 -4 inter | refused | - | -
+block_with_fin2 -4 arc+I | refused | - | -
+block_with_fin2 -4 inter+I | 0.0000 valid Solid | - | -
+block_with_fin2 -5.5 arc | refused | - | -
+block_with_fin2 -5.5 inter | refused | - | -
+block_with_fin2 -5.5 arc+I | refused | - | -
+block_with_fin2 -5.5 inter+I | 0.0000 valid Solid | - | -
+block_with_post_r1.5 -0.5 arc | 1488.5075 valid Solid | - | -
+block_with_post_r1.5 -0.5 inter | 1488.1327 valid Solid | - | -
+block_with_post_r1.5 -0.5 arc+I | 1488.5075 valid Solid | - | -
+block_with_post_r1.5 -0.5 inter+I | 1488.1327 valid Solid | - | -
+block_with_post_r1.5 -1.2 arc | 949.5409 valid Solid | - | -
+block_with_post_r1.5 -1.2 inter | 948.4379 valid Solid | - | -
+block_with_post_r1.5 -1.2 arc+I | 949.5409 valid Solid | - | -
+block_with_post_r1.5 -1.2 inter+I | 948.4379 valid Solid | - | -
+block_with_post_r1.5 -1.6 arc | refused | - | -
+block_with_post_r1.5 -1.6 inter | 709.8833 valid Solid | - | -
+block_with_post_r1.5 -1.6 arc+I | refused | - | -
+block_with_post_r1.5 -1.6 inter+I | 709.8833 valid Solid | - | -
+block_with_post_r1.5 -2.2 arc | refused | - | -
+block_with_post_r1.5 -2.2 inter | 439.1310 valid Solid | - | -
+block_with_post_r1.5 -2.2 arc+I | refused | - | -
+block_with_post_r1.5 -2.2 inter+I | 439.1310 valid Solid | - | -
+block_with_post_r1.5 -2.6 arc | refused | - | -
+block_with_post_r1.5 -2.6 inter | 312.2026 valid Solid | - | -
+block_with_post_r1.5 -2.6 arc+I | refused | - | -
+block_with_post_r1.5 -2.6 inter+I | 312.2026 valid Solid | - | -
+block_with_post_r1.5 -3.2 arc | refused | - | -
+block_with_post_r1.5 -3.2 inter | 194.4896 valid Solid | - | -
+block_with_post_r1.5 -3.2 arc+I | refused | - | -
+block_with_post_r1.5 -3.2 inter+I | 194.4896 valid Solid | - | -
+block_with_post_r1.5 -4 arc | refused | - | -
+block_with_post_r1.5 -4 inter | refused | - | -
+block_with_post_r1.5 -4 arc+I | refused | - | -
+block_with_post_r1.5 -4 inter+I | refused | - | -
+block_with_post_r1.5 -5.5 arc | refused | - | -
+block_with_post_r1.5 -5.5 inter | -375.1239 valid Solid | - | -
+block_with_post_r1.5 -5.5 arc+I | refused | - | -
+block_with_post_r1.5 -5.5 inter+I | 375.1239 INVALID Solid | - | -
+cylinder_r5_h3 -0.5 arc | 127.2345 valid Solid | - | -
+cylinder_r5_h3 -0.5 inter | 127.2345 valid Solid | - | -
+cylinder_r5_h3 -0.5 arc+I | 127.2345 valid Solid | - | -
+cylinder_r5_h3 -0.5 inter+I | 127.2345 valid Solid | - | -
+cylinder_r5_h3 -1.2 arc | 27.2188 valid Solid | - | -
+cylinder_r5_h3 -1.2 inter | 27.2188 valid Solid | - | -
+cylinder_r5_h3 -1.2 arc+I | 27.2188 valid Solid | - | -
+cylinder_r5_h3 -1.2 inter+I | 27.2188 valid Solid | - | -
+cylinder_r5_h3 -1.6 arc | 7.2634 valid Solid | - | -
+cylinder_r5_h3 -1.6 inter | 7.2634 valid Solid | - | -
+cylinder_r5_h3 -1.6 arc+I | 7.2634 valid Solid | - | -
+cylinder_r5_h3 -1.6 inter+I | 7.2634 valid Solid | - | -
+cylinder_r5_h3 -2.2 arc | 34.4821 valid Solid | - | -
+cylinder_r5_h3 -2.2 inter | 34.4821 valid Solid | - | -
+cylinder_r5_h3 -2.2 arc+I | 34.4821 valid Solid | - | -
+cylinder_r5_h3 -2.2 inter+I | 34.4821 valid Solid | - | -
+cylinder_r5_h3 -2.6 arc | 39.8103 valid Solid | - | -
+cylinder_r5_h3 -2.6 inter | 39.8103 valid Solid | - | -
+cylinder_r5_h3 -2.6 arc+I | 39.8103 valid Solid | - | -
+cylinder_r5_h3 -2.6 inter+I | 39.8103 valid Solid | - | -
+cylinder_r5_h3 -3.2 arc | refused | - | -
+cylinder_r5_h3 -3.2 inter | 34.6078 valid Solid | - | -
+cylinder_r5_h3 -3.2 arc+I | refused | - | -
+cylinder_r5_h3 -3.2 inter+I | 34.6078 valid Solid | - | -
+cylinder_r5_h3 -4 arc | refused | - | -
+cylinder_r5_h3 -4 inter | 15.7080 valid Solid | - | -
+cylinder_r5_h3 -4 arc+I | refused | - | -
+cylinder_r5_h3 -4 inter+I | 15.7080 valid Solid | - | -
+cylinder_r5_h3 -5.5 arc | refused | - | -
+cylinder_r5_h3 -5.5 inter | 6.2832 valid Solid | - | -
+cylinder_r5_h3 -5.5 arc+I | refused | - | -
+cylinder_r5_h3 -5.5 inter+I | 6.2832 valid Solid | - | -
+cone_r6_h10 -0.5 arc | 233.8295 valid Solid | - | -
+cone_r6_h10 -0.5 inter | 233.8295 valid Solid | - | -
+cone_r6_h10 -0.5 arc+I | 233.8295 valid Solid | - | -
+cone_r6_h10 -0.5 inter+I | 233.8295 valid Solid | - | -
+cone_r6_h10 -1.2 arc | 101.9916 valid Solid | - | -
+cone_r6_h10 -1.2 inter | 101.9916 valid Solid | - | -
+cone_r6_h10 -1.2 arc+I | 101.9916 valid Solid | - | -
+cone_r6_h10 -1.2 inter+I | 101.9916 valid Solid | - | -
+cone_r6_h10 -1.6 arc | 55.8132 valid Solid | - | -
+cone_r6_h10 -1.6 inter | 55.8132 valid Solid | - | -
+cone_r6_h10 -1.6 arc+I | 55.8132 valid Solid | - | -
+cone_r6_h10 -1.6 inter+I | 55.8132 valid Solid | - | -
+cone_r6_h10 -2.2 arc | 16.4978 valid Solid | - | -
+cone_r6_h10 -2.2 inter | 16.4978 valid Solid | - | -
+cone_r6_h10 -2.2 arc+I | 16.4978 valid Solid | - | -
+cone_r6_h10 -2.2 inter+I | 16.4978 valid Solid | - | -
+cone_r6_h10 -2.6 arc | 4.8708 valid Solid | - | -
+cone_r6_h10 -2.6 inter | 4.8708 valid Solid | - | -
+cone_r6_h10 -2.6 arc+I | 4.8708 valid Solid | - | -
+cone_r6_h10 -2.6 inter+I | 4.8708 valid Solid | - | -
+cone_r6_h10 -3.2 arc | 0.0737 valid Solid | - | -
+cone_r6_h10 -3.2 inter | 0.0737 valid Solid | - | -
+cone_r6_h10 -3.2 arc+I | 0.0737 valid Solid | - | -
+cone_r6_h10 -3.2 inter+I | 0.0737 valid Solid | - | -
+cone_r6_h10 -4 arc | -108.7166 INVALID Solid | - | -
+cone_r6_h10 -4 inter | -108.7166 INVALID Solid | - | -
+cone_r6_h10 -4 arc+I | -108.7166 INVALID Solid | - | -
+cone_r6_h10 -4 inter+I | -108.7166 INVALID Solid | - | -
+cone_r6_h10 -5.5 arc | -219.6131 INVALID Solid | - | -
+cone_r6_h10 -5.5 inter | -219.6131 INVALID Solid | - | -
+cone_r6_h10 -5.5 arc+I | -219.6131 INVALID Solid | - | -
+cone_r6_h10 -5.5 inter+I | -219.6131 INVALID Solid | - | -
