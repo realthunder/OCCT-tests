@@ -7732,6 +7732,41 @@ that stands": the same volumes but for two on #876, by 1e-4 of 8666, whose part
 is no longer changed by those before. No symbol of the toolkit added or gone; no
 header is touched.
 
+## The far edge of the face at the end (`93a605ff42`, 2026-12-29)
+
+**Where it was met.** Shapes put together of cubes round one point, made to
+count corners. The fillet of some of their edges took the program down, and so
+did the chamfer; upstream 8.0.1 the same. Then a post turned by 45 degrees,
+its corner on the rim of a plate.
+
+**What was broken.** `ChFi3d_Builder::PerformIntersectionAtEnd` goes round the
+vertex from one side of the fillet to the other and notes the edges and faces
+it passes, their number in `nbface`. Two places then read those lists at a
+fixed index. A fillet ending in one face took the far edge of that face from
+`Edge[2]`, which is it only where two faces were passed; with more faces at the
+vertex it was null. And the test for tangent faces at a vertex of five edges
+asked for three faces, where the post has fewer.
+
+**The fix.** The far edge is `Edge[nbface]`, the same as before where two were
+passed; the test is made only with three faces; and with no face passed or no
+edge found, the fillet is refused.
+
+**What stays.** Five cubes fused in the other order: the edge lies the other
+way between its faces, and the fillet is refused, before as after and by
+upstream. One of the post's two edges is refused at 0.5 and 2 alike, the other made
+at one of the two.
+
+**The cases.** `cubes5_*`, `cubes6_*` (the volume exact) and `post45_on_rim_*`
+(no crash, made or refused): on the libraries before, each of the four groups
+ends the program.
+
+**Validation** (against `cb7af70ea0`, on Linux): this suite, no line changed
+but for the 36 new cases, all PASS. 5280 fillets and chamfers of block shapes,
+at one edge and at two: the 64 that crashed are made and valid (52) or refused
+(12), every other the same. No symbol of upstream's gone but the weak one gone
+before; no header is touched. Not run: the other suites (the change is in
+TKFillet only), and the fix levels below the newest.
+
 ## Known broken (XFAIL)
 
 | Case | Symptom |

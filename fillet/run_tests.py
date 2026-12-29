@@ -284,14 +284,14 @@ def exact_case(name, shape, edge_index, radius, kind):
     report(name, ok, False, detail)
 
 
-def nocrash_case(name, shape, edge_index, radius):
-    """The fillet may fail, but must not take the process down; the input
-    must be left as it was either way. A crash ends the run: the missing
-    summary line is the failure."""
+def nocrash_case(name, shape, edge_index, radius, chamfer=False):
+    """The fillet (makeChamfer with chamfer=True) may fail, but must not take
+    the process down; the input must be left as it was either way. A crash
+    ends the run: the missing summary line is the failure."""
     before = signature(shape)
     edges = [shape.Edges[edge_index - 1]]
     try:
-        r = shape.makeFillet(radius, edges)
+        r = (shape.makeChamfer if chamfer else shape.makeFillet)(radius, edges)
         detail = "valid=%s vol=%.4f" % (r.isValid(), r.Volume)
     except Exception as e:
         detail = "refused: " + str(e).strip().splitlines()[-1]
@@ -3874,6 +3874,60 @@ def input_surfaces_as_they_were():
 
 
 input_surfaces_as_they_were()
+
+# An edge ending where more than four faces meet, the fillet ending in one
+# face there: the face's far edge was looked for at a fixed place, found null,
+# and the program crashed; upstream's does (README.md, "The far edge of the
+# face at the end"). Cubes round the origin, named by the signs of their
+# octants. Five: the edge two of them only touch along, of four faces; which
+# faces the fillet lies between follows the order the cubes are fused in, and
+# in the other order it is refused, before the fix as after. Six: the edges
+# of the notches the two missing cubes leave.
+def cubes(octants, a=12.0):
+    boxes = [Part.makeBox(a, a, a, V(*[min(0.0, a * c) for c in o])) for o in octants]
+    return boxes[0].fuse(boxes[1:]).removeSplitter().Solids[0]
+
+
+def edges_at_origin(shape, faces):
+    """Indices of the edges of `faces` faces that end at the origin"""
+    return [i + 1 for i, e in enumerate(shape.Edges)
+            if any(v.Point.Length < 1e-6 for v in e.Vertexes)
+            and sum(any(g.isSame(e) for g in f.Edges) for f in shape.Faces) == faces]
+
+
+_five = cubes([(-1, 1, -1), (-1, 1, 1), (1, -1, -1), (1, -1, 1), (1, 1, 1)])
+_six = cubes([(1, 1, -1), (1, -1, 1), (1, -1, -1), (-1, 1, 1), (-1, 1, -1), (-1, -1, 1)])
+assert len(edges_at_origin(_five, 4)) == 1 and len(edges_at_origin(_six, 2)) == 6
+for _r in (0.5, 2.0):
+    for _chamfer, _area in ((False, (1 - math.pi / 4) * _r * _r), (True, _r * _r / 2)):
+        _kind = "chamfer" if _chamfer else "fillet"
+        _tol = 2e-4 if _chamfer else 1e-5
+        fillet_case("cubes5_touching_edge_%s_%g" % (_kind, _r), _five, edges_at_origin(_five, 4)[0],
+                    _r, "pass", _five.Volume - 12 * _area, _tol, _chamfer, vol_tol=1e-6, bop=True)
+        for _i, _e in enumerate(edges_at_origin(_six, 2)):
+            fillet_case("cubes6_notch_edge%d_%s_%g" % (_i + 1, _kind, _r), _six, _e, _r,
+                        "pass", _six.Volume + 12 * _area, _tol, _chamfer, vol_tol=1e-6, bop=True)
+
+
+# The same crash at the foot of a post turned by 45 degrees, its corner on the
+# rim of a plate: five edges there, two faces between the fillet's sides where
+# three were looked at.
+def post45_on_rim():
+    post = Part.makeBox(10, 10, 20)
+    post.rotate(V(0, 0, 0), V(0, 0, 1), 45)
+    return Part.makeBox(60, 60, 10, V(-30, 0, -10)).fuse(post).removeSplitter().Solids[0]
+
+
+_post45 = post45_on_rim()
+_foot45 = [i + 1 for i, e in enumerate(_post45.Edges)
+           if any(v.Point.Length < 1e-6 for v in e.Vertexes)
+           and all(abs(v.Point.z) < 1e-6 for v in e.Vertexes)
+           and abs(abs(e.tangentAt(e.FirstParameter).x) - math.sqrt(0.5)) < 1e-6]
+for _i, _e in enumerate(_foot45):
+    for _r in (0.5, 2.0):
+        nocrash_case("post45_on_rim_foot%d_fillet_%g_no_crash" % (_i + 1, _r), _post45, _e, _r)
+        nocrash_case("post45_on_rim_foot%d_chamfer_%g_no_crash" % (_i + 1, _r), _post45, _e, _r,
+                     chamfer=True)
 
 counts = {}
 for _, verdict, _ in results:
