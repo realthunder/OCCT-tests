@@ -3978,6 +3978,48 @@ for _t in (-0.5, 0.5):
     own_refusal_case("cone_in_halves_half_side_%s%g_refused" % ("out" if _t > 0 else "in", abs(_t)),
                      _cone_halves, [1], _t)
 
+
+# An offset never gives back a solid inside out (2026-12-30, README sec 123).
+# A box of 10 shrunk by more than the 5 it has room for came back done, a
+# closed shell facing inward that BRepCheck calls valid: -1.0 at 5.5, -8.0 at
+# 6, -216.0 at 8. It is refused now. What has room is made as before, and so
+# is what gives no volume to compare: the box open at one face (a shell), and
+# the box given inside out -- which by -2 is the box grown by 2, still inside
+# out. inside_out.cpp has the rows FreeCAD does not reach.
+def offset_refused_case(name, shape, value, join=0):
+    """makeOffsetShape refused: by the kernel's own word, not by an answer."""
+    try:
+        r = shape.makeOffsetShape(value, 1e-7, False, False, 0, join)
+        report(
+            name,
+            False,
+            False,
+            "answered: %s valid=%s %s=%.4f"
+            % (
+                r.ShapeType,
+                r.isValid(),
+                "vol" if r.Solids else "area",
+                r.Volume if r.Solids else r.Area,
+            ),
+        )
+    except REFUSED:
+        report(name, True, False, "refused")
+
+
+_box10 = Part.makeBox(10, 10, 10)
+for _t in (5.5, 6.0, 8.0):
+    offset_refused_case("box10_offset_in%g_no_room_refused" % _t, _box10, -_t)
+offset_refused_case("box10_offset_in6_no_room_inter_join_refused", _box10, -6.0, join=2)
+offset_case("box10_offset_in4", _box10, -4.0, "pass", 8.0)
+offset_case(
+    "box10_open_shell_offset_in6", Part.makeShell(_box10.Faces[:5]), -6.0, "pass", 36.0, exact=False
+)
+_box10_turned = _box10.copy()
+_box10_turned.reverse()
+offset_case(
+    "box10_given_inside_out_offset_in2", _box10_turned, -2.0, "pass", -2610.5014, exact=False
+)
+
 counts = {}
 for _, verdict, _ in results:
     counts[verdict] = counts.get(verdict, 0) + 1

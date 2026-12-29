@@ -7382,6 +7382,74 @@ guard from the throw. No other row of the four suites reaches one of the four
 places (run with a trace at each): thickness 1153, fillet 1022 and 1 expected
 failure, draft 105, boolean 144, no line changed but the times.
 
+## No solid comes back inside out (every level, 2026-12-30, sec 123)
+
+**The symptom.** A solid shrunk past what it has room for came back done: a
+closed shell facing inward, of a volume below nothing, which BRepCheck calls
+valid. A box of 10 offset by -5.5, -6, -8: -1.0, -8.0, -216.0, where upstream
+8.0.1 has no result (which change of the fork's made it one is not traced).
+Of the public brep-bench (github.com/bmander/brep-bench at 51575ef), where
+upstream answers all three:
+`fillet/rectangular-pyramid-all-edges` (-15.5378),
+`offset/tapered-block-shrunk-to-a-ridge` (-334.5680) and
+`offset/rounded-hemisphere-shrunk-past-its-round` (-2.3073, which the bench's
+mesher then did not come back from). The simple offset the same: a box of 10
+by -6, -200.
+
+**The rule.** Such a result is no result. Where the result has a closed solid
+of negative volume -- each solid by itself, so one inside out is not made good
+by a larger one beside it -- and the input is closed solids facing outward
+and nothing else. With a face, an open shell or a wire beside the input's
+solids, with an open solid, or with a solid given inside out, there is no
+volume to compare, and the answer comes out as it did. Asked of the offset
+(`BRepOffset_MakeOffset::MakeOffsetShape`, the outermost one that is no
+thickening; `BRepOffsetAPI_MakeOffsetShape::PerformBySimple`) and of a fillet
+and a chamfer (`BRepFilletAPI_MakeFillet::Build`, `MakeChamfer::Build`). At
+every fix level: it is a refusal in place of an answer that was never right,
+as `HoldsItsShape` (sec 86) is. The thick solid has had it since #363 where a
+face is removed; with none removed the shrunk solid is the void of a hollow,
+asked for as such, and stays.
+
+It is a net, not the answer: the bench's three cases are refused now where
+the right solid exists (848.6910, 339.6538, 18.4690 with upstream). Those are
+on the list.
+
+**The cases.** `run_tests.py`: `box10_offset_in*_no_room_refused` (three
+values, and the Intersection join), with `box10_offset_in4` (8.0, what has
+room), `box10_open_shell_offset_in6` (a shell: area 36, as before) and
+`box10_given_inside_out_offset_in2` (-2610.5014: the box grown by 2, still
+inside out, as before). `inside_out.cpp`, built against an install as its
+header says: the join, the simple offset, two boxes of which one comes out
+inside out, a box beside a free face, a box given inside out -- three of its
+ten rows fail without the rule. No fillet or chamfer inside out was found (a
+box, a cylinder and a pyramid past their room are refused already); the test
+is in place there without a row.
+
+**Validation** (on Linux; the three steps of this line together -- the
+boolean's normal at a pole, sec 122 and this -- on `8a9cfe7320`, in Thundereal
+`c6072b2a93`): thickness 1162 (1153, the two cone rows, the seven here),
+fillet 1022 and 1 expected failure, draft 105, boolean 144. Against
+`8a9cfe7320` itself the four `box10_*_refused` rows differ, which fail there,
+and no other line of the four. The corpus (`corpus/corpus.sh`, 1072 runs) at
+levels 0 and 5: no line differs, and level 0 is `baseline.txt`. Exported
+symbols and the layout of upstream's records: as before, no installed header
+touched. Thundereal's Python suite with the shapes frozen as a user has
+them, 7251 tests in 644 parts: 641 parts pass, and the three that do not
+(MeshServiceTest, TestSteady, ExportsKeepTheFile) fail in the same tests on
+`8a9cfe7320`. Not run: the sweep, the probe and the scans, macOS, Windows.
+
+**The cost.** One volume of the result for every offset that is no thickening
+and for every fillet and chamfer: 1.2 to 2.1 ms on a box with all its edges
+rounded, where the fillet takes 8 to 16 ms. Whole, in processor seconds,
+before and after, both run side by side: the corpus 782.0 and 780.6 at level
+0, 1011.0 and 1011.5 at level 5; the thickness suite 924.1 and 929.8; the
+fillet suite 944.9 and 971.2, about 3 in a hundred. No row was found a second
+longer: seven that looked it were run again in turn twice and none held (the
+machine was busy, and one row gave 88.6 and 152.9 s on the same libraries, so
+nothing finer was read).
+
+No picture: the fix is a refusal.
+
 ## Determinism cases (intersection mode, Arc join)
 
 `arc_inter_boss_same_every_run`, `arc_inter_lbox_same_every_run`,
@@ -7476,6 +7544,7 @@ figure, by `pictures/crease_dump.py` and `pictures/crease_draw.py`.
 tests/fork/thickness/
   README.md          this file
   run_tests.py       the suite (FreeCADCmd script)
+  inside_out.cpp     the kernel's rows of sec 123 (a C++ driver)
   models/            captured user models, one per reported issue
     Thickness.md     the fixes, before and after, in pictures
     pictures/        before and after, one PNG per fixed case
