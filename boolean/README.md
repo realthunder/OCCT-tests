@@ -1917,7 +1917,13 @@ BRepCheck, with upstream as well; the bench passes it by its measures.
 
 ![The swung ball, the turned disc and the Meissner body, made](models/pictures/bench_pole_normal.png)
 
-**Validation** (the toolkit alone rebuilt on `8a9cfe7320`, on Linux): boolean
-144 (141 and the three), no line of the 141 changed but the times. The other suites were
-not run again: the change is in a branch taken only where an edge lies on a
-face of the other argument, and gives the same sine wherever it gave one.
+**Validation** (the toolkit alone rebuilt on `8a9cfe7320`, on Linux, in
+Thundereal c6072b2a93): boolean 144 (141 and the three), fillet 1022 and 1
+expected failure, thickness 1153, draft 105 -- against the unmended toolkit no
+line changed but the times. No symbol of the toolkit added or gone; no
+record's layout changed.
+
+**The models' origin.** The nine `models/bench_*.brep` are the arguments of
+three cases of brep-bench as its OCCT implementation builds them, written out
+unchanged. brep-bench is MIT OR Apache-2.0; its notice is in
+`models/bench_LICENSE.md`.

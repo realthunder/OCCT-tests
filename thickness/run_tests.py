@@ -3962,6 +3962,22 @@ _sealed_at_level5_case("tube_fillet_f2_in1.00001_hair_over_radius_sealed", _tube
                        (_tube.Volume, _tube.Volume - 1385.8714))
 
 
+# A normal at an apex (2026-12-30). A cone of radius 5 and height 10 with its
+# side in two halves, one half removed: the removed half is tangent to the
+# kept one along two lines that end at the apex, where the cone has no
+# normal. BRepOffset_Analyse asked for it there with a call that throws
+# (BOPTools_AlgoTools3D::GetNormalToFaceOnEdge), and skips the edge now. The
+# thick solid is refused either way -- upstream 8.0.1 gives the cone itself
+# back -- so these rows hold the refusal and do not tell the guard from the
+# throw.
+_half = Part.makeCone(5, 0, 10, App.Vector(), App.Vector(0, 0, 1), 180)
+_other = _half.copy()
+_other.rotate(App.Vector(), App.Vector(0, 0, 1), 180)
+_cone_halves = _half.fuse(_other)
+for _t in (-0.5, 0.5):
+    own_refusal_case("cone_in_halves_half_side_%s%g_refused" % ("out" if _t > 0 else "in", abs(_t)),
+                     _cone_halves, [1], _t)
+
 counts = {}
 for _, verdict, _ in results:
     counts[verdict] = counts.get(verdict, 0) + 1

@@ -7358,6 +7358,30 @@ other case line as before; the determinism check on the same build, 425
 cases, none differing, none without an answer. Not run: the other suites,
 the scans and the corpus (see the fix), macOS.
 
+## A normal asked at an apex (2026-12-30, sec 122)
+
+Not a fix of an answer: a guard. `BRepOffset_Analyse`, making the strip of a
+removed face that is tangent to its neighbour, asked for the neighbour's
+normal at both ends of the tangent edge with
+`BOPTools_AlgoTools3D::GetNormalToFaceOnEdge()`, which makes a direction of a
+null derivative and throws -- at the apex of a cone, a pole of a sphere, a
+revolution's point on its axis. Found by reading the fork's callers of that
+function after the boolean's (`../boolean/README.md`, "A face's normal at a
+pole"). It answers "none" there now and the edge is left without a strip; and
+three places that dropped `GetNormalToSurface()`'s "none" and went on with a
+direction never set (`BOPAlgo_PaveFiller_6` normalAt, `BRepOffset_MakeOffset`
+twice) heed it.
+
+A shape that brings a pole there: a cone of radius 5 and height 10 with its
+side in two halves, one half removed, 0.5 either way -- the removed half is
+tangent to the kept one along two lines that end at the apex. Reached 16
+times in one run (traced). The thick solid is refused before and after
+(upstream 8.0.1 gives the cone itself back), so the rows
+`cone_in_halves_half_side_*_refused` hold the refusal and do not tell the
+guard from the throw. No other row of the four suites reaches one of the four
+places (run with a trace at each): thickness 1153, fillet 1022 and 1 expected
+failure, draft 105, boolean 144, no line changed but the times.
+
 ## Determinism cases (intersection mode, Arc join)
 
 `arc_inter_boss_same_every_run`, `arc_inter_lbox_same_every_run`,
