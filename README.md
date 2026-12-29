@@ -11,6 +11,7 @@ FreeCADCmd tests/fork/thickness/run_tests.py
 FreeCADCmd tests/fork/fillet/run_tests.py
 FreeCADCmd tests/fork/draft/run_tests.py
 FreeCADCmd tests/fork/boolean/run_tests.py
+FreeCADCmd tests/fork/mesh/run_tests.py
 ```
 
 On another OCCT than the fork -- upstream's, as FreeCAD can load it -- every
@@ -33,6 +34,7 @@ its TKBRep (`Part.hasOCCTFunction("TKBRep", "SetFuncShowTopoShape")`).
 - `exchange/` -- the fixes to reading and writing STEP and the other
   formats, and the shape processing they run: a C++ driver of each fix in
   `models/`, the write-up of each in its README, and its pictures.
+- `mesh/` -- the fixes in the mesher: `run_tests.py` and its README.
 - `occ-issues/` -- every issue labelled `occ` on realthunder/FreeCAD, with
   the models attached to it and a scan of each.
 - `surface/` -- checks of the curve network surfaces (`GeomFill_Gordon`,
