@@ -1,0 +1,716 @@
+# time limit 300 s
+case	upstream	fork	upstream seconds	fork seconds	upstream cpu seconds	fork cpu seconds
+boolean/block-drilled-through-aslant	pass	pass				
+boolean/boss-on-a-lobe-of-the-same-radius	pass	pass				
+boolean/box-minus-through-cylinder	pass	pass				
+boolean/boxes-common	pass	pass				
+boolean/boxes-cut	pass	pass				
+boolean/boxes-sharing-a-face	pass	pass				
+boolean/boxes-sharing-part-of-a-face	pass	pass				
+boolean/boxes-union	pass	pass				
+boolean/chain-of-three-balls-halved	pass	pass				
+boolean/chain-of-three-balls	pass	pass				
+boolean/countersink-undercutting-a-counterbore	pass	pass				
+boolean/cross-drilled-cube	pass	pass				
+boolean/crossed-cylinders-common	pass	pass				
+boolean/diamond-plug-square-bore	pass	pass				
+boolean/drilled-plate	pass	pass				
+boolean/elbow-tighter-than-its-tube	pass	pass				
+boolean/golf-ball	pass	pass				
+boolean/half-cylinder-boss-tangent	pass	pass				
+boolean/half-torus	pass	pass				
+boolean/hemisphere	pass	pass				
+boolean/indexed-pattern-of-any-count	pass	pass				
+boolean/indexed-pattern	pass	pass				
+boolean/lever-bored-again-flush	pass	pass				
+boolean/linked-tori	pass	pass				
+boolean/meissner-body-round-a-corner	pass	pass				
+boolean/meissner-body-round-a-face	pass	pass				
+boolean/napkin-ring	pass	pass				
+boolean/nested-shells	pass	pass				
+boolean/offset-hole-sphere	pass	pass				
+boolean/opposed-ball-end-bores	pass	pass				
+boolean/pin-fin-heat-sink	pass	pass				
+boolean/plate-cross-drilled-through-its-holes	pass	pass				
+boolean/reuleaux-tetrahedron	pass	pass				
+boolean/ring-of-balls	pass	pass				
+boolean/ring-of-holes-freeing-its-core	no solution in the bench	no solution in the bench				
+boolean/rotary-valve-ports	pass	pass				
+boolean/skew-cylinders-united	pass	pass				
+boolean/slotted-panel	pass	pass				
+boolean/sphere-lens	pass	pass				
+boolean/sphere-pocket	pass	pass				
+boolean/spheres-union	pass	pass				
+boolean/spline-window-through-revolved-wall	built, not judged	built, not judged				
+boolean/steinmetz-common	pass	pass				
+boolean/steinmetz-union	pass	pass				
+boolean/stepped-shaft	pass	pass				
+boolean/thread-crest-on-the-shank-across-its-runout	pass	pass				
+boolean/tori-common	pass	pass				
+boolean/tube-flush-ends	pass	pass				
+boolean/tube	pass	pass				
+boolean/two-balls-common	pass	pass				
+boolean/unequal-lens-aslant	pass	pass				
+chamfer/ball-in-conical-seat-distance-1-angle-45	pass	pass				
+chamfer/ball-in-conical-seat-distance-2-angle-30	pass	pass				
+chamfer/ball-in-conical-seat-distance-3-angle-15	pass	pass				
+chamfer/ball-on-plate-rim-distance-1-angle-50	pass	pass				
+chamfer/ball-on-plate-rim-distance-2-angle-40	pass	pass				
+chamfer/ball-on-plate-rim-distance-2-angle-45	pass	pass				
+chamfer/ball-on-post-two-distances	pass	pass				
+chamfer/ball-segment-rim-chamfered-to-its-center	pass	pass				
+chamfer/ball-segment-rim-two-distances	pass	pass				
+chamfer/block-ridge	refused	refused				
+chamfer/bored-ball-rim-chamfered-through-its-bore	pass	pass				
+chamfer/bored-ball-rim-two-distances	pass	pass				
+chamfer/box-top-asymmetric	pass	pass				
+chamfer/capped-frustum-rim-distance-1-angle-45	pass	pass				
+chamfer/capped-frustum-rim-distance-1-angle-60	pass	pass				
+chamfer/capped-frustum-rim-distance-2-angle-45	pass	pass				
+chamfer/chamfer-run-over-a-rounds-end	pass	pass				
+chamfer/cube-all-edges-mitered	pass	pass				
+chamfer/cube-all-edges	pass	pass				
+chamfer/cylinder-rim-to-point	pass	pass				
+chamfer/d-shaft-end-chamfered	pass	pass				
+chamfer/drafted-boss-top-rim-chamfered	pass	pass				
+chamfer/edge-chamfer-across-a-bore	refused	refused				
+chamfer/edge-chamfered-into-a-slanted-end	pass	pass				
+chamfer/elliptic-cylinder-rim	pass	pass				
+chamfer/elliptic-hole-rim	pass	pass				
+chamfer/half-round-groove-knife-edges	wrong, invalid	refused				
+chamfer/hemisphere-rim-chamfered-to-its-center	pass	pass				
+chamfer/hemisphere-rim-distance-1-angle-45	pass	pass				
+chamfer/hemisphere-rim-distance-2-angle-45	pass	pass				
+chamfer/hemisphere-rim-two-distances	pass	pass				
+chamfer/hole-through-post-at-plate-edge	pass	pass				
+chamfer/l-block-inside-consumed	refused	refused				
+chamfer/lens-rim-two-distances	pass	pass				
+chamfer/narrow-sector-rim-distance-2-angle-45	pass	pass				
+chamfer/octahedron-all-edges-mitered	pass	pass				
+chamfer/octahedron-all-edges	refused	wrong, called valid				
+chamfer/rounded-l-plate-top-rim	pass	pass				
+chamfer/sector-rim-distance-angle	pass	pass				
+chamfer/spherical-sector-rim-distance-1-angle-45	pass	pass				
+chamfer/spherical-sector-rim-distance-2-angle-60	pass	pass				
+chamfer/spherical-sector-rim-distance-3-angle-30	pass	pass				
+chamfer/spherical-sector-rim-two-distances	pass	pass				
+chamfer/spline-boss-rim	pass	pass				
+chamfer/spline-fin-on-revolved-wall	built, not judged	built, not judged				
+chamfer/variable-distance-edge	pass	pass				
+chamfer/variable-distance-semicircular-rim	refused	refused				
+chamfer/wide-sector-rim-distance-1-angle-45	pass	pass				
+chamfer/wide-sector-rim-distance-2-angle-30	pass	pass				
+chamfer/wide-sector-rim-distance-3-angle-20	pass	pass				
+cnc/ball-end-surface-raster	crashed	crashed				
+cnc/bull-nose-profile	pass	pass				
+cnc/five-axis-dome	refused	refused				
+cnc/flat-end-mill-profile	pass	pass				
+cnc/pocket-with-an-island	pass	pass				
+cnc/t-slot-round-a-corner	no solution in the bench	no solution in the bench				
+draft/boss-on-plate	pass	pass				
+draft/box-about-its-middle	pass	pass				
+draft/box-cross-drilled	pass	pass				
+draft/box-four-sides	pass	pass				
+draft/box-one-side	pass	pass				
+draft/box-outward	pass	pass				
+draft/box-sides-drafted	pass	pass				
+draft/box-some-sides-drafted	pass	pass				
+draft/box-top-drafted-away	refused	refused				
+draft/cylinder-parted-both-ways	pass	pass				
+draft/hole-tapered	pass	pass				
+draft/l-block-sides-drafted-until-its-arms-close	pass	pass				
+draft/l-block-sides	pass	pass				
+draft/pocket-walls	pass	pass				
+draft/rounded-box-sides	pass	pass				
+draft/rounded-pocket-walls	pass	pass				
+draft/t-block-sides-drafted-until-its-bar-and-stem-close	pass	pass				
+edit/ball-flat-deleted	pass	pass				
+edit/ball-on-plate-root-bevel-deleted	pass	pass				
+edit/ball-on-plate-root-round-deleted	pass	pass				
+edit/bearing-bore-moved-through-rim	pass	pass				
+edit/blind-bore-floor-bevel-deleted	pass	pass				
+edit/blind-bore-floor-round-deleted	pass	pass				
+edit/block-bevel-deleted	pass	pass				
+edit/block-edge-round-deleted	pass	pass				
+edit/block-end-moved-into-its-hole	refused	refused				
+edit/block-top-moved-up	wrong, called valid	wrong, called valid				
+edit/block-two-rounds-deleted	pass	pass				
+edit/boss-deleted	pass	pass				
+edit/boss-root-round-deleted	pass	pass				
+edit/box-every-round-deleted	pass	pass				
+edit/countersink-deleted	pass	pass				
+edit/cube-corner-rounds-deleted	pass	pass				
+edit/cylinder-both-rims-rounds-deleted	pass	pass				
+edit/cylinder-rim-bevel-deleted	pass	pass				
+edit/cylinder-rim-round-deleted	pass	pass				
+edit/domed-post-cap-turned-rounds-deleted	wrong, called valid	wrong, called valid				
+edit/domed-post-round-deleted	wrong, called valid	wrong, called valid				
+edit/double-frustum-ridge-round-deleted	pass	pass				
+edit/double-frustum-turned-rounds-deleted	pass	pass				
+edit/drilled-block-hole-deleted	pass	pass				
+edit/drilled-block-holes-deleted	pass	pass				
+edit/flat-cone-foot-round-deleted	wrong, called valid	wrong, called valid				
+edit/frustum-flat-deleted	pass	pass				
+edit/frustum-rim-bevel-deleted	pass	pass				
+edit/frustum-rim-round-deleted	pass	pass				
+edit/frustum-ring-groove-deleted	pass	pass				
+edit/half-torus-both-rims-rounds-deleted	pass	pass				
+edit/half-torus-flat-moved-down	refused	refused				
+edit/half-torus-outer-rim-round-deleted	pass	pass				
+edit/hemisphere-rim-round-deleted	wrong, called valid	wrong, called valid				
+edit/hole-both-rim-rounds-deleted	pass	pass				
+edit/hole-deleted	pass	pass				
+edit/hole-rim-round-deleted	pass	pass				
+edit/hole-widened	wrong, called valid	wrong, called valid				
+edit/holes-widened-until-merged	pass	pass				
+edit/hub-keyway-deleted	pass	pass				
+edit/l-block-inside-round-deleted	pass	pass				
+edit/l-block-riser-moved	pass	pass				
+edit/l-block-step-deleted	pass	pass				
+edit/open-slot-deleted	pass	pass				
+edit/radial-boss-deleted-from-torus	pass	pass				
+edit/rounded-block-top-moved-up	wrong, called valid	wrong, called valid				
+edit/rounded-box-top-rim-chain-deleted	pass	pass				
+edit/rounded-frustum-rounds-deleted	pass	pass				
+edit/rounded-frustum-top-round-deleted	pass	pass				
+edit/shaft-flat-deleted	pass	pass				
+edit/shaft-open-keyway-deleted	pass	pass				
+edit/shaft-ring-groove-deleted	pass	pass				
+edit/shaft-round-groove-deleted	pass	pass				
+edit/shaft-shoulder-moved-into-groove	pass	pass				
+edit/shaft-two-flats-deleted	pass	pass				
+edit/shaft-v-groove-deleted	pass	pass				
+edit/side-notch-deleted	pass	pass				
+edit/tube-bore-ring-groove-deleted	pass	pass				
+edit/turned-post-cone-turned-rounds-deleted	pass	pass				
+edit/turned-post-round-deleted	pass	pass				
+feature/hole-aslant-across-a-step	no solution in the bench	no solution in the bench				
+feature/hole-through-the-upper-arm	pass	pass				
+feature/pad-down-to-cylinder	pass	pass				
+feature/post-up-to-a-gabled-ceiling	no solution in the bench	no solution in the bench				
+feature/post-up-to-dome	pass	pass				
+feature/rib-revolved-to-a-stop	pass	pass				
+feature/vent-aslant-into-a-void	no solution in the bench	no solution in the bench				
+fill/coons-patch-of-four-lines	pass	pass				
+fill/coons-patch-of-four-parabolas	pass	pass				
+fill/tetrahedron-halved-by-a-coons-patch	no solution in the bench	no solution in the bench				
+fillet/ball-and-post	pass	pass				
+fillet/bezier-dome-one-edge	wrong, called valid	wrong, called valid				
+fillet/block-edge-rounded	pass	pass				
+fillet/block-upright-edges-rounded	pass	pass				
+fillet/boss-s-curve	refused	refused				
+fillet/box-all-edges	pass	pass				
+fillet/box-one-edge	pass	pass				
+fillet/conic-edge	pass	pass				
+fillet/corner-cut-block-every-edge-rounded-past-its-cut	refused	refused				
+fillet/corner-cut-block-every-edge-rounded-to-its-cut	refused	refused				
+fillet/corner-cut-block-every-edge-rounded	pass	pass				
+fillet/cylinder-rim-rounded	pass	pass				
+fillet/cylinder-rim-to-dome	pass	pass				
+fillet/cylinder-rim	pass	pass				
+fillet/drafted-boss-root-rounded	pass	pass				
+fillet/drafted-boss-top-rim-rounded	pass	pass				
+fillet/drafted-cross-inside-corners-run-into-its-rounds	built, not judged	built, not judged				
+fillet/drafted-pocket-floor-rounded	pass	pass				
+fillet/edge-round-across-a-square-hole	refused	refused				
+fillet/edge-rounded-into-a-slanted-end	pass	pass				
+fillet/elliptic-boss-root	pass	pass				
+fillet/elliptic-cylinder-rim	pass	pass				
+fillet/elliptic-hole-rim	pass	pass				
+fillet/elliptic-section-cylinder-rim	pass	pass				
+fillet/eye-across-a-bar	pass	pass				
+fillet/frame-rim-lobe-into-reverse-arc	pass	pass				
+fillet/g2-edge	pass	pass				
+fillet/half-cylinder-every-edge-rounded	pass	pass				
+fillet/half-round-groove-knife-edges	pass	pass				
+fillet/hole-waist	refused	refused				
+fillet/knife-edge	pass	pass				
+fillet/l-block-end-mixed-corner	pass	pass				
+fillet/l-block-inside-consumed	refused	refused				
+fillet/l-pocket-floor-round-as-tight-as-its-corners	pass	pass				
+fillet/l-prism-convex-edges	wrong, called valid	wrong, called valid				
+fillet/lobed-plate-rims	pass	pass				
+fillet/nearly-flat-ridge	crashed	pass				
+fillet/notched-cube-inside-corner	pass	pass				
+fillet/nurbs-cylinder-rim	pass	pass				
+fillet/octahedron-all-edges	pass	pass				
+fillet/parabolic-cylinder-rim	pass	pass				
+fillet/plate-full-round	refused	refused				
+fillet/plate-rim-over-a-blended-lug	pass	pass				
+fillet/pocket-floor-round-as-tight-as-its-corners	pass	pass				
+fillet/pocket-floor-round-eased-through-tighter-corners	wrong, called valid	wrong, called valid				
+fillet/polynomial-round-with-zero-end-curvature	pass	pass				
+fillet/rectangular-pyramid-all-edges	pass	refused				
+fillet/rib-end-rounded-a-hair-under-half-its-width	pass	pass				
+fillet/round-run-over-a-rounds-end	pass	pass				
+fillet/round-swallowing-a-tiny-face	refused	refused				
+fillet/rounded-block-top-rim	pass	pass				
+fillet/slab-half-round	refused	refused				
+fillet/sliver-strip	pass	pass				
+fillet/spherical-octant-variable-round	pass	pass				
+fillet/spline-boss-rim	pass	pass				
+fillet/spline-fin-on-revolved-wall	built, not judged	built, not judged				
+fillet/square-boss-root-mixed-corners	pass	pass				
+fillet/tapered-block-every-edge-rounded-past-its-top	refused	refused				
+fillet/tee-of-two-cylinders	wrong, called valid	wrong, called valid				
+fillet/vane-on-a-spherical-crown	pass	pass				
+fillet/variable-radius-concave-edge	wrong, called valid	wrong, called valid				
+fillet/variable-radius-edge	wrong, called valid	wrong, called valid				
+fillet/variable-radius-obtuse-edge	wrong, called valid	wrong, called valid				
+fillet/variable-radius-semicircular-rim	wrong, called valid	wrong, called valid				
+fillet/variable-radius-to-a-point	wrong, called valid	wrong, called valid				
+geometry/ellipsoid-half	pass	pass				
+geometry/ellipsoid	pass	pass				
+geometry/elliptic-cylinder	pass	pass				
+geometry/elliptic-hole	pass	pass				
+geometry/high-degree-bezier-dome	pass	pass				
+geometry/horn-torus	pass	pass				
+geometry/hyperboloid-of-two-sheets	pass	pass				
+geometry/hyperboloid-ruled	pass	pass				
+geometry/hyperboloid	pass	pass				
+geometry/lemon	pass	pass				
+geometry/nurbs-cone	pass	pass				
+geometry/nurbs-sphere	pass	pass				
+geometry/oblate-spheroid	pass	pass				
+geometry/oloid	refused	refused				
+geometry/paraboloid	pass	pass				
+geometry/periodic-bspline-prism	pass	pass				
+geometry/periodic-bspline-ring	pass	pass				
+geometry/saddle-drum-bored	pass	pass				
+geometry/saddle-drum	pass	pass				
+geometry/shared-edge-six-face-solid	pass	pass				
+geometry/spindle-torus	pass	pass				
+geometry/torus-nearly-horn	pass	pass				
+integration/benchy	wrong, called valid	wrong, called valid				
+integration/ctc-03-metric-enclosure	no solution in the bench	no solution in the bench				
+integration/nist-ctc-01	no solution in the bench	no solution in the bench				
+integration/nist-ctc-02	no solution in the bench	no solution in the bench				
+integration/nist-ctc-03	no solution in the bench	no solution in the bench				
+integration/nist-ctc-04	no solution in the bench	no solution in the bench				
+integration/nist-ctc-05	no solution in the bench	no solution in the bench				
+integration/utah-teapot	pass	pass				
+loft/migrating-bump-sections	built, not judged	built, not judged				
+loft/slab-pinched-on-four-guides	pass	pass				
+loft/square-joined-a-corner-on	no solution in the bench	no solution in the bench				
+loft/square-spire-on-four-guides	pass	pass				
+loft/square-to-octagon	pass	pass				
+loft/square-to-round-three-times-larger	pass	pass				
+loft/square-to-round	pass	pass				
+loft/three-rectangles-with-a-round-hole	no solution in the bench	no solution in the bench				
+loft/twisted-rotor-with-open-keyway	pass	pass				
+loft/twisted-tapering-square	pass	pass				
+loft/twisted-thin-blade	pass	pass				
+nurbs/bezier-dome	pass	pass				
+nurbs/bspline-dome	pass	pass				
+nurbs/cuspidal-patch-sliced-through-its-cusp	pass	pass				
+nurbs/drilled-dome	pass	pass				
+nurbs/drum-in-a-nurbs-sleeve	pass	pass				
+nurbs/flat-bspline-slabs-united	pass	pass				
+nurbs/folded-patch-notched-at-its-rim	wrong, called valid	wrong, called valid				
+nurbs/groin-vault	wrong, called valid	wrong, called valid				
+nurbs/lens-of-two-nurbs-balls	pass	pass				
+nurbs/oblique-hollow-pipe-cross	pass	pass				
+nurbs/patch-over-a-near-layer-pierced	pass	pass				
+nurbs/pinched-patch-sliced-beside-its-pinch	pass	pass				
+nurbs/sliced-dome	pass	pass				
+nurbs/vault-tangent-plane	pass	pass				
+offset/ball-tipped-cone-shrunk-past-its-tip	pass	pass				
+offset/ball-tipped-cone-shrunk-twice-its-tip	pass	pass				
+offset/barrel-shrunk	pass	pass				
+offset/blind-bored-block-grown-past-its-bore	refused	refused				
+offset/blind-bored-block-grown	refused	refused				
+offset/blind-bored-block-shrunk	pass	pass				
+offset/block-drilled-aslant-shrunk	pass	pass				
+offset/box-grown-by-oblate-spheroid	pass	pass				
+offset/box-grown	pass	pass				
+offset/box-shrunk	pass	pass				
+offset/box-with-a-spheroidal-cavity-grown	refused	refused				
+offset/box-with-a-spheroidal-cavity-shrunk	refused	refused				
+offset/cone-grown	pass	pass				
+offset/corner-cut-block-shrunk-to-its-cut	pass	pass				
+offset/corner-cut-block-shrunk	pass	pass				
+offset/countersunk-plate-grown	pass	pass				
+offset/countersunk-plate-shrunk	pass	pass				
+offset/cylinder-cut-at-thirty-degrees-grown	pass	pass				
+offset/cylinder-grown	pass	pass				
+offset/disphenoid-grown	pass	pass				
+offset/drafted-block-shrunk	pass	pass				
+offset/drilled-plate-grown-by-its-hole	refused	refused				
+offset/drilled-plate-grown-past-its-hole	refused	refused				
+offset/drilled-plate-grown	pass	pass				
+offset/drilled-plate-with-posts-grown	pass	pass				
+offset/dumbbell-split	pass	wrong, invalid				
+offset/elliptic-cylinder-grown	pass	pass				
+offset/elliptic-cylinder-shrunk-past-its-curvature	crashed	crashed				
+offset/elliptic-cylinder-shrunk	pass	pass				
+offset/filleted-ball-on-plate-grown-past-its-fillet	crashed	crashed				
+offset/filleted-ball-on-plate-grown-twice-its-fillet	crashed	crashed				
+offset/filleted-blind-bore-grown-past-its-fillet	pass	pass				
+offset/filleted-cone-boss-grown-by-its-fillet	refused	refused				
+offset/filleted-cone-boss-grown-past-its-fillet	pass	pass				
+offset/filleted-cone-boss-grown-twice-its-fillet	pass	pass				
+offset/filleted-post-grown-past-its-fillet	pass	pass				
+offset/flanged-drum-shrunk	pass	pass				
+offset/flat-elliptic-cylinder-grown	pass	pass				
+offset/frustum-top-rounded-shrunk-past-its-round	pass	refused				
+offset/grooved-drum-grown	pass	pass				
+offset/l-block-grown-sharp	pass	pass				
+offset/l-block-grown	pass	pass				
+offset/l-block-rounded-inside-grown-past-its-round	refused	refused				
+offset/l-block-shrunk	pass	pass				
+offset/meissner-body-grown	crashed	crashed				
+offset/napkin-ring-grown	pass	pass				
+offset/nurbs-ball-grown	refused	refused				
+offset/oblate-spheroid-grown	wrong, called valid	wrong, called valid				
+offset/plate-drilled-off-center-grown	pass	pass				
+offset/plate-with-a-square-hole-grown	pass	pass				
+offset/plus-shaped-plate-grown	pass	pass				
+offset/plus-shaped-plate-shrunk	pass	pass				
+offset/pocketed-block-grown-past-its-corners	pass	pass				
+offset/recessed-plate-grown-past-its-recess	pass	pass				
+offset/reuleaux-tetrahedron-grown	crashed	crashed				
+offset/revolved-annulus-grown	built, not judged	built, not judged				
+offset/rounded-block-shrunk	pass	wrong, called valid				
+offset/rounded-boxes-in-translation	pass	pass				
+offset/rounded-frustum-shrunk-past-its-rounds	pass	refused				
+offset/rounded-frustum-shrunk-to-a-stub	pass	refused				
+offset/rounded-hemisphere-shrunk-past-its-round	pass	refused				
+offset/rounded-puck-shrunk-by-its-rounds	pass	pass				
+offset/rounded-puck-shrunk-past-its-rounds	pass	pass				
+offset/slant-cut-cylinder-grown-by-a-half	pass	pass				
+offset/slant-cut-cylinder-grown-by-four	pass	pass				
+offset/slant-cut-cylinder-grown-by-one-and-a-half	pass	pass				
+offset/slant-cut-cylinder-grown-by-two	pass	pass				
+offset/slant-cut-cylinder-grown-past-its-ellipse-curvature	pass	pass				
+offset/slant-cut-cylinder-grown	pass	pass				
+offset/square-pocketed-block-grown	pass	pass				
+offset/star-prism-grown	pass	pass				
+offset/tapered-block-shrunk-to-a-ridge	pass	refused				
+offset/tetrahedron-grown	pass	pass				
+offset/torus-grown-past-its-hole	wrong, called valid	wrong, called valid				
+offset/torus-grown-to-its-hole	pass	pass				
+offset/torus-shrunk	pass	pass				
+offset/turned-post-shrunk-past-its-round	pass	pass				
+offset/turned-post-shrunk-twice-past-its-round	pass	pass				
+offset/u-shaped-plate-grown	pass	pass				
+offset/wide-hole-plate-grown-by-its-hole	refused	refused				
+offset/windowed-plate-grown-past-its-corners	pass	pass				
+parts/clevis	pass	pass				
+parts/enclosure-with-corner-posts	pass	pass				
+parts/flange	pass	pass				
+parts/knurled-cap-threaded-inside	pass	pass				
+parts/pin-lug	pass	pass				
+parts/pocketed-tray	pass	pass				
+parts/shelf-bracket	pass	pass				
+parts/star-handle	pass	pass				
+parts/threaded-nut-countersunk	pass	pass				
+parts/threaded-shank-run-out-and-pointed	pass	pass				
+parts/turned-shaft	pass	pass				
+parts/v-belt-pulley	pass	pass				
+primitives/box	pass	pass				
+primitives/cone-frustum	pass	pass				
+primitives/cylinder	pass	pass				
+primitives/extruded-l-aslant	no solution in the bench	no solution in the bench				
+primitives/extruded-l	pass	pass				
+primitives/revolved-sector	pass	pass				
+primitives/revolved-washer	pass	pass				
+primitives/sphere	pass	pass				
+primitives/torus	pass	pass				
+scale/ball-screwed-round-a-tight-helix-ten-times-larger	refused	refused				
+scale/balls-united-a-million-from-the-origin	pass	pass				
+scale/balls-united-tens-of-metres-across	pass	pass				
+scale/box-screwed-inside-a-rod-a-hundred-times-larger	pass	pass				
+scale/cone-spun-about-a-line-through-it-ten-times-larger	refused	refused				
+scale/cylinders-crossed-a-million-from-the-origin	pass	pass				
+scale/drilled-plate-grown-by-its-hole-ten-times-larger	refused	refused				
+scale/micro-cylinder-rim-rounded-unequally	pass	pass				
+scale/micron-balls-united	pass	pass				
+scale/micron-cylinders-crossed	pass	pass				
+scale/plate-drilled-with-ten-thousand-holes	pass	pass	159.463	279.662	398.713	594.348
+scale/spline-bar-screwed-through-rod-ten-times-larger	refused	refused				
+scale/villarceau-half-torus-ten-thousand-times-larger	pass	pass				
+scale/viviani-common-a-thousand-times-larger	pass	pass				
+scale/viviani-cut-a-thousand-times-larger	pass	pass				
+scale/viviani-union-a-thousand-times-larger	pass	pass				
+sew/elbow-with-staggered-seams	pass	pass				
+sew/two-halves-with-a-gap	pass	pass				
+shell/ball-tipped-cone-hollowed-past-its-tip	pass	pass				
+shell/ball-tipped-cone-shelled-open-past-its-tip	pass	pass				
+shell/bored-frustum-sealed-below-its-opening-at-three-point-one-times-the-size	pass	pass				
+shell/bored-frustum-sealed-below-its-opening	pass	pass				
+shell/box-five-faces-open	pass	pass				
+shell/box-hairline-cavity	pass	pass				
+shell/box-hollowed	pass	pass				
+shell/box-open-at-its-faces	pass	pass				
+shell/box-open-top-and-bottom	pass	pass				
+shell/box-open-top-and-front	pass	pass				
+shell/box-open-top-outward-sharp	pass	pass				
+shell/box-open-top-outward	pass	pass				
+shell/box-open-top	pass	pass				
+shell/box-paper-thin	pass	pass				
+shell/box-walls-meeting	wrong, invalid	refused				
+shell/capsule-open-at-its-dome	pass	wrong, called valid				
+shell/capsule-open-base	pass	pass				
+shell/cone-open-base	pass	pass				
+shell/cylinder-open-top	pass	pass				
+shell/cylinder-side-open	refused	pass				
+shell/d-shaped-cup-with-a-thicker-back	no solution in the bench	no solution in the bench				
+shell/drafted-tub-with-rounded-corners	pass	pass				
+shell/drilled-block-open-at-its-bore	pass	pass				
+shell/drilled-block-open-top	pass	pass				
+shell/dumbbell-neck-filled	pass	pass				
+shell/frustum-bottom-rounded-shelled-open-past-its-round	wrong, called valid	wrong, called valid				
+shell/frustum-open-at-both-ends-closing-below-its-top	refused	refused				
+shell/frustum-sealed-below-its-opening	wrong, called valid	refused				
+shell/frustum-too-thick-to-hollow	pass	refused				
+shell/half-torus-open-ends	pass	pass				
+shell/hemisphere-open	pass	pass				
+shell/hemisphere-shelled-outward-open-at-its-dome-by-a-half	pass	pass				
+shell/hemisphere-shelled-outward-open-at-its-dome-by-two	pass	pass				
+shell/hemisphere-shelled-outward-open-at-its-dome	pass	pass				
+shell/hole-skin-merging-wall	pass	pass				
+shell/hopper-open-at-both-ends	pass	pass				
+shell/l-block-open-at-its-step-outward-sharp	wrong, invalid	pass				
+shell/l-block-open-at-its-step-sharp	wrong, called valid	pass				
+shell/l-block-open-top-sharp	pass	pass				
+shell/l-block-open-top	pass	pass				
+shell/l-tray-with-a-rounded-floor	pass	pass				
+shell/oblate-spheroid-hollowed	wrong, called valid	wrong, called valid				
+shell/prolate-spheroid-hollowed	wrong, called valid	wrong, called valid				
+shell/prolate-spheroid-past-its-tip-curvature	pass	pass				
+shell/puck-bottom-rounded-shelled-open-past-its-round	wrong, called valid	wrong, called valid				
+shell/round-consumed	pass	wrong, called valid				
+shell/round-shrunk-to-an-edge	crashed	refused				
+shell/rounded-frustum-hollowed-past-its-rounds	wrong, called valid	crashed				
+shell/rounded-hemisphere-hollowed-past-its-round	crashed	wrong, invalid				
+shell/rounded-puck-hollowed-past-its-rounds	wrong, called valid	crashed				
+shell/rounded-tray	pass	pass				
+shell/sphere-hollowed	pass	pass				
+shell/sphere-open-at-a-cap	pass	pass				
+shell/sphere-open-at-a-cut	pass	pass				
+shell/sphere-opening-sealed	wrong, called valid	wrong, called valid				
+shell/sphere-pinhole-opening	pass	pass				
+shell/tall-frustum-sealed-below-its-opening	wrong, called valid	refused				
+shell/torus-hollowed	pass	pass				
+shell/tray-with-a-rounded-floor	pass	pass				
+singular/ball-cut-aslant-through-a-pole	pass	pass				
+singular/ball-dimpled-a-hair-from-its-cutters-pole	pass	pass				
+singular/ball-halved-through-its-poles	pass	pass				
+singular/balls-meeting-through-a-pole	pass	pass				
+singular/block-partitioned-by-saddle-and-plane	pass	pass				
+singular/cone-cut-aslant-through-its-apex	pass	pass				
+singular/cone-halved-through-its-apex	pass	pass				
+singular/crossed-parabolic-vaults	pass	pass				
+singular/cylinder-hoof	pass	pass				
+singular/napkin-ring-poles-near-its-rims	pass	pass				
+singular/napkin-ring-poles-on-its-rims	pass	pass				
+singular/saddle-drum-cut-level-through-its-saddle	pass	pass				
+singular/sectors-sharing-an-apex-ten-times-larger	wrong, called valid	pass				
+singular/sectors-sharing-an-apex	pass	pass				
+spline/peanut-prism	pass	pass				
+spline/pipe-on-planar-cubic	pass	pass				
+spline/pipe-on-twisted-cubic	pass	pass				
+spline/rational-cap	pass	pass				
+spline/rational-spheroid	pass	pass				
+spline/revolved-cubic-dome	pass	pass				
+spline/square-on-planar-cubic	pass	pass				
+spline/tangent-closure-loop-prism	pass	pass				
+sweep/circle-along-a-nearly-full-arc	pass	pass				
+sweep/circle-along-arc	pass	pass				
+sweep/coil-united-with-a-leaning-rod	pass	pass				
+sweep/duct-elbow	pass	pass				
+sweep/helical-pipe-forty-turns	pass	pass				
+sweep/helical-pipe-round-ends	pass	pass				
+sweep/helical-pipe	pass	pass				
+sweep/hollow-reducer	pass	pass				
+sweep/mitered-elbow	pass	pass				
+sweep/mitered-picture-frame	pass	pass				
+sweep/mitered-pipe-on-cube-edges	pass	pass				
+sweep/narrowing-bend	pass	pass				
+sweep/pipe-along-a-helix	pass	pass				
+sweep/pipe-along-a-trefoil	pass	pass				
+sweep/round-cornered-pipe	pass	pass				
+sweep/square-along-a-nearly-full-arc	pass	pass				
+sweep/twisted-duct	pass	pass				
+swept/annular-sector-screwed-into-itself	pass	pass				
+swept/ball-along-spline-groove	pass	pass				
+swept/ball-end-mill-screwed-across-ring-sector	pass	pass				
+swept/ball-on-a-leaning-stem-swung-partway	refused	refused				
+swept/ball-screwed-round-a-tight-helix-on-a-tilted-axis	refused	refused				
+swept/ball-screwed-round-a-tight-helix	refused	refused				
+swept/ball-swung-across-its-own-center-line	pass	pass				
+swept/ball-swung-groove	pass	pass				
+swept/ball-thread-groove	pass	pass				
+swept/ball-turned-while-slid	refused	refused				
+swept/bar-end-turned-into-a-floor	pass	pass				
+swept/bar-plunged-aslant-into-plate	pass	pass				
+swept/bar-swung-partway-into-ring-sector	pass	pass				
+swept/bar-turned-facing-the-axis	pass	pass				
+swept/box-screwed-inside-a-rod	pass	pass				
+swept/box-screwed-inside-a-tilted-rod	pass	pass				
+swept/box-slid-along-its-face	pass	pass				
+swept/box-slid-any-way	pass	pass				
+swept/box-slid-aslant	pass	pass				
+swept/bull-nose-along-a-looping-spline	refused	refused				
+swept/bull-nose-along-line-arc-line	pass	pass				
+swept/bull-nose-carried-along-a-spline	refused	refused				
+swept/bull-nose-pushed-in-at-a-lean	refused	refused				
+swept/bull-nose-swung-partway-into-ring-sector	pass	pass				
+swept/coil-spring-pushed-aslant-through-plate	refused	refused				
+swept/coin-turned-about-a-line-through-its-rim	pass	pass				
+swept/cone-point-screwed-through-rod	refused	refused				
+swept/cone-spun-about-a-line-through-it	refused	refused				
+swept/core-drill-pushed-aslant-through-plate	pass	pass				
+swept/creased-bar-turned-through-ring-sector	pass	pass				
+swept/cube-spun-on-its-diagonal-inside-a-block	pass	pass				
+swept/domed-mill-swung-partway-into-ring-sector	pass	pass				
+swept/drafted-slot-screwed-through-rod	refused	refused				
+swept/drill-pushed-through-plate	pass	pass				
+swept/drill-swung-partway-into-ring-sector	pass	pass				
+swept/drum-end-screwed-through-rod	refused	refused				
+swept/drum-leaning-across-a-turn	refused	refused				
+swept/drum-leaning-to-a-screw	refused	refused				
+swept/drum-plunged-aslant-into-plate	pass	pass				
+swept/drum-pushed-aslant-through-plate	pass	pass				
+swept/drum-pushed-through-plate	pass	pass				
+swept/drum-screwed-across-ring-sector	pass	pass				
+swept/drum-swung-partway-into-ring-sector	pass	pass				
+swept/drum-with-rounded-ends-pushed-through-plate	pass	pass				
+swept/ellipsoid-pushed-aslant-through-plate	pass	pass				
+swept/end-mill-slid-across-block	pass	pass				
+swept/end-mill-turned-about-a-line-through-its-end	pass	pass				
+swept/fine-thread-with-sharp-crests	pass	pass				
+swept/flat-ring-swung-partway-into-ring-sector	pass	pass				
+swept/frustum-screwed-across-ring-sector	pass	pass				
+swept/half-drum-swung-partway-into-ring-sector	pass	pass				
+swept/helicon-face-gear-hobbed-by-its-worm	refused	refused				
+swept/hypoid-gear-cut-by-its-pinion	refused	refused				
+swept/key-carried-along-a-spline	pass	pass				
+swept/pin-swung-through-ring-sector	pass	pass				
+swept/plus-cut-wheel	refused	refused				
+swept/rack-cut-tooth-space	refused	refused				
+swept/ring-carried-along-a-spline	refused	refused				
+swept/ring-lying-flat-turned-whole	wrong, called valid	wrong, called valid				
+swept/ring-pushed-in-at-a-lean	refused	refused				
+swept/ring-pushed-in-past-its-fold	refused	refused				
+swept/ring-slid-flat-past-its-hole	pass	pass				
+swept/ring-slid-flat-short-of-its-hole	pass	pass				
+swept/rod-spun-about-a-line-through-it	refused	refused				
+swept/rounded-block-slid-aslant	wrong, called valid	wrong, called valid				
+swept/short-bar-screwed-through-rod	pass	pass				
+swept/spheroid-wheel-screwed-through-rod	refused	refused				
+swept/spiroid-face-gear-hobbed-by-its-worm	refused	refused				
+swept/spline-bar-screwed-through-rod	refused	refused				
+swept/square-bar-on-its-edge-swung	pass	pass				
+swept/square-bar-screwed-partway-up-rod	pass	pass				
+swept/square-bar-screwed-through-rod	pass	pass				
+swept/square-on-a-planet-carrier	refused	refused				
+swept/square-thread-at-a-growing-lead	pass	pass				
+swept/square-thread-with-a-run-out	pass	pass				
+swept/straight-bevel-gear-cut-by-its-pinion	refused	refused				
+swept/tapered-thread-turned-once-in-mesh	refused	refused				
+swept/tetrahedron-screwed	pass	pass				
+swept/tilted-box-pushed-aslant-through-plate	pass	pass				
+swept/torus-screwed-through-a-tilted-rod	refused	refused				
+swept/torus-screwed-through-rod	refused	refused				
+swept/torus-slid-past-its-hole	pass	pass				
+swept/torus-slid-through-rod	pass	pass				
+swept/torus-turned-across-block	refused	refused				
+swept/tumbling-benchy	locked by the bench	locked by the bench				
+swept/tumbling-cube	refused	refused				
+swept/tumbling-torus-crossed-difference	refused	refused				
+swept/tumbling-torus-crossed-forward	refused	refused				
+swept/tumbling-torus-crossed-intersection	refused	refused				
+swept/tumbling-torus-crossed-reverse	refused	refused				
+swept/tumbling-torus-crossed-union	refused	refused				
+swept/tumbling-torus-full-turn	refused	refused				
+swept/tumbling-torus-half-turn	refused	refused				
+swept/tumbling-torus-near-orthogonal-thick	refused	refused				
+swept/tumbling-torus-near-orthogonal	refused	refused				
+swept/tumbling-torus-thin	refused	refused				
+swept/tumbling-torus	refused	refused				
+swept/two-beads-slid-through-rod	pass	pass				
+swept/v-bit-engraving-stopped	pass	pass				
+swept/v-wheel-screwed-through-rod	refused	refused				
+swept/v-wheel-slid-across-block	pass	pass				
+swept/v-wheel-turned-once-round-rod	refused	refused				
+swept/worm-wheel-hobbed-by-its-worm	refused	refused				
+tangent/annular-dies-crossing-at-equal-curvature	pass	pass				
+tangent/ball-in-a-paraboloid-cup	pass	pass				
+tangent/ball-in-band	pass	pass				
+tangent/bore-a-micron-from-the-wall	pass	pass				
+tangent/boxes-a-hair-apart-united	pass	pass				
+tangent/coaxial-overlap	pass	pass				
+tangent/cone-hollowed-to-a-thousandth-wall	pass	pass				
+tangent/cone-tip-on-a-ball-aslant	pass	pass				
+tangent/cone-tip-on-face	pass	pass				
+tangent/crossed-cylinders-a-hair-deep-united	pass	pass				
+tangent/cube-turned-a-hair	pass	pass				
+tangent/cylinder-bored-to-a-ten-thousandth-wall	pass	pass				
+tangent/cylinder-bored-to-a-thirty-thousandth-wall	pass	pass				
+tangent/cylinder-bored-to-a-thousandth-wall	pass	pass				
+tangent/cylinder-inscribed-through-a-cube	pass	pass				
+tangent/equal-cylinders-crossing-a-hair-apart	pass	pass				
+tangent/grazing-cylinders	pass	pass				
+tangent/hairline-slot	pass	pass				
+tangent/half-balls-overlapping	pass	pass				
+tangent/half-tori-overlapping	pass	pass				
+tangent/ice-cream-cone	pass	pass				
+tangent/inscribed-ball-common	pass	pass				
+tangent/inscribed-ball-union	pass	pass				
+tangent/knife-edge-dish	pass	pass				
+tangent/midsphere-common	pass	pass				
+tangent/paraboloid-tip-a-ten-thousandth-high	pass	pass				
+tangent/paraboloid-tip-on-face	pass	pass				
+tangent/pole-cap-a-ten-thousandth-high	pass	pass				
+tangent/ruled-sheet-on-revolved-wall	pass	pass				
+tangent/small-box-widened-a-hundredth-cut	pass	pass				
+tangent/small-cone-widened-a-hundredth-cut	pass	pass				
+tangent/small-cube-raised-a-hundredth-common	pass	pass				
+tangent/small-cube-raised-a-hundredth-cut	pass	pass				
+tangent/small-cube-raised-a-hundredth-united	pass	pass				
+tangent/small-cube-turned-about-its-edge-common	pass	pass				
+tangent/small-cylinder-raised-a-hundredth-common	pass	pass				
+tangent/small-cylinder-raised-a-hundredth-cut	pass	pass				
+tangent/small-cylinder-raised-a-hundredth-united	pass	pass				
+tangent/small-cylinder-slid-a-fiftieth-common	pass	pass				
+tangent/small-cylinder-slid-a-fiftieth-cut	pass	pass				
+tangent/small-cylinder-slid-a-fiftieth-united	pass	pass				
+tangent/small-cylinder-widened-a-hundredth-cut	pass	pass				
+tangent/tangent-tee-common	pass	pass				
+tangent/tangent-tee-union	pass	pass				
+tangent/thin-lens	pass	pass				
+tangent/torus-in-drum	pass	pass				
+tangent/torus-through-a-square-slab	pass	pass				
+tangent/villarceau-half-torus	pass	pass				
+tangent/viviani-common	pass	pass				
+tangent/viviani-cut	pass	pass				
+tangent/viviani-union	pass	pass				
+tangent/wedge-a-millionth-steep	pass	pass				
+tangent/wide-cone-tip-on-a-block-aslant	pass	pass				
+thicken/angle-bracket-inward	pass	pass				
+thicken/angle-bracket-rounded	pass	pass				
+thicken/angle-bracket-sharp	pass	pass				
+thicken/bent-flange-past-its-bend	wrong, invalid	wrong, invalid				
+thicken/bent-flange	pass	pass				
+thicken/catenoid-both-ways	pass	pass				
+thicken/cone-frustum	pass	pass				
+thicken/cup-past-its-bend	pass	wrong, called valid				
+thicken/half-pipe-inward	pass	pass				
+thicken/half-pipe-outward	pass	pass				
+thicken/hemisphere-both-sides	pass	pass				
+thicken/hemisphere-to-its-center	wrong, invalid	wrong, invalid				
+thicken/narrow-cup-thickened-twice-its-bend	pass	wrong, called valid				
+thicken/open-box-inward	pass	pass				
+thicken/open-box-outward-rounded	pass	pass				
+thicken/open-box-outward-sharp	pass	pass				
+thicken/pan-thickened-three-times-its-bend	pass	wrong, called valid				
+thicken/parabolic-trough	pass	pass				
+thicken/plate-with-holes	pass	pass				
+thicken/rectangle	pass	pass				
+thicken/sphere-skin	pass	pass				
+thicken/spherical-cap-outward	pass	pass				
+thicken/spherical-cap	pass	pass				
+thicken/torus-inner-half	pass	pass				
+thicken/tube	pass	pass				
+thicken/v-bracket-sharp	pass	pass				
