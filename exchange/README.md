@@ -199,3 +199,113 @@ is `Standard_OutOfMemory` now. That is no fault: the reader cannot tell a
 count that is wrong from one that is only too large for this machine, and a
 program that keeps the file's bytes loses nothing by taking it for the
 second.
+
+## The outline of a round on a left-handed torus (2026-12-31)
+
+**The symptom.** A cylinder with its lower edge rounded, written to STEP
+(`../occ-issues/`, local20; radius 6, height 10, rounded by 2). The solid is
+right in memory, after BREP, under booleans across its seam, and it comes
+back right through the kernel's own STEP reader, which puts a loop in order
+as it reads. The file is not right: the outline of the round's face runs
+clockwise about the face's normal, and by ISO 10303-42 the face is then the
+rest of its torus. A reader that goes by the standard gets the part with a
+groove run round inside it: 965.7200 for 1101.0216, by brep-bench's
+measurer, which is how it was found (four shelled solids of the fork, and
+upstream's answers to them, called wrong for their files where the solids
+were right). The round of the upper edge is written right. Upstream 8.0.1
+writes the same file; the line that does it is in 7.7.2 (tag `V7_7_2`:
+`STW->FixReorder (Standard_True)`; tag `V7_6_0`: `STW->FixReorder()`).
+
+![the part, the solid, and the file read by the standard](../occ-issues/models/local20_step_round_outline.png)
+
+**What was broken.** The fillet makes the lower round's torus left-handed
+(its frame is not direct). The writer first turns such a surface and the
+wires of its face (`ShapeCustom::DirectFaces`): the face is then FORWARD on
+a direct torus and holds its wire REVERSED; that shape is still right.
+`TopoDSToStep_MakeStepWire` takes the wire forward, with its edges as they
+are stored, and has `ShapeFix_Wire::FixReorder(true)` put them in order; the
+face's bound gets its flag from the wire's orientation
+(`TopoDSToStep_MakeStepFace`), so that the stored edges and the flag
+together are the loop.
+
+Taken forward, the edges of a wire with a seam do not follow each other on
+the surface: an edge turned with its wire runs the other way, but a seam
+edge turned also changes to its other curve on the surface, and so stays
+where it was. On a surface periodic in both parameters, and only there,
+`FixReorder(true)` orders by the ends of the edges on the surface as well as
+in space (`ShapeAnalysis_WireOrder` in its mode for both), and that order
+may answer "this edge the other way round" (`ShapeFix_Wire::FixReorder()`
+then takes `ShapeExtend_WireData::Edge()` of a negative number, the edge
+reversed). Begun at the seam, it turned the two circles: the loop written
+was the wire as the face has it, and the bound reversed it once more.
+
+A cylinder, a cone and a sphere are not periodic both ways; they are
+ordered in space alone, where a closed circle follows either way, nothing is
+turned, and they were written right -- the same wire with the same seam.
+Begun at a circle instead of the seam, the order turns the seam's two edges,
+which are the seam still, and the file is right too: a round with a hole
+drilled in it was.
+
+**The fix** (`TopoDSToStep_MakeStepWire.cxx`; no header, no exported symbol
+changed). Where the wire is REVERSED and the order turned an edge that the
+wire has once, the wire is put in order the way the face has it -- its edges
+each turned, in reverse order, where they do follow each other -- and then
+taken backward again: the stored edges, in an order in which they follow each
+other, for the bound to reverse. If an edge still comes out turned, the
+answer is left as it was. A wire that is FORWARD, or whose order turned
+nothing or its seam alone, does not come to the new lines.
+
+**The cases.** `models/step_round_outline.cpp`: the cylinder rounded at the
+bottom, at the top, at both, each as made and mirrored, and a sector of a
+torus (the tube's seam alone) and its mirror; each written into a STEP model
+and the model's entities judged in the driver, not by the kernel's reader:
+every circle of an outline, taken the way the outline runs it, must have its
+face on the left. Five of the eight fail before (the ones with a left-handed
+torus), all pass now.
+
+`models/table/` is the wider net (`shapes.py`, `judge.sh`, by OCP): 58
+solids -- cylinder, cone, sphere and torus, each whole and as a sector,
+alone and cut out of a block, each also mirrored, which gives every one of
+the 32 sorts of surface kind x direct or left-handed x with a seam or
+without x the face forward or reversed; the rounded cylinders; a bored
+block with the hole's edges rounded; a round drilled off its seam (an inner
+loop) and on it (the seam in two pieces); a sector with its arcs rounded
+and the pocket it leaves in a block (tori without a seam); the rounded
+cylinder and a whole torus as NURBS (a spline surface closed and periodic
+both ways); one part placed three times, as it is, moved, and mirrored by
+its location alone; solids of two shells. Each written before and after and
+judged twice, by brep-bench's measurer and by a reader of the entities
+(`steploops.py`):
+
+| | before | after |
+|---|---|---|
+| files wrong by the standard | 12 | 0 |
+| files that differ from before (the date line aside) | | 12, the same twelve |
+| solids our own reader gives back at another volume | 0 | 0 |
+
+The twelve: the torus sector mirrored and the block less it, mirrored (the
+tube's seam alone; 119.3805 read as 332.5695); the cylinders rounded at the
+bottom, at both, and mirrored at the top and at both; the bored blocks
+rounded at the bottom, at both, and mirrored at the top and at both; the
+part placed three times and its mirror (the measurer does not read an
+assembly; by the reader of entities, 1 and 3 outlines wrong before, none
+after). What the order did, over all 58, the same in six runs: a reversed
+wire with nothing turned 174 times; with an edge turned, and put in order the
+way the face has it, 14 (one in each of ten of the twelve, one in the part
+placed three times and three in its mirror: the outlines that were wrong);
+with its seam alone turned, left as it was, 4 (one in each of the four
+drilled rounds); an edge still turned the second time, 0; a forward wire
+with an edge turned, 0.
+
+A spline surface closed both ways with a REVERSED wire was not tried: the
+writer turns elementary surfaces only, and such a wire does not arise by
+itself.
+
+The other drivers of this folder give the same before and after, and the
+four STEP files of `issue310_step_partner_colours` are the same to the byte.
+
+**Validation** (on Linux, kernel `10fc40ab55` with this): the driver, the
+table and local20's script as above, each before and after, the library a
+run loaded proved by `ldd`. The library's exported symbols: 13283 before and
+after, none differs; no header is touched. Not run: brep-bench with it, the
+Python suite, macOS, Windows.
