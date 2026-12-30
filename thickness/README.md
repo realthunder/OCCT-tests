@@ -7657,6 +7657,124 @@ before and after are owed.
 ![brep-bench's dumbbell shrunk by 1.5, before: the neck left standing](pictures/sec125_dumbbell_in1.5_before.png)
 ![the dumbbell shrunk by 1.5: two bodies](pictures/sec125_dumbbell_in1.5.png)
 
+## A sheet moved by more than its bend's radius (every level, 2026-12-31, sec 126)
+
+**The symptom.** A cup, turned about an axis: a floor out to 4, a bend of
+radius 2, a wall of radius 6. Thickened 3 to the inside (the kernel's maker,
+every pair of faces intersected, the Arc join) it came back a shell that does
+not close, 931.6836 for 903.1013; offset by the same, a valid shell of
+153.9380 for 160.2212. Upstream 8.0.1 makes both. Three of brep-bench's cases
+are such cups (`thicken/cup-past-its-bend`,
+`narrow-cup-thickened-twice-its-bend`, `pan-thickened-three-times-its-bend`),
+all three wrong and called valid.
+
+**The cause.** Moved by more than its radius the bend turns inside out, a
+torus of tube radius -1, and is no part of the answer: the moved floor and
+the moved wall meet in a new circle, of radius 3 at z = 3, and each ends
+there. The kernel knows the bend's image is turned (its status: reversed)
+and does not store it, and yet gives the floor and the wall the images of
+the tangent edges they had shared with it (`BuildOffsetByArc`, upstream's
+code). The floor then holds two circles, the image of radius 4 and the new
+one of radius 3 within it, both whole, both outlines. Upstream's loops take
+what their order makes of two such wires, and it happens to be the disk; the
+fork's walk every loop the same way round and nest them, and made the ring
+between the two. Neither is told which of the two bounds the face.
+`cyl_top_in` of the collection hands the loops the same two whole circles,
+one within the other, and wants the ring: the sense of the edges does not
+tell the cases apart (of the 392 faces of the collection where two nested
+whole circles on a plane make a ring, the stored senses are opposite in
+261, equal in 26 and were not read in 105). What tells them apart is where
+the image comes from: across a face that is gone.
+
+**The fix** (`16c79a6339`, `BRepOffset_MakeOffset.cxx` alone). The images a
+face is given across a tangent edge whose other face is reversed or
+degenerated are noted. After the faces are intersected in pairs those of them
+are taken from their face that are known to bound nothing:
+
+- uncut, and held by this face alone;
+- each wholly on the side that one new edge of the face cuts away, a new
+  edge that is closed and whole -- read in the face's parameters, where the
+  face keeps what is on the left of its edges: 12 points of the image
+  against 48 of the new edge, the periods of a closed surface taken off;
+- and closing their loop among themselves: a whole circle, or the two halves
+  a sewn rim comes in.
+
+An image that ends on other edges stays, as before. Decided where the new
+edges are known, before the loops; the loops are as they were. It works at
+every level: no shape of the collections moves by it.
+
+**Cases.** `bend_past_its_radius.cpp`, by the kernel's own maker, the sheet
+thickened: the three cups; the first cup sewn of three faces whose surfaces
+are each turned about the axis by another angle, so that the seams of the
+bend and of the wall, a cylinder, lie away from the rim's ends (70 and 200
+deg, 180 and 90 deg); a bowl whose wall is an arc of radius 5, so that the
+moved wall is an offset surface and the new edge a spline, 554.1948 by its
+section turned about the axis; and that bowl sewn, its wall a torus whose
+seam along the profile lies inside the piece of the moved wall that is cut
+away (the piece from 350 to 13.86 deg, the seam at 0) and its rim in two
+halves. All seven fail on `10fc40ab55` and pass. The sewn bowl is what
+changed "one whole circle" into "a loop closed among themselves": the first
+trial left its floor's two half circles alone. Upstream makes the cups and
+gives each bowl as two shells (536.7 and 539.0). The cup by 1, within the
+bend's radius: 400.6040 on both. In `run_tests.py`, the plain offset as the
+program asks for it: `cup_bend2_offset_in3_past_its_bend_all_pairs`
+(160.2212), `_in2.5_` (203.4181), `narrow_cup_bend2_offset_in4_` (40.8407),
+`pan_bend1_offset_in3_` (122.5221), each the disk and the cylinder that are
+left, and `cup_bend2_offset_in1_all_pairs` (347.3545) as before. The same
+calls by `../occ-issues/models/local18_cup_offset_past_its_bend.py`: four of
+four wrong on `10fc40ab55` (153.9380, 176.7146, 62.8319, 144.5133), none
+now.
+
+**How often it speaks.** In the collection, 42 of the 1177 rows have such
+an image; in 16 one is taken (the tube and its fillets past and at the
+fillet's radius, a hair over it, the sealed ones) and in 26 none, the image
+staying as before: the face has no new edge that is closed and whole, or
+none that cuts the image away. None of the 16 changes its shape (faces,
+shells, volume and area to four places): followed in one of them,
+`tube_fillet_f3_in1.0005_hair_over_radius`, the loops had already left the
+two images out and made the ring of the two new edges. In brep-bench, of
+the 422 cases of the groups that reach the offset, 18 have such an image,
+12 with one taken.
+
+**brep-bench** (714 cases, the whole of it against `10fc40ab55` case by
+case): 562 pass where 556 did, one more than upstream. The three cups pass,
+and three plain offsets that were refused
+(`offset/frustum-top-rounded-shrunk-past-its-round`,
+`rounded-frustum-shrunk-past-its-rounds`, `rounded-frustum-shrunk-to-a-stub`).
+`shell/rounded-frustum-hollowed-past-its-rounds` and
+`shell/rounded-puck-hollowed-past-its-rounds` ended in the bench's "no
+shell" and come back as solids of the volume and the area the cases state
+(316.7393 and 325.3668, 957.9726 and 666.8517); the bench calls them wrong
+for loops along seams that run the wrong way round in their STEP, as it
+does upstream's answers to the same two and, on every kernel, those to
+`shell/frustum-bottom-rounded-shelled-open-past-its-round` and
+`puck-bottom-rounded-shelled-open-past-its-round`. No other case changes.
+
+**Not made, before as now.** The same profile pushed straight, 10 long, by
+3: the moved floor and wall meet in a line, the loops are of several edges
+each, and the rule leaves them alone. Thickened it is a shell that is not
+valid, 15 faces with the fork and 13 with upstream (the driver's OPEN row,
+which fails the day the answer is right). Offset, upstream gives the two
+rectangles, 100, and the fork two shells of four faces, 120, valid:
+`../occ-issues`, local19. With only the faces beside each other intersected
+(the program's default) the cup by 3 is two shells, 201.0619, on upstream
+and on the fork alike.
+
+**Validation** (on Linux, kernel `10fc40ab55` with this, in Thundereal's
+build `6d37899704`): thickness 1177 as before and the five new rows, fillet
+1022 and 1 expected failure, draft 105, boolean 144; against `10fc40ab55`
+no other line of the four (boolean's lines carry their times; without them
+none). The library's exported symbols: 1183 before and after, none differs;
+no header is touched. Not run: the Python suite, the sweep, the probe, the
+corpus at its levels, `abi/symbols.py` and `abi/layouts.py`, macOS, Windows.
+No time was taken: the rule's work is done only where an image was noted.
+
+![the cup's sheet](pictures/sec126_cup.png)
+![thickened by 3, before: a shell, the floor a ring](pictures/sec126_cup_in3_before.png)
+![thickened by 3: one solid](pictures/sec126_cup_in3.png)
+![the sewn bowl thickened by 3, before](pictures/sec126_bowl_in3_before.png)
+![the sewn bowl thickened by 3: one solid](pictures/sec126_bowl_in3.png)
+
 ## Determinism cases (intersection mode, Arc join)
 
 `arc_inter_boss_same_every_run`, `arc_inter_lbox_same_every_run`,
@@ -7752,6 +7870,7 @@ tests/fork/thickness/
   README.md          this file
   run_tests.py       the suite (FreeCADCmd script)
   inside_out.cpp     the kernel's rows of sec 123 (a C++ driver)
+  bend_past_its_radius.cpp  the kernel's rows of sec 126 (a C++ driver)
   models/            captured user models, one per reported issue
     Thickness.md     the fixes, before and after, in pictures
     pictures/        before and after, one PNG per fixed case

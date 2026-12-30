@@ -352,7 +352,7 @@ offset/filleted-cone-boss-grown-twice-its-fillet	pass	pass
 offset/filleted-post-grown-past-its-fillet	pass	pass				
 offset/flanged-drum-shrunk	pass	pass				
 offset/flat-elliptic-cylinder-grown	pass	pass				
-offset/frustum-top-rounded-shrunk-past-its-round	pass	refused				
+offset/frustum-top-rounded-shrunk-past-its-round	pass	pass				
 offset/grooved-drum-grown	pass	pass				
 offset/l-block-grown-sharp	pass	pass				
 offset/l-block-grown	pass	pass				
@@ -372,8 +372,8 @@ offset/reuleaux-tetrahedron-grown	crashed	crashed
 offset/revolved-annulus-grown	built, not judged	built, not judged				
 offset/rounded-block-shrunk	pass	pass				
 offset/rounded-boxes-in-translation	pass	pass				
-offset/rounded-frustum-shrunk-past-its-rounds	pass	refused				
-offset/rounded-frustum-shrunk-to-a-stub	pass	refused				
+offset/rounded-frustum-shrunk-past-its-rounds	pass	pass				
+offset/rounded-frustum-shrunk-to-a-stub	pass	pass				
 offset/rounded-hemisphere-shrunk-past-its-round	pass	refused				
 offset/rounded-puck-shrunk-by-its-rounds	pass	pass				
 offset/rounded-puck-shrunk-past-its-rounds	pass	pass				
@@ -481,9 +481,9 @@ shell/prolate-spheroid-past-its-tip-curvature	pass	pass
 shell/puck-bottom-rounded-shelled-open-past-its-round	wrong, called valid	wrong, called valid				
 shell/round-consumed	pass	wrong, called valid				
 shell/round-shrunk-to-an-edge	crashed	refused				
-shell/rounded-frustum-hollowed-past-its-rounds	wrong, called valid	crashed				
+shell/rounded-frustum-hollowed-past-its-rounds	wrong, called valid	wrong, called valid				
 shell/rounded-hemisphere-hollowed-past-its-round	crashed	wrong, invalid				
-shell/rounded-puck-hollowed-past-its-rounds	wrong, called valid	crashed				
+shell/rounded-puck-hollowed-past-its-rounds	wrong, called valid	wrong, called valid				
 shell/rounded-tray	pass	pass				
 shell/sphere-hollowed	pass	pass				
 shell/sphere-open-at-a-cap	pass	pass				
@@ -695,16 +695,16 @@ thicken/bent-flange-past-its-bend	wrong, invalid	wrong, invalid
 thicken/bent-flange	pass	pass				
 thicken/catenoid-both-ways	pass	pass				
 thicken/cone-frustum	pass	pass				
-thicken/cup-past-its-bend	pass	wrong, called valid				
+thicken/cup-past-its-bend	pass	pass				
 thicken/half-pipe-inward	pass	pass				
 thicken/half-pipe-outward	pass	pass				
 thicken/hemisphere-both-sides	pass	pass				
 thicken/hemisphere-to-its-center	wrong, invalid	wrong, invalid				
-thicken/narrow-cup-thickened-twice-its-bend	pass	wrong, called valid				
+thicken/narrow-cup-thickened-twice-its-bend	pass	pass				
 thicken/open-box-inward	pass	pass				
 thicken/open-box-outward-rounded	pass	pass				
 thicken/open-box-outward-sharp	pass	pass				
-thicken/pan-thickened-three-times-its-bend	pass	wrong, called valid				
+thicken/pan-thickened-three-times-its-bend	pass	pass				
 thicken/parabolic-trough	pass	pass				
 thicken/plate-with-holes	pass	pass				
 thicken/rectangle	pass	pass				

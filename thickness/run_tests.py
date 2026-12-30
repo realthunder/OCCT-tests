@@ -4121,6 +4121,55 @@ offset_case("block_fin2_offset_in1.6_all_pairs", _fin, -1.6, "pass", 711.5914, i
 offset_refused_case("block_post_r1.5_offset_in1.6_inter_join_refused", _post, -1.6, join=2)
 offset_refused_case("block_pocket2_offset_out1.2_inter_join_refused", _pocket, 1.2, join=2)
 
+
+# A sheet offset by more than its bend's radius (2026-12-31, README sec 126).
+# A cup, turned about z: a floor out to 4, a bend of radius 2, a wall of radius
+# 6 up to 10. Offset 3 to the inside, with every pair of faces intersected, the
+# bend turns inside out and is no part of the answer; the moved floor and the
+# moved wall meet in the circle of radius 3 at z = 3 and end there: a disk and
+# a cylinder, 160.2212. The kernel does not store the bend's moved face and
+# yet gave the floor the moved edge it had shared with it, the circle of
+# radius 4; the fork's loops made of the two circles the ring between them,
+# 153.9380, valid, where the floor is the disk within the new one. The moved
+# edges that lie beyond a new edge that closes a loop are taken from the face
+# now. brep-bench's cups (thicken/cup-past-its-bend and the two beside it;
+# models/bench_LICENSE.md in the boolean suite), which upstream 8.0.1 makes;
+# bend_past_its_radius.cpp has them thickened, and the bowls.
+def _cup(floor, bend, top):
+    """The cup's sheet: the profile turned about z, its normals out of the bend."""
+    h = bend * math.sqrt(0.5)
+    profile = Part.Wire(
+        [
+            Part.makeLine(App.Vector(0, 0, 0), App.Vector(floor, 0, 0)),
+            Part.Arc(
+                App.Vector(floor, 0, 0),
+                App.Vector(floor + h, 0, bend - h),
+                App.Vector(floor + bend, 0, bend),
+            ).toShape(),
+            Part.makeLine(App.Vector(floor + bend, 0, bend), App.Vector(floor + bend, 0, top)),
+        ]
+    )
+    return profile.revolve(App.Vector(0, 0, 0), App.Vector(0, 0, 1), 360)
+
+
+for _name, _dims, _t in (
+    ("cup_bend2", (4, 2, 10), 3.0),
+    ("cup_bend2", (4, 2, 10), 2.5),
+    ("narrow_cup_bend2", (3, 2, 10), 4.0),
+    ("pan_bend1", (5, 1, 8), 3.0),
+):
+    _r = _dims[0] + _dims[1] - _t
+    offset_case(
+        "%s_offset_in%g_past_its_bend_all_pairs" % (_name, _t),
+        _cup(*_dims),
+        -_t,
+        "pass",
+        math.pi * _r * _r + 2 * math.pi * _r * (_dims[2] - _t),
+        inter=True,
+    )
+# within the bend's radius the bend stays, as before
+offset_case("cup_bend2_offset_in1_all_pairs", _cup(4, 2, 10), -1.0, "pass", 347.3545, inter=True)
+
 counts = {}
 for _, verdict, _ in results:
     counts[verdict] = counts.get(verdict, 0) + 1

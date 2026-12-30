@@ -67,14 +67,15 @@ program that knows nothing of the fork gets.
 word "wrong": `measure.py` builds the case once more and asks the kernel's
 check.
 
-## What it says (2026-12-30)
+## What it says (2026-12-31)
 
 Upstream: OCCT 8.0.1 as conda-forge packages it (`occt 8.0.1`, with
-`ocp 8.0.1.2`). Fork: its kernel at `10fc40ab55`, its libraries put into
-the same environment; they were built here with `-O2` and without link-time
+`ocp 8.0.1.2`). Fork: its kernel at `16c79a6339`, a branch that waits to
+land (`bend-turned-inside-out-1482`, one commit on `10fc40ab55`), its
+libraries put into the same environment; they were built here with `-O2` and without link-time
 optimization, where the package of either kernel is built with `-O3` and
 with it. Both by the one command, one case at a time, on one Linux
-computer, the same day. `results/cases.tsv` has every case.
+computer; upstream's run is of 2026-12-30. `results/cases.tsv` has every case.
 
 714 cases, 697 of them run. Of the others, 1: locked by the bench (open
 only to a kernel that passes another case first); 16: no OCCT solution in
@@ -82,11 +83,11 @@ the bench.
 
 | result, of 697 | upstream | fork |
 |---|---|---|
-| pass | 561 | 556 |
-| wrong, called valid | 34 | 34 |
+| pass | 561 | 562 |
+| wrong, called valid | 34 | 33 |
 | wrong, invalid | 5 | 3 |
-| refused | 82 | 90 |
-| crashed | 9 | 8 |
+| refused | 82 | 87 |
+| crashed | 9 | 6 |
 | built, not judged | 6 | 6 |
 
 By group, the cases run. A cell with two numbers is upstream / fork; one
@@ -106,34 +107,28 @@ number is both:
 | integration | 2 | 1 | 1 | 0 | 0 | 0 |
 | loft | 9 | 8 | 0 | 0 | 0 | 0 |
 | nurbs | 14 | 12 | 2 | 0 | 0 | 0 |
-| offset | 81 | 63 / 59 | 2 | 0 | 10 / 14 | 5 |
+| offset | 81 | 63 / 62 | 2 | 0 | 10 / 11 | 5 |
 | parts | 12 | 12 | 0 | 0 | 0 | 0 |
 | primitives | 8 | 8 | 0 | 0 | 0 | 0 |
 | scale | 16 | 12 | 0 | 0 | 4 | 0 |
 | sew | 2 | 2 | 0 | 0 | 0 | 0 |
-| shell | 58 | 42 | 10 / 7 | 2 / 1 | 2 / 6 | 2 |
+| shell | 58 | 42 | 10 / 9 | 2 / 1 | 2 / 6 | 2 / 0 |
 | singular | 14 | 13 / 14 | 1 / 0 | 0 | 0 | 0 |
 | spline | 8 | 8 | 0 | 0 | 0 | 0 |
 | sweep | 17 | 17 | 0 | 0 | 0 | 0 |
 | swept | 102 | 54 | 2 | 0 | 46 | 0 |
 | tangent | 53 | 53 | 0 | 0 | 0 | 0 |
-| thicken | 26 | 24 / 21 | 0 / 3 | 2 | 0 | 0 |
+| thicken | 26 | 24 | 0 | 2 | 0 | 0 |
 
 What the fork lost against upstream: cases upstream passes and the fork
 does not.
 
-- `offset/frustum-top-rounded-shrunk-past-its-round`: refused
-- `offset/rounded-frustum-shrunk-past-its-rounds`: refused
-- `offset/rounded-frustum-shrunk-to-a-stub`: refused
 - `offset/rounded-hemisphere-shrunk-past-its-round`: refused
 - `shell/capsule-open-at-its-dome`: wrong, called valid
 - `shell/frustum-too-thick-to-hollow`: refused
 - `shell/round-consumed`: wrong, called valid
-- `thicken/cup-past-its-bend`: wrong, called valid
-- `thicken/narrow-cup-thickened-twice-its-bend`: wrong, called valid
-- `thicken/pan-thickened-three-times-its-bend`: wrong, called valid
 
-Five of these are wrong and called valid, the kind that tells a user
+Two of these are wrong and called valid, the kind that tells a user
 nothing; they come first in the work that is open. What the fork won:
 
 - `fillet/nearly-flat-ridge`: upstream crashed
@@ -149,9 +144,7 @@ Another result on each kernel, and a pass on neither:
 - `shell/box-walls-meeting`: upstream wrong, invalid, fork refused
 - `shell/frustum-sealed-below-its-opening`: upstream wrong, called valid, fork refused
 - `shell/round-shrunk-to-an-edge`: upstream crashed, fork refused
-- `shell/rounded-frustum-hollowed-past-its-rounds`: upstream wrong, called valid, fork crashed
 - `shell/rounded-hemisphere-hollowed-past-its-round`: upstream crashed, fork wrong, invalid
-- `shell/rounded-puck-hollowed-past-its-rounds`: upstream wrong, called valid, fork crashed
 - `shell/tall-frustum-sealed-below-its-opening`: upstream wrong, called valid, fork refused
 
 In one of these the fork is worse in kind: `chamfer/octahedron-all-edges`,
@@ -162,13 +155,24 @@ At the time limit, neither lost nor won: none in these two runs. One case
 reaches it when other work runs beside it:
 
 - `scale/plate-drilled-with-ten-thousand-holes`: it passes on both whenever
-  it ends, here in 159 s on upstream and 167 s on the fork. The kernel
-  before (`52a78982a7`) took 280 s in its whole run earlier the same day,
-  and 216 and 177 s when run in turn with upstream's 273 and 230 s.
+  it ends, in 159 s on upstream and 226 s on the fork in this run, which
+  had other work beside it (167 s at `10fc40ab55` the day before; `52a78982a7`
+  took 280 s in its whole run, and 216 and 177 s when run in turn with
+  upstream's 273 and 230 s).
 
-Against the kernel before, four cases pass that did not, and none is
-worse: `fillet/rectangular-pyramid-all-edges`, `offset/dumbbell-split`,
-`offset/rounded-block-shrunk` and `offset/tapered-block-shrunk-to-a-ridge`.
+Against the kernel before (`10fc40ab55`), six cases pass that did not: the
+three cups thickened past their bend (`thicken/cup-past-its-bend`,
+`narrow-cup-thickened-twice-its-bend`, `pan-thickened-three-times-its-bend`,
+wrong and called valid before) and three plain offsets that were refused
+(`offset/frustum-top-rounded-shrunk-past-its-round`,
+`rounded-frustum-shrunk-past-its-rounds`, `rounded-frustum-shrunk-to-a-stub`).
+Two more change, and the command counts them as worse by its rule:
+`shell/rounded-frustum-hollowed-past-its-rounds` and
+`shell/rounded-puck-hollowed-past-its-rounds` ended without an answer (the
+bench's "no shell") and come back now as solids of the volume and the area
+the cases state, called wrong for what upstream's answers to them are
+called wrong for: loops along seams that run the wrong way round in their
+STEP. No other case changes.
 
 **How stable the lists are.** Every case named above, and the four that
 pass since this kernel, was run three more times on the fork: the same
@@ -219,3 +223,4 @@ lands on `LinkVibe-801`; a branch that waits to land carries its own.
 |---|---|---|---|---|---|---|
 | 2026-12-30 | `52a78982a7` | 552 | 561 | 14 | 5 | 1 |
 | 2026-12-30 | `10fc40ab55` | 556 | 561 | 10 | 5 | 0 |
+| 2026-12-31 | `16c79a6339`, not landed | 562 | 561 | 4 | 5 | 0 |
