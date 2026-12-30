@@ -4063,7 +4063,7 @@ offset_case("tapered_block_offset_in4_all_pairs", _block, -4.0, "pass", 339.6538
 offset_case("tapered_block_offset_in2_all_pairs", _block, -2.0, "pass", 1605.9968, inter=True)
 
 
-# An answer that is done and is none (2026-12-31, README sec 125). The volume's
+# An answer that is done and is none (2026-12-30, README sec 125). The volume's
 # sign finds a solid turned over only sometimes: one turned along one axis
 # weighs above nothing or below it by how its faces are held. The same
 # trapezoid prism, 5 deep, by 2.6 -- nothing is left -- came back -5.9411

@@ -7544,7 +7544,7 @@ thick solids, the scans, macOS, Windows.
 ![shrunk and grown again](pictures/sec124_pyramid_in1.5_out1.5.png)
 ![the tapered block shrunk by 4](pictures/sec124_tapered_block_in4.png)
 
-## An answer that is done and is none (every level, 2026-12-31, sec 125)
+## An answer that is done and is none (every level, 2026-12-30, sec 125)
 
 **The symptom.** Sec 123's net looks at the sign of a solid's volume, and
 that finds a solid turned over only sometimes: one turned along one axis
@@ -7632,6 +7632,11 @@ Intersection join (upstream makes both); the post gone and the block alone;
 the frustum by 5.5 with the Arc join (it was 31.3166, valid, where 23.5488 is
 right); and sec 124's list, the pyramid with the Arc join at every depth
 before all.
+
+**Not made, before as now:** a compound of two solids apart, offset as one
+shape, is refused (two boxes, on `8a9cfe7320` and with this alike). A
+compound of one solid, as a fuse or a cut gives it, is made, and the program
+hands it back as a solid.
 
 **Validation** (on Linux, kernel `8a9cfe7320` with line-1406, sec 124 and
 this, in Thundereal's build of 2026-12-30): thickness 1167 as before

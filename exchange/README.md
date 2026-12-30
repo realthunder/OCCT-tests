@@ -149,3 +149,52 @@ already holds to 3e-3 and 5e-3 for the compiler. Its comment gives 8558.7094
 for a copy of the shape read, against 8558.7109 for the shape read; the new
 read gives 8558.7092. No symbol is added to `TKGeomBase` or `TKBRep`
 (`nm -gU`).
+
+## Memory that is not there, told as such (2026-12-30)
+
+**What was broken.** `Standard::AllocateOptimal()` throws
+`Standard_OutOfMemory` where there is no memory (since `a38596a9fc`), as
+`Allocate()` does. The readers of shapes caught it with every other
+`Standard_Failure`. The text readers of a curve, a 2D curve and a surface
+(`GeomTools_CurveSet`, `_Curve2dSet`, `_SurfaceSet`) gave a null and read
+on: `BRepTools::Read()` said it had read, and the edge had no curve. The
+binary readers (`BinTools_CurveSet`, `_Curve2dSet`, `_SurfaceSet`,
+`_LocationSet`, `_ShapeSet`, `_ShapeReader`) threw a plain
+`Standard_Failure` in its place, and the caller took a full machine for a
+file that cannot be read. A program that keeps the file of a shape it could
+not read, to read it once more later, needs to know which of the two it was.
+
+**The fix** (`10fc40ab55`). Each of these catches lets
+`Standard_OutOfMemory` through, in the readers and in the binary writers.
+`TopTools_ShapeSet::Read()` and `Write()` put the classic locale (and
+`Write()` its 17 digits) on the caller's stream and gave them back at each
+return only; a guard gives them back at a throw as well. The sets are locals
+of `BRepTools::Read()` and `BinTools::Read()` and go with the throw; the
+shape handed in is not touched. No header and no exported symbol changed.
+
+**The case.** `models/read_without_memory.cpp` (Linux: the bound is
+`RLIMIT_AS`). An edge on a B-spline of two million poles is written as text
+and as binary, then read in a child process that may have 24 MB more than it
+has at that moment; the poles alone take 48 MB.
+
+| | before | after |
+|---|---|---|
+| text, no bound | read whole | read whole |
+| binary, no bound | read whole | read whole |
+| text from a stream, no bound | read whole | read whole |
+| text, 24 MB more than it has | said read, the edge without its curve | `Standard_OutOfMemory` |
+| binary, 24 MB more than it has | another `Standard_Failure` | `Standard_OutOfMemory` |
+| text from a stream, 24 MB more than it has | said read, the edge without its curve | `Standard_OutOfMemory`, the stream's locale the caller's |
+
+The stream is one of the caller's whose locale writes a comma for the
+decimal point. That row was not run on a library with the catches and
+without the guard, so it has not been seen to fail for want of the guard.
+Writing without memory has no case of its own.
+
+**To know.** A damaged file that states a count too large to be had ends
+the same way now: a text file whose curve states two thousand million poles,
+read under a bound of 4 GB, was "not read" (`BRepTools::Read()` false) and
+is `Standard_OutOfMemory` now. That is no fault: the reader cannot tell a
+count that is wrong from one that is only too large for this machine, and a
+program that keeps the file's bytes loses nothing by taking it for the
+second.
