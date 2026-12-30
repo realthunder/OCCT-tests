@@ -187,8 +187,9 @@ has at that moment; the poles alone take 48 MB.
 | text from a stream, 24 MB more than it has | said read, the edge without its curve | `Standard_OutOfMemory`, the stream's locale the caller's |
 
 The stream is one of the caller's whose locale writes a comma for the
-decimal point. That row was not run on a library with the catches and
-without the guard, so it has not been seen to fail for want of the guard.
+decimal point. On a library with the catches and without the guard that row
+fails: `Standard_OutOfMemory`, and the stream is left with the reader's
+locale.
 Writing without memory has no case of its own.
 
 **To know.** A damaged file that states a count too large to be had ends
