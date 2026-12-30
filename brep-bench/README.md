@@ -70,7 +70,7 @@ check.
 ## What it says (2026-12-30)
 
 Upstream: OCCT 8.0.1 as conda-forge packages it (`occt 8.0.1`, with
-`ocp 8.0.1.2`). Fork: `LinkVibe-801` at `52a78982a7`, its libraries put into
+`ocp 8.0.1.2`). Fork: its kernel at `10fc40ab55`, its libraries put into
 the same environment; they were built here with `-O2` and without link-time
 optimization, where the package of either kernel is built with `-O3` and
 with it. Both by the one command, one case at a time, on one Linux
@@ -82,10 +82,10 @@ the bench.
 
 | result, of 697 | upstream | fork |
 |---|---|---|
-| pass | 561 | 552 |
-| wrong, called valid | 34 | 35 |
-| wrong, invalid | 5 | 4 |
-| refused | 82 | 92 |
+| pass | 561 | 556 |
+| wrong, called valid | 34 | 34 |
+| wrong, invalid | 5 | 3 |
+| refused | 82 | 90 |
 | crashed | 9 | 8 |
 | built, not judged | 6 | 6 |
 
@@ -101,12 +101,12 @@ number is both:
 | edit | 60 | 51 | 7 | 0 | 2 | 0 |
 | feature | 4 | 4 | 0 | 0 | 0 | 0 |
 | fill | 2 | 2 | 0 | 0 | 0 | 0 |
-| fillet | 65 | 43 | 9 | 0 | 10 / 11 | 1 / 0 |
+| fillet | 65 | 43 / 44 | 9 | 0 | 10 | 1 / 0 |
 | geometry | 22 | 21 | 0 | 0 | 1 | 0 |
 | integration | 2 | 1 | 1 | 0 | 0 | 0 |
 | loft | 9 | 8 | 0 | 0 | 0 | 0 |
 | nurbs | 14 | 12 | 2 | 0 | 0 | 0 |
-| offset | 81 | 63 / 56 | 2 / 3 | 0 / 1 | 10 / 15 | 5 |
+| offset | 81 | 63 / 59 | 2 | 0 | 10 / 14 | 5 |
 | parts | 12 | 12 | 0 | 0 | 0 | 0 |
 | primitives | 8 | 8 | 0 | 0 | 0 | 0 |
 | scale | 16 | 12 | 0 | 0 | 4 | 0 |
@@ -122,14 +122,10 @@ number is both:
 What the fork lost against upstream: cases upstream passes and the fork
 does not.
 
-- `fillet/rectangular-pyramid-all-edges`: refused
-- `offset/dumbbell-split`: wrong, invalid
 - `offset/frustum-top-rounded-shrunk-past-its-round`: refused
-- `offset/rounded-block-shrunk`: wrong, called valid
 - `offset/rounded-frustum-shrunk-past-its-rounds`: refused
 - `offset/rounded-frustum-shrunk-to-a-stub`: refused
 - `offset/rounded-hemisphere-shrunk-past-its-round`: refused
-- `offset/tapered-block-shrunk-to-a-ridge`: refused
 - `shell/capsule-open-at-its-dome`: wrong, called valid
 - `shell/frustum-too-thick-to-hollow`: refused
 - `shell/round-consumed`: wrong, called valid
@@ -137,7 +133,7 @@ does not.
 - `thicken/narrow-cup-thickened-twice-its-bend`: wrong, called valid
 - `thicken/pan-thickened-three-times-its-bend`: wrong, called valid
 
-Six of these are wrong and called valid, the kind that tells a user
+Five of these are wrong and called valid, the kind that tells a user
 nothing; they come first in the work that is open. What the fork won:
 
 - `fillet/nearly-flat-ridge`: upstream crashed
@@ -162,20 +158,24 @@ In one of these the fork is worse in kind: `chamfer/octahedron-all-edges`,
 which upstream refuses and the fork answers with a shape that is wrong and
 called valid.
 
-At the time limit, neither lost nor won:
+At the time limit, neither lost nor won: none in these two runs. One case
+reaches it when other work runs beside it:
 
 - `scale/plate-drilled-with-ten-thousand-holes`: it passes on both whenever
-  it ends, and takes between 160 and 300 s on either, by what else the
-  computer does: in the whole runs upstream 159 s and the fork 280 s; run
-  twice in turn afterwards, upstream 273 and 230 s, the fork 216 and 177 s.
-  Upstream built here with the fork's flags: 210 and 233 s in the same
-  turns, and over the limit once in its whole run.
+  it ends, here in 159 s on upstream and 167 s on the fork. The kernel
+  before (`52a78982a7`) took 280 s in its whole run earlier the same day,
+  and 216 and 177 s when run in turn with upstream's 273 and 230 s.
 
-**How stable the lists are.** Every case named above was run three more
-times on each kernel, in turn. All gave the same result each time on the
-fork, and all but two on upstream. `offset/grooved-drum-grown` is not
-stable on upstream: of eight runs it passed five and was wrong in three
-(a seam's loops the wrong way round); the fork passed it in all eight. It
+Against the kernel before, four cases pass that did not, and none is
+worse: `fillet/rectangular-pyramid-all-edges`, `offset/dumbbell-split`,
+`offset/rounded-block-shrunk` and `offset/tapered-block-shrunk-to-a-ridge`.
+
+**How stable the lists are.** Every case named above, and the four that
+pass since this kernel, was run three more times on the fork: the same
+result each time in all of them. On upstream, run three more times as
+well, all but two were the same each time. `offset/grooved-drum-grown` is
+not stable on upstream: of eight runs it passed five and was wrong in three
+(a seam's loops the wrong way round); the fork passed it in every run. It
 is in none of the lists. `offset/elliptic-cylinder-shrunk-past-its-curvature`
 ends on upstream now as "crashed", now as "not ended"; it passes on neither.
 Upstream 8.0.1 built here with the fork's compiler flags gave upstream's
@@ -218,3 +218,4 @@ lands on `LinkVibe-801`; a branch that waits to land carries its own.
 | date | kernel | passes, of 697 | upstream 8.0.1 | lost | won | at the limit |
 |---|---|---|---|---|---|---|
 | 2026-12-30 | `52a78982a7` | 552 | 561 | 14 | 5 | 1 |
+| 2026-12-30 | `10fc40ab55` | 556 | 561 | 10 | 5 | 0 |

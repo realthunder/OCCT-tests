@@ -240,7 +240,7 @@ fillet/plate-rim-over-a-blended-lug	pass	pass
 fillet/pocket-floor-round-as-tight-as-its-corners	pass	pass				
 fillet/pocket-floor-round-eased-through-tighter-corners	wrong, called valid	wrong, called valid				
 fillet/polynomial-round-with-zero-end-curvature	pass	pass				
-fillet/rectangular-pyramid-all-edges	pass	refused				
+fillet/rectangular-pyramid-all-edges	pass	pass				
 fillet/rib-end-rounded-a-hair-under-half-its-width	pass	pass				
 fillet/round-run-over-a-rounds-end	pass	pass				
 fillet/round-swallowing-a-tiny-face	refused	refused				
@@ -339,7 +339,7 @@ offset/drilled-plate-grown-by-its-hole	refused	refused
 offset/drilled-plate-grown-past-its-hole	refused	refused				
 offset/drilled-plate-grown	pass	pass				
 offset/drilled-plate-with-posts-grown	pass	pass				
-offset/dumbbell-split	pass	wrong, invalid				
+offset/dumbbell-split	pass	pass				
 offset/elliptic-cylinder-grown	pass	pass				
 offset/elliptic-cylinder-shrunk-past-its-curvature	crashed	crashed				
 offset/elliptic-cylinder-shrunk	pass	pass				
@@ -370,7 +370,7 @@ offset/pocketed-block-grown-past-its-corners	pass	pass
 offset/recessed-plate-grown-past-its-recess	pass	pass				
 offset/reuleaux-tetrahedron-grown	crashed	crashed				
 offset/revolved-annulus-grown	built, not judged	built, not judged				
-offset/rounded-block-shrunk	pass	wrong, called valid				
+offset/rounded-block-shrunk	pass	pass				
 offset/rounded-boxes-in-translation	pass	pass				
 offset/rounded-frustum-shrunk-past-its-rounds	pass	refused				
 offset/rounded-frustum-shrunk-to-a-stub	pass	refused				
@@ -385,7 +385,7 @@ offset/slant-cut-cylinder-grown-past-its-ellipse-curvature	pass	pass
 offset/slant-cut-cylinder-grown	pass	pass				
 offset/square-pocketed-block-grown	pass	pass				
 offset/star-prism-grown	pass	pass				
-offset/tapered-block-shrunk-to-a-ridge	pass	refused				
+offset/tapered-block-shrunk-to-a-ridge	pass	pass				
 offset/tetrahedron-grown	pass	pass				
 offset/torus-grown-past-its-hole	wrong, called valid	wrong, called valid				
 offset/torus-grown-to-its-hole	pass	pass				
@@ -426,7 +426,7 @@ scale/drilled-plate-grown-by-its-hole-ten-times-larger	refused	refused
 scale/micro-cylinder-rim-rounded-unequally	pass	pass				
 scale/micron-balls-united	pass	pass				
 scale/micron-cylinders-crossed	pass	pass				
-scale/plate-drilled-with-ten-thousand-holes	pass	pass	159.463	279.662	398.713	594.348
+scale/plate-drilled-with-ten-thousand-holes	pass	pass				
 scale/spline-bar-screwed-through-rod-ten-times-larger	refused	refused				
 scale/villarceau-half-torus-ten-thousand-times-larger	pass	pass				
 scale/viviani-common-a-thousand-times-larger	pass	pass				
