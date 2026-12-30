@@ -1,9 +1,12 @@
-# shrunk.py -- plain offsets inward of solids of which a part runs out of room
-# (README.md sec 124): a face that shrinks to a ridge and beyond, an arm, a
-# fin, a post or a whole axis that has less room than the offset. For the
+# shrunk.py -- plain offsets of solids of which a part runs out of room
+# (README.md secs 124 and 125): inward a face that shrinks to a ridge and
+# beyond, an arm, a fin, a post or a whole axis that has less room than the
+# offset; outward a slot and a pocket whose walls pass each other. For the
 # convex shapes the right answer is worked here without an offset: the planes
 # moved inward and cut again, the corners by three planes at a time, the
-# volume by the faces -- arithmetic only. A run of FreeCADCmd:
+# volume by the faces -- arithmetic only; for the slot and the pocket with the
+# Intersection join the block grown, less what is left of the slot. A run of
+# FreeCADCmd:
 #   OUT    the file the lines go to (standard output if unset)
 #   SHAPE  a part of a name: those shapes only
 # A line a run:
@@ -115,8 +118,13 @@ def box(x0, y0, z0, x1, y1, z1):
     return Part.makeBox(x1 - x0, y1 - y0, z1 - z0, App.Vector(x0, y0, z0))
 
 
+def one_solid(shape):
+    shape = shape.removeSplitter()
+    return shape.Solids[0] if len(shape.Solids) == 1 else shape
+
+
 def joined(a, b):
-    return a.fuse(b).removeSplitter()
+    return one_solid(a.fuse(b))
 
 
 _BASE = [(10, -6, 0), (10, 6, 0), (-10, 6, 0), (-10, -6, 0)]
@@ -159,7 +167,21 @@ OTHERS = {
     "cylinder_r5_h3": lambda: Part.makeCylinder(5, 3),
     "cone_r6_h10": lambda: Part.makeCone(6, 0, 10),
 }
+# name: (a function that makes the solid, the exact volume grown by t with the
+# Intersection join) -- outward: 2 wide, the walls pass each other from 1 on
+_GROWN = lambda t: (20 + 2 * t) * (12 + 2 * t) * (8 + 2 * t)
+OUTWARD = {
+    "block_slot2_through": (
+        lambda: one_solid(box(0, 0, 0, 20, 12, 8).cut(box(9, -1, 4, 11, 13, 9))),
+        lambda t: _GROWN(t) - (max(2 - 2 * t, 0) * (12 + 2 * t) * 4),
+    ),
+    "block_pocket2_blind": (
+        lambda: one_solid(box(0, 0, 0, 20, 12, 8).cut(box(9, 3, 4, 11, 9, 9))),
+        lambda t: _GROWN(t) - (max(2 - 2 * t, 0) * (6 - 2 * t) * 4),
+    ),
+}
 DEPTHS = (0.5, 1.2, 1.6, 2.2, 2.6, 3.2, 4.0, 5.5)
+HEIGHTS = (0.5, 0.9, 1.2, 1.6, 2.2)
 WAYS = (("arc", 0, False), ("inter", 2, False), ("arc+I", 0, True), ("inter+I", 2, True))
 
 
@@ -168,14 +190,20 @@ def main():
     out = open(os.environ["OUT"], "w") if os.environ.get("OUT") else sys.stdout
     makers = {n: (lambda f=f: polytope(f)) for n, (f, _) in CONVEX.items()}
     makers.update(OTHERS)
+    makers.update({n: m for n, (m, _) in OUTWARD.items()})
     for name, make in makers.items():
         if only and only not in name:
             continue
-        for t in DEPTHS:
-            exact = shrunk_volume(CONVEX[name][0], CONVEX[name][1], t) if name in CONVEX else None
+        for t in HEIGHTS if name in OUTWARD else DEPTHS:
+            value = t if name in OUTWARD else -t
             for way, join, inter in WAYS:
+                exact = (
+                    shrunk_volume(CONVEX[name][0], CONVEX[name][1], t) if name in CONVEX else None
+                )
+                if name in OUTWARD and join == 2:
+                    exact = OUTWARD[name][1](t)
                 try:
-                    r = make().makeOffsetShape(-t, 1e-7, inter, False, 0, join)
+                    r = make().makeOffsetShape(value, 1e-7, inter, False, 0, join)
                     volume = r.Volume if r.ShapeType in ("Solid", "Compound", "CompSolid") else None
                     answer = "%s %s %s" % (
                         "%.4f" % volume if volume is not None else "no solid",
@@ -204,7 +232,14 @@ def main():
                     verdict = "WRONG"
                 out.write(
                     "%s %g %s | %s | %s | %s\n"
-                    % (name, -t, way, answer, "%.4f" % exact if exact is not None else "-", verdict)
+                    % (
+                        name,
+                        value,
+                        way,
+                        answer,
+                        "%.4f" % exact if exact is not None else "-",
+                        verdict,
+                    )
                 )
                 out.flush()
     out.close()

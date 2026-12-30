@@ -13,7 +13,10 @@ written out as BREP without change. The thickness suite makes the solids of two
 more of its cases from their dimensions (`run_tests.py`, sec 124; no file):
 
 - `fillet/rectangular-pyramid-all-edges`,
-- `offset/tapered-block-shrunk-to-a-ridge`.
+- `offset/tapered-block-shrunk-to-a-ridge`,
+
+and a picture of sec 125 shows the solid of `offset/dumbbell-split`, made from
+its dimensions as well.
 
 brep-bench's harness, cases and implementations are licensed MIT OR Apache-2.0,
 at the user's option; they are used here under the MIT license:

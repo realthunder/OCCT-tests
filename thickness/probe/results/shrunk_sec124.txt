@@ -340,7 +340,7 @@ step_block_step2 -2.6 arc+I | 302.4419 valid Solid | - | -
 step_block_step2 -2.6 inter+I | refused | - | -
 step_block_step2 -3.2 arc | refused | - | -
 step_block_step2 -3.2 inter | refused | - | -
-step_block_step2 -3.2 arc+I | -129.1669 INVALID Solid | - | -
+step_block_step2 -3.2 arc+I | 129.3381 valid Solid | - | -
 step_block_step2 -3.2 inter+I | 121.8560 valid Solid | - | -
 step_block_step2 -4 arc | refused | - | -
 step_block_step2 -4 inter | refused | - | -
@@ -411,9 +411,9 @@ block_with_post_r1.5 -4 inter | refused | - | -
 block_with_post_r1.5 -4 arc+I | refused | - | -
 block_with_post_r1.5 -4 inter+I | refused | - | -
 block_with_post_r1.5 -5.5 arc | refused | - | -
-block_with_post_r1.5 -5.5 inter | -375.1239 valid Solid | - | -
+block_with_post_r1.5 -5.5 inter | refused | - | -
 block_with_post_r1.5 -5.5 arc+I | refused | - | -
-block_with_post_r1.5 -5.5 inter+I | 375.1239 INVALID Solid | - | -
+block_with_post_r1.5 -5.5 inter+I | refused | - | -
 cylinder_r5_h3 -0.5 arc | 127.2345 valid Solid | - | -
 cylinder_r5_h3 -0.5 inter | 127.2345 valid Solid | - | -
 cylinder_r5_h3 -0.5 arc+I | 127.2345 valid Solid | - | -
@@ -478,3 +478,43 @@ cone_r6_h10 -5.5 arc | -219.6131 INVALID Solid | - | -
 cone_r6_h10 -5.5 inter | -219.6131 INVALID Solid | - | -
 cone_r6_h10 -5.5 arc+I | -219.6131 INVALID Solid | - | -
 cone_r6_h10 -5.5 inter+I | -219.6131 INVALID Solid | - | -
+block_slot2_through 0.5 arc | 2393.7220 valid Solid | - | -
+block_slot2_through 0.5 inter | 2405.0000 valid Solid | 2405.0000 | right
+block_slot2_through 0.5 arc+I | 2393.7220 valid Solid | - | -
+block_slot2_through 0.5 inter+I | 2405.0000 valid Solid | 2405.0000 | right
+block_slot2_through 0.9 arc | 2899.2309 valid Solid | - | -
+block_slot2_through 0.9 inter | 2937.1920 valid Solid | 2937.1920 | right
+block_slot2_through 0.9 arc+I | 2899.2309 valid Solid | - | -
+block_slot2_through 0.9 inter+I | 2937.1920 valid Solid | 2937.1920 | right
+block_slot2_through 1.2 arc | 3308.2840 valid Solid | - | -
+block_slot2_through 1.2 inter | refused | 3354.6240 | refused, 3354.6240 is right
+block_slot2_through 1.2 arc+I | refused | - | -
+block_slot2_through 1.2 inter+I | refused | 3354.6240 | refused, 3354.6240 is right
+block_slot2_through 1.6 arc | 3894.6971 valid Solid | - | -
+block_slot2_through 1.6 inter | refused | 3949.5680 | refused, 3949.5680 is right
+block_slot2_through 1.6 arc+I | refused | - | -
+block_slot2_through 1.6 inter+I | refused | 3949.5680 | refused, 3949.5680 is right
+block_slot2_through 2.2 arc | refused | - | -
+block_slot2_through 2.2 inter | refused | 4961.9840 | refused, 4961.9840 is right
+block_slot2_through 2.2 arc+I | refused | - | -
+block_slot2_through 2.2 inter+I | refused | 4961.9840 | refused, 4961.9840 is right
+block_pocket2_blind 0.5 arc | 2427.2478 valid Solid | - | -
+block_pocket2_blind 0.5 inter | 2437.0000 valid Solid | 2437.0000 | right
+block_pocket2_blind 0.5 arc+I | 2427.2478 valid Solid | - | -
+block_pocket2_blind 0.5 inter+I | 2437.0000 valid Solid | 2437.0000 | right
+block_pocket2_blind 0.9 arc | 2912.4720 valid Solid | - | -
+block_pocket2_blind 0.9 inter | 2944.8720 valid Solid | 2944.8720 | right
+block_pocket2_blind 0.9 arc+I | 2912.4720 valid Solid | - | -
+block_pocket2_blind 0.9 inter+I | 2944.8720 valid Solid | 2944.8720 | right
+block_pocket2_blind 1.2 arc | 3301.7135 valid Solid | - | -
+block_pocket2_blind 1.2 inter | 3348.8640 valid Solid | 3354.6240 | WRONG
+block_pocket2_blind 1.2 arc+I | refused | - | -
+block_pocket2_blind 1.2 inter+I | refused | 3354.6240 | refused, 3354.6240 is right
+block_pocket2_blind 1.6 arc | 3856.1676 valid Solid | - | -
+block_pocket2_blind 1.6 inter | 3936.1280 valid Solid | 3949.5680 | WRONG
+block_pocket2_blind 1.6 arc+I | refused | - | -
+block_pocket2_blind 1.6 inter+I | refused | 3949.5680 | refused, 3949.5680 is right
+block_pocket2_blind 2.2 arc | refused | - | -
+block_pocket2_blind 2.2 inter | 4946.6240 valid Solid | 4961.9840 | WRONG
+block_pocket2_blind 2.2 arc+I | refused | - | -
+block_pocket2_blind 2.2 inter+I | refused | 4961.9840 | refused, 4961.9840 is right

@@ -7544,6 +7544,114 @@ thick solids, the scans, macOS, Windows.
 ![shrunk and grown again](pictures/sec124_pyramid_in1.5_out1.5.png)
 ![the tapered block shrunk by 4](pictures/sec124_tapered_block_in4.png)
 
+## An answer that is done and is none (every level, 2026-12-31, sec 125)
+
+**The symptom.** Sec 123's net looks at the sign of a solid's volume, and
+that finds a solid turned over only sometimes: one turned along one axis
+weighs above nothing or below it by how its faces are held. The same
+trapezoid prism, 5 deep, shrunk by 2.6 -- nothing is left -- came back
+-5.9411 extruded from its outline (refused since sec 123) and +5.9411, valid,
+sewn from its faces. A box of 20 x 12 x 6 by 3.2 came back +30.4640, a
+cylinder 3 high by 1.6 came back 7.2634, a cone of 6, 10 high, by 4 two open
+shells. In sec 124's scan these were the 13 answers where nothing is left.
+
+**The fix** (`ce7b904e44`), for the plain offset of closed solids. An answer
+that is done is looked at once more:
+
+- *No solid where one is due.* Given a solid the offset makes a solid of
+  every closed shell, so none at all is an open shell. Given a compound it
+  answers shells, as upstream does, and one that is not closed is none
+  either. A closed shell for a compound stays the answer it is upstream.
+- *Two signs that cost nothing*, by the images of the faces. Faces passed:
+  an edge between the images of two faces that share an edge in the shape,
+  the image lying on the other side of it than the face lies of its own --
+  for straight edges and for circles, and only where it lies as none of the
+  edges the two faces share does (a slot's wall meets the cylinder it is cut
+  in at both its ends, lying either way: `slot_offset_out_join`). No room: a
+  cylinder, a sphere or the tube of a torus moved towards its own axis by
+  its radius or more, and its image still there -- a post of radius 1.5 on a
+  block shrunk by 1.6 is left standing mirrored through its axis and lies on
+  the right side of every edge: 709.8833 where the block alone is 709.6320,
+  upstream too.
+- *Where a sign speaks, the vertices:* none nearer to the shape than the
+  offset (sec 124's test).
+
+Such an answer is not taken. It is made once more by orientation as in sec
+124, taken on the same terms and where it is a solid, and refused otherwise.
+With offsets of both signs on the faces, or none for the shape as a whole, a
+second answer has no judge and an open shell is refused; with faces taken
+away the answer is an open shell by its nature and is left alone. At every
+level: what changes is an answer that was no solid, or had a vertex nearer to
+the shape than the offset.
+
+**What the signs do not see** keeps its answer: an edge that is neither
+straight nor a circle (brep-bench's elliptic cylinder shrunk past its
+curvature: 14.7067, invalid), a spline past its curvature, a cone past its
+tip that still gives a solid, a solid of one face.
+
+**The cases.** Refused, nothing being left: `trapezoid_prism_extruded_` and
+`_sewn_offset_in2.6_no_room_refused`, `box20x12x6_offset_in3.2_no_room_
+refused` with both joins, `cylinder_r5_h3_offset_in1.6_`, `cone_r6_h10_
+offset_in4_`. Made by the second attempt: `block_fin2_offset_in1.2_all_
+pairs` and `_in1.6_` -- a fin 2 wide on a block, gone from 1 on: 949.2299 and
+711.5914 (they were 921.3893 and 634.8211, valid), the block alone and the
+ridge the two rounds leave under the fin, 2 (t - (sqrt(t^2 - 1) + t^2
+asin(1/t)) / 2) in section and 12 - 2 t long. Refused where a solid is right:
+`block_post_r1.5_offset_in1.6_inter_join_refused` (the block alone, 709.6320)
+and `block_pocket2_offset_out1.2_inter_join_refused` (a pocket 2 wide in the
+block's top, closed from 1 on: the block grown, 3354.6240, which upstream
+makes; ours was 3348.8640, valid). Nine of the ten fail without the fix. In
+`inside_out.cpp`: the box and the cylinder by the kernel's own classes, and
+the box by 2.9, where there is room, made as before.
+
+**The scan** (`probe/shrunk.py`, grown by a slot and a pocket 2 wide offset
+outward: 520 plain offsets, 276 with an exact figure; the three files in
+`probe/results/` are of this script):
+
+| of 276 | right | wrong | an answer where nothing is left | refused, a solid is right | refused, rightly |
+|---|---|---|---|---|---|
+| `8a9cfe7320` | 180 | 21 | 28 | 19 | 28 |
+| with secs 123 and 124 | 193 | 7 | 13 | 20 | 43 |
+| with sec 125 | 196 | 0 | 0 | 24 | 56 |
+
+On the kernel alone (448 runs by OCCT's own makers, 224 with a figure):
+upstream 132 right, 6 wrong, 3 answers where nothing is left; with sec 124
+135, 3, 12; with sec 125 137, 0, 0. The signs speak 47 times there and the
+vertices say "not the offset" all 47 times; on the 189 answers the vertices
+pass no sign speaks. In brep-bench (697 cases, 73 plain offsets that are
+done) a sign speaks once, and two cases come to upstream's figures by the
+second attempt: `offset/dumbbell-split` (278.7942, invalid -> 295.4405) and
+`offset/rounded-block-shrunk` (an open shell of 24 plane pieces, 58.6667 ->
+48.0000, the box of 6 x 4 x 2). The cost: the two signs 6.8 ms summed over
+the bench's 73 offsets; the vertices' test 2040 ms over the same, 738 ms of it
+on one spline face, which is why it is asked only where a sign speaks.
+
+**What is left to the loops** -- every line of it a refusal where a solid is
+right, none an answer: the pocket and the slot closing outward with the
+Intersection join (upstream makes both); the post gone and the block alone;
+the frustum by 5.5 with the Arc join (it was 31.3166, valid, where 23.5488 is
+right); and sec 124's list, the pyramid with the Arc join at every depth
+before all.
+
+**Validation** (on Linux, kernel `8a9cfe7320` with line-1406, sec 124 and
+this, in Thundereal's build of 2026-12-30): thickness 1167 as before
+and the ten new rows by themselves, fillet 1022 and 1 expected failure, draft
+105, boolean 144;
+against sec 124 no other line of the four. The corpus at levels 0 and 5: no
+line differs. brep-bench case by case against sec 124: the two cases above,
+and a plate of ten thousand holes that ran out of its 300 s before and not
+now, by the machine's load. The library's exported symbols: none differs;
+`abi/symbols.py` and `abi/layouts.py` as before (0 strong lacking, 0 records
+differing). Not run: the Python suite, the sweep, the probe of thick solids,
+the scans, macOS, Windows; the times of the bench's largest plain offsets
+before and after are owed.
+
+![the block with a fin 2 wide](pictures/sec125_block_fin2.png)
+![shrunk by 1.2, before: the fin left standing, turned over](pictures/sec125_block_fin2_in1.2_before.png)
+![shrunk by 1.2: the ridge the two rounds leave](pictures/sec125_block_fin2_in1.2.png)
+![brep-bench's dumbbell shrunk by 1.5, before: the neck left standing](pictures/sec125_dumbbell_in1.5_before.png)
+![the dumbbell shrunk by 1.5: two bodies](pictures/sec125_dumbbell_in1.5.png)
+
 ## Determinism cases (intersection mode, Arc join)
 
 `arc_inter_boss_same_every_run`, `arc_inter_lbox_same_every_run`,

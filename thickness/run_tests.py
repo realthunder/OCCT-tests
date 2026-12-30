@@ -3986,10 +3986,10 @@ for _t in (-0.5, 0.5):
 # is what gives no volume to compare: the box open at one face (a shell), and
 # the box given inside out -- which by -2 is the box grown by 2, still inside
 # out. inside_out.cpp has the rows FreeCAD does not reach.
-def offset_refused_case(name, shape, value, join=0):
+def offset_refused_case(name, shape, value, join=0, inter=False):
     """makeOffsetShape refused: by the kernel's own word, not by an answer."""
     try:
-        r = shape.makeOffsetShape(value, 1e-7, False, False, 0, join)
+        r = shape.makeOffsetShape(value, 1e-7, inter, False, 0, join)
         report(
             name,
             False,
@@ -4061,6 +4061,65 @@ offset_case("pyramid20x12x12_offset_in0.5_inter_join", _pyramid, -0.5, "pass", 6
 offset_case("pyramid20x12x12_offset_in3.2_inter_join", _pyramid, -3.2, "pass", 7.3324, join=2)
 offset_case("tapered_block_offset_in4_all_pairs", _block, -4.0, "pass", 339.6538, inter=True)
 offset_case("tapered_block_offset_in2_all_pairs", _block, -2.0, "pass", 1605.9968, inter=True)
+
+
+# An answer that is done and is none (2026-12-31, README sec 125). The volume's
+# sign finds a solid turned over only sometimes: one turned along one axis
+# weighs above nothing or below it by how its faces are held. The same
+# trapezoid prism, 5 deep, by 2.6 -- nothing is left -- came back -5.9411
+# extruded from its outline (refused since sec 123) and +5.9411, valid, sewn
+# from its faces; a box of 20 x 12 x 6 by 3.2 +30.4640, a cylinder 3 high by
+# 1.6 7.2634. Two signs that cost nothing ask for the vertices' distances:
+# two faces that have passed each other at an edge they share (the image lies
+# on the other side of it), and a round face left standing where it has no
+# room (a post of radius 1.5 on a block by 1.6: 709.8833, upstream too, where
+# the block alone is 709.6320). And a solid in and none out: an open shell.
+# Such an answer is not taken; it is made once more by orientation as in sec
+# 124, and refused where that is none either.
+def _one_solid(shape):
+    shape = shape.removeSplitter()
+    return shape.Solids[0] if len(shape.Solids) == 1 else shape
+
+
+_trapezoid = [(0, 0), (24, 0), (16, 5), (8, 5)]
+_trapezoid_extruded = Part.Face(
+    Part.makePolygon([App.Vector(x, y, 0) for x, y in _trapezoid + _trapezoid[:1]])
+).extrude(App.Vector(0, 0, 10))
+_trapezoid_lo = [(x, y, 0) for x, y in _trapezoid]
+_trapezoid_hi = [(x, y, 10) for x, y in _trapezoid]
+_trapezoid_sewn = _polytope(
+    [_trapezoid_lo, _trapezoid_hi]
+    + [
+        [_trapezoid_lo[i], _trapezoid_lo[(i + 1) % 4], _trapezoid_hi[(i + 1) % 4], _trapezoid_hi[i]]
+        for i in range(4)
+    ]
+)
+if _trapezoid_sewn.Volume < 0:
+    _trapezoid_sewn.reverse()
+_plinth = Part.makeBox(20, 12, 8)
+_fin = _one_solid(_plinth.fuse(Part.makeBox(2, 12, 8, App.Vector(9, 0, 8))))
+_post = _one_solid(_plinth.fuse(Part.makeCylinder(1.5, 8, App.Vector(10, 6, 8))))
+_pocket = _one_solid(_plinth.cut(Part.makeBox(2, 6, 5, App.Vector(9, 3, 4))))
+offset_refused_case(
+    "trapezoid_prism_extruded_offset_in2.6_no_room_refused", _trapezoid_extruded, -2.6
+)
+offset_refused_case("trapezoid_prism_sewn_offset_in2.6_no_room_refused", _trapezoid_sewn, -2.6)
+offset_refused_case("box20x12x6_offset_in3.2_no_room_refused", Part.makeBox(20, 12, 6), -3.2)
+offset_refused_case(
+    "box20x12x6_offset_in3.2_no_room_inter_join_refused", Part.makeBox(20, 12, 6), -3.2, join=2
+)
+offset_refused_case("cylinder_r5_h3_offset_in1.6_no_room_refused", Part.makeCylinder(5, 3), -1.6)
+offset_refused_case("cone_r6_h10_offset_in4_no_room_refused", Part.makeCone(6, 0, 10), -4.0)
+# The fin, 2 wide, has no room from 1 on: the block alone and the ridge the two
+# rounds leave under it, 2 (t - (sqrt(t^2 - 1) + t^2 asin(1/t)) / 2) in section
+# and 12 - 2 t long. It was 921.3893 and 634.8211, valid.
+offset_case("block_fin2_offset_in1.2_all_pairs", _fin, -1.2, "pass", 949.2299, inter=True)
+offset_case("block_fin2_offset_in1.6_all_pairs", _fin, -1.6, "pass", 711.5914, inter=True)
+# Refused where a solid is right, and the loops owe it: the post gone and the
+# block alone (709.6320); the pocket, 2 wide, closed and the block grown
+# (3354.6240, which upstream makes; ours was 3348.8640, valid).
+offset_refused_case("block_post_r1.5_offset_in1.6_inter_join_refused", _post, -1.6, join=2)
+offset_refused_case("block_pocket2_offset_out1.2_inter_join_refused", _pocket, 1.2, join=2)
 
 counts = {}
 for _, verdict, _ in results:

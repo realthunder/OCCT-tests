@@ -1,26 +1,25 @@
 // inside_out.cpp: an offset never gives back a solid inside out.
 //
-// A solid shrunk past what it has room for came back done, a closed shell
-// facing inward that BRepCheck calls valid: a box of 10 offset by -6 was a
-// "valid" solid of volume -8. The fork refuses such a result (README.md here,
-// sec 123): where the result has a closed solid of negative volume -- each
-// solid of it by itself -- and the input is closed solids facing outward and
-// nothing else. A shape with open parts, or one given inside out, comes out as
-// it did.
+// A solid shrunk past what it has room for came back done, a closed shell facing inward that
+// BRepCheck calls valid: a box of 10 offset by -6 was a "valid" solid of volume -8. The fork refuses
+// such a result (README.md here, sec 123): where the result has a closed solid of negative volume --
+// each solid of it by itself -- and the input is closed solids facing outward and nothing else.
+// A shape with open parts, or one given inside out, comes out as it did.
 //
-// The rows here are the ones FreeCAD does not reach (the simple offset,
-// compounds); the box by the join is in run_tests.py as well.
+// The rows here are the ones FreeCAD does not reach (the simple offset, compounds); the box by the
+// join is in run_tests.py as well.
 //
-// Where the offset by the join came back so, it is made once more with the
-// loops' wires taken by the way their edges run (sec 124): the pyramid's rows.
-// That second attempt is a part of the same progress: a user's stop is heard in
-// it, and an offset stopped has no result and says so.
+// Where the offset by the join came back so, it is made once more with the loops' wires taken by
+// the way their edges run (sec 124): the pyramid's rows. That second attempt is a part of the same
+// progress: a user's stop is heard in it, and an offset stopped has no result and says so.
+//
+// A solid turned over along one axis only weighs above nothing (sec 125): seen by the faces that
+// have passed each other, and by the vertices then.
 //
 // Build against an OCCT install, and run:
-//   c++ -std=c++17 -O1 -I<prefix>/include/opencascade inside_out.cpp -o
-//   inside_out -L<prefix>/lib \
-//       -lTKernel -lTKMath -lTKBRep -lTKG3d -lTKGeomBase -lTKTopAlgo -lTKPrim
-//       -lTKOffset \ -Wl,-rpath,<prefix>/lib
+//   c++ -std=c++17 -O1 -I<prefix>/include/opencascade inside_out.cpp -o inside_out -L<prefix>/lib \
+//       -lTKernel -lTKMath -lTKBRep -lTKG3d -lTKGeomBase -lTKTopAlgo -lTKPrim -lTKOffset \
+//       -Wl,-rpath,<prefix>/lib
 //   ./inside_out      # a line per case, exits 1 on a failure
 #include <BRepBuilderAPI_MakeFace.hxx>
 #include <BRepBuilderAPI_MakePolygon.hxx>
@@ -30,6 +29,7 @@
 #include <BRepOffsetAPI_MakeOffsetShape.hxx>
 #include <BRepOffset_MakeOffset.hxx>
 #include <BRepPrimAPI_MakeBox.hxx>
+#include <BRepPrimAPI_MakeCylinder.hxx>
 #include <BRep_Builder.hxx>
 #include <GProp_GProps.hxx>
 #include <Message_ProgressIndicator.hxx>
@@ -120,37 +120,44 @@ static void check(const char* theName, const bool theIsSimple, const TopoDS_Shap
 
 // A progress indicator that asks to stop once the progress is past a part of
 // the whole.
-class Stopper : public Message_ProgressIndicator {
+class Stopper : public Message_ProgressIndicator
+{
 public:
-  explicit Stopper(const double theAt) : myAt(theAt) {}
+  explicit Stopper(const double theAt)
+      : myAt(theAt)
+  {
+  }
 
   bool UserBreak() override { return myIsStopped; }
 
-  void Show(const Message_ProgressScope &, const bool) override {
+  void Show(const Message_ProgressScope&, const bool) override
+  {
     myIsStopped = myIsStopped || GetPosition() > myAt;
   }
 
 private:
   double myAt;
-  bool myIsStopped = false;
+  bool   myIsStopped = false;
 };
 
 // The pyramid of 20 x 12, 12 high, sewn from its five faces.
-static TopoDS_Shape pyramid() {
-  const gp_Pnt aBase[4] = {gp_Pnt(10., -6., 0.), gp_Pnt(10., 6., 0.),
-                           gp_Pnt(-10., 6., 0.), gp_Pnt(-10., -6., 0.)};
-  const gp_Pnt aTop(0., 0., 12.);
-  BRepBuilderAPI_Sewing aSew(1.e-6);
-  BRepBuilderAPI_MakePolygon aFloor(aBase[0], aBase[1], aBase[2], aBase[3],
-                                    true);
+static TopoDS_Shape pyramid()
+{
+  const gp_Pnt               aBase[4] = {gp_Pnt(10., -6., 0.),
+                                         gp_Pnt(10., 6., 0.),
+                                         gp_Pnt(-10., 6., 0.),
+                                         gp_Pnt(-10., -6., 0.)};
+  const gp_Pnt               aTop(0., 0., 12.);
+  BRepBuilderAPI_Sewing      aSew(1.e-6);
+  BRepBuilderAPI_MakePolygon aFloor(aBase[0], aBase[1], aBase[2], aBase[3], true);
   aSew.Add(BRepBuilderAPI_MakeFace(aFloor.Wire(), true).Face());
-  for (int i = 0; i < 4; ++i) {
+  for (int i = 0; i < 4; ++i)
+  {
     BRepBuilderAPI_MakePolygon aSide(aBase[i], aBase[(i + 1) % 4], aTop, true);
     aSew.Add(BRepBuilderAPI_MakeFace(aSide.Wire(), true).Face());
   }
   aSew.Perform();
-  TopoDS_Solid aSolid =
-      BRepBuilderAPI_MakeSolid(TopoDS::Shell(aSew.SewedShape())).Solid();
+  TopoDS_Solid aSolid = BRepBuilderAPI_MakeSolid(TopoDS::Shell(aSew.SewedShape())).Solid();
   GProp_GProps aG;
   BRepGProp::VolumeProperties(aSolid, aG);
   return aG.Mass() < 0. ? aSolid.Reversed() : TopoDS_Shape(aSolid);
@@ -159,34 +166,39 @@ static TopoDS_Shape pyramid() {
 // The pyramid by -1.5 with every pair of faces intersected, stopped once the
 // progress is past theStopAt (2: never). theWant < 0: no result and the error
 // of a user's break.
-static void checkStopped(const char *theName, const double theStopAt,
-                         const double theWant) {
-  Handle(Stopper) aStopper = new Stopper(theStopAt);
+static void checkStopped(const char* theName, const double theStopAt, const double theWant)
+{
+  Handle(Stopper)       aStopper = new Stopper(theStopAt);
   BRepOffset_MakeOffset aMake;
-  bool isOk = false;
-  std::string aText;
-  try {
-    aMake.Initialize(pyramid(), -1.5, 1.e-7, BRepOffset_Skin, true, false,
-                     GeomAbs_Arc);
+  bool                  isOk = false;
+  std::string           aText;
+  try
+  {
+    aMake.Initialize(pyramid(), -1.5, 1.e-7, BRepOffset_Skin, true, false, GeomAbs_Arc);
     aMake.MakeOffsetShape(aStopper->Start());
     char aBuf[60];
-    if (aMake.IsDone() && !aMake.Shape().IsNull()) {
+    if (aMake.IsDone() && !aMake.Shape().IsNull())
+    {
       GProp_GProps aG;
       BRepGProp::VolumeProperties(aMake.Shape(), aG);
       std::snprintf(aBuf, sizeof(aBuf), "done %.4f", aG.Mass());
       isOk = theWant > 0. && std::abs(aG.Mass() - theWant) <= 1.e-6 * theWant;
-    } else {
+    }
+    else
+    {
       const bool isBreak = aMake.Error() == BRepOffset_UserBreak;
-      std::snprintf(aBuf, sizeof(aBuf), "no result, %s",
-                    isBreak ? "stopped" : "refused");
+      std::snprintf(aBuf, sizeof(aBuf), "no result, %s", isBreak ? "stopped" : "refused");
       isOk = theWant < 0. && isBreak;
     }
     aText = aBuf;
-  } catch (Standard_Failure const &) {
+  }
+  catch (Standard_Failure const&)
+  {
     aText = "threw";
   }
   std::printf("%-58s %s  %s\n", theName, isOk ? "PASS" : "FAIL", aText.c_str());
-  if (!isOk) {
+  if (!isOk)
+  {
     ++failures;
   }
 }
@@ -221,13 +233,29 @@ int main()
         -6.,
         {16200., -2200.});
 
-  // made once more by orientation (it was -245.4560, "valid"; refused by the
-  // net alone)
+  // turned over along one axis only, the volume above nothing (sec 125): they were +30.4640 and
+  // +7.2634, "valid"; with room left the box is made as before
+  check("join: box of 20 x 12 x 6 by -3.2, no room",
+        false,
+        BRepPrimAPI_MakeBox(20., 12., 6.).Shape(),
+        -3.2,
+        {});
+  check("join: cylinder of 5, 3 high, by -1.6, no room",
+        false,
+        BRepPrimAPI_MakeCylinder(5., 3.).Shape(),
+        -1.6,
+        {});
+  check("join: box of 20 x 12 x 6 by -2.9",
+        false,
+        BRepPrimAPI_MakeBox(20., 12., 6.).Shape(),
+        -2.9,
+        {14.2 * 6.2 * 0.2});
+
+  // made once more by orientation (it was -245.4560, "valid"; refused by the net alone)
   checkStopped("join: pyramid by -1.5, every pair intersected", 2., 245.7431);
   // stopped in the first attempt, between the two, and in the second
   checkStopped("join: the pyramid, stopped at a half", 0.5, -1.);
-  checkStopped("join: the pyramid, stopped as the first attempt ends", 0.88,
-               -1.);
+  checkStopped("join: the pyramid, stopped as the first attempt ends", 0.88, -1.);
   checkStopped("join: the pyramid, stopped in the second attempt", 0.96, -1.);
 
   std::printf("---\nsummary: %s\n", failures ? "FAIL" : "PASS");
