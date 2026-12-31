@@ -6,13 +6,15 @@
 BEFORE and AFTER are the folders testgrid was given by -outdir, with a log for each case in
 GROUP/GRID/CASE.log. From each log the lines of values, errors and shape checks are taken, not
 its verdict alone, and compared as they stand, numbers to five digits. Every case with a
-difference is named, those that lost something first:
+difference is named, in this order; a case may be both LOST and WRONG:
 
-    LOST   a value that was as expected is not any more, or there is a new error
+    LOST   a value that was as expected is not any more, or there are more errors than before
+    WRONG  an operation that was refused, or ended in an exception, gives a wrong value now:
+           the errors are as many, but a wrong shape is taken for an answer
     other  the lines differ in another way: a gain, another value of what was wrong before
 
 -v writes all the lines gone and new, else the first three of each.
-Ends with 1 if a case is LOST or was run in one of the two only, else with 0.
+Ends with 1 if a case is LOST or WRONG or was run in one of the two only, else with 0.
 """
 import argparse
 import collections
@@ -29,6 +31,11 @@ DROP = re.compile(r"CPU|ELAPSED|MEMORY|Cannot start thread|0x[0-9a-f]+|\.(png|lo
 REAL = re.compile(r"-?\d+\.\d+(e[-+]?\d+)?")
 GOOD = re.compile(r"OK:|This shape seems to be valid")
 BAD = re.compile(r"Error|Faulty|Tcl Exception|An exception|BRepCheck")
+REFUSED = re.compile(
+    r"Tcl Exception|An exception|Error ?: .*(has failed|(can ?not|can't) be (built|performed)"
+    r"|not done)"
+)
+VALUE = re.compile(r"Error ?: (The (area|volume|length) of|number of )")
 
 
 def lines(path):
@@ -64,7 +71,7 @@ def main():
     both = sorted(set(before) & set(after))
     if not both:
         sys.exit("no case is in both folders: GROUP/GRID/CASE.log is looked for")
-    lost, other = [], []
+    lost, wrong, other = [], [], []
     for case in both:
         old, new = collections.Counter(lines(before[case])), collections.Counter(lines(after[case]))
         gone, come = list((old - new).elements()), list((new - old).elements())
@@ -75,9 +82,18 @@ def main():
             # what was right and is gone, and what is wrong and new, first
             gone.sort(key=lambda l: not GOOD.match(l))
             come.sort(key=lambda l: not BAD.match(l))
-            (lost if is_lost else other).append((case, gone, come))
+            is_wrong = any(REFUSED.match(l) for l in gone) and any(VALUE.match(l) for l in come)
+            if is_lost:
+                lost.append((case, list(gone), list(come)))
+            if is_wrong:
+                # here the refusals gone and the values in their place first
+                gone.sort(key=lambda l: not REFUSED.match(l))
+                come.sort(key=lambda l: not VALUE.match(l))
+                wrong.append((case, list(gone), list(come)))
+            if not is_lost and not is_wrong:
+                other.append((case, gone, come))
     most = None if args.v else 3
-    for word, found in (("LOST ", lost), ("other", other)):
+    for word, found in (("LOST ", lost), ("WRONG", wrong), ("other", other)):
         for case, gone, come in found:
             print("%s %s: %s -> %s" % (word, case, verdict(before[case]), verdict(after[case])))
             for sign, which in (("-", gone), ("+", come)):
@@ -87,8 +103,10 @@ def main():
         print("ONLY  %s, in %s" % (case, args.before if case in before else args.after))
     groups = collections.Counter(case.split(os.sep)[0] for case in both)
     print("compared: %d (%s)" % (len(both), ", ".join("%s %d" % g for g in sorted(groups.items()))))
-    print("lost %d, other %d, in one only %d" % (len(lost), len(other), len(set(before) ^ set(after))))
-    return 1 if lost or set(before) ^ set(after) else 0
+    alone = len(set(before) ^ set(after))
+    counts = (len(lost), len(wrong), len(other), alone)
+    print("lost %d, wrong %d, other %d, in one only %d" % counts)
+    return 1 if lost or wrong or alone else 0
 
 
 if __name__ == "__main__":
