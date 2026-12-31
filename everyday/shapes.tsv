@@ -1,0 +1,80 @@
+# upstream: OCCT 8.0.1; fork: 456879b774; what a result means: README.md
+shape	command	volume	upstream	fork
+one edge, round = the width of the face	PartDesign Fillet	205.663706	refused	right
+two edges, round = half the width	PartDesign Fillet	222.831853	refused	refused
+two edges, round a little under half the width	PartDesign Fillet	223.003105	right	right
+a plate's every edge, round = half its thickness	PartDesign Fillet	6649.008701	refused	refused
+a hole's two rims, round = half the plate	PartDesign Fillet	734.758663	refused	refused
+a hole's one rim, round = the plate	PartDesign Fillet	724.861251	refused	refused
+a disc's rim, round = its radius	PartDesign Fillet	654.498469	right	right
+a disc's rim, round = its height	PartDesign Fillet	183.074220	refused	refused
+a disc's two rims, round = half its height	PartDesign Fillet	265.042910	refused	refused
+a square's four uprights, round = half its side	PartDesign Fillet	392.699082	refused	refused
+a bar's end, round = half its width	PartDesign Fillet	946.349541	refused	right
+a boss's rim and root, round = half its height	PartDesign Fillet	6718.978234	refused	refused
+a boss's root, round = its height	PartDesign Fillet	6841.305787	refused	refused
+an inner corner, round = both its faces	PartDesign Fillet	615.154900	refused	refused
+an inner corner, round = its shorter face	PartDesign Fillet	503.650459	refused	right
+a pocket's floor, round = its corners'	PartDesign Fillet	14175.061989	right	right
+a pocket's floor, round under its corners'	PartDesign Fillet	14100.470254	right	right
+a pocket's floor, round = its depth	PartDesign Fillet	14743.655699	refused	right
+an edge beside a round hole, round just touches it	PartDesign Fillet	22780.088514	right, the deep check complains	right, the deep check complains
+an edge beside a square hole, round just touches it	PartDesign Fillet	22505.398163	refused	right
+an edge beside a round hole, round runs into it	PartDesign Fillet	22685.734261	wrong 22686.997	wrong 22686.997
+an edge beside a square hole, round runs into it	PartDesign Fillet	22411.196513	refused	refused
+an edge beside a round hole, chamfer just touches it	PartDesign Chamfer	22494.690351	right	refused
+an edge beside a round hole, chamfer runs into it	PartDesign Chamfer	22276.157708	refused	refused
+one edge, chamfer = the width of the face	PartDesign Chamfer	160.000000	refused	refused
+two edges, chamfer = half the width	PartDesign Chamfer	200.000000	refused	refused
+an inner corner, chamfer = both its faces	PartDesign Chamfer	755.000000	refused	refused
+a hole's two rims, chamfer = half the plate	PartDesign Chamfer	722.507381	refused	refused
+a hole's one rim, chamfer = the plate	PartDesign Chamfer	697.374640	refused	refused
+a disc's rim, chamfer = its radius	PartDesign Chamfer	523.598776	right	right
+a disc's rim, chamfer = its height	PartDesign Chamfer	122.522113	refused	refused
+a square's four uprights, chamfer = half its side	PartDesign Chamfer	250.000000	refused	refused
+a box, its uprights rounded by 2, a wall under it	PartDesign Thickness	1177.987822	right	right
+a box, its uprights rounded by 2, the wall as thick	PartDesign Thickness	1485.663706	refused	refused
+a box, its uprights rounded by 2, a thicker wall	PartDesign Thickness	1981.663706	refused	refused
+a box, its bottom edges rounded by 2, a wall under it	PartDesign Thickness	1158.152642	right	right
+a box, its bottom edges rounded by 2, the wall as thick	PartDesign Thickness	1464.696152	refused	refused
+a box, its bottom edges rounded by 2, a thicker wall	PartDesign Thickness	1960.696152	refused	right
+a box, its uprights and bottom edges rounded by 2, a wall under it	PartDesign Thickness	1127.893783	right	right
+a box, its uprights and bottom edges rounded by 2, the wall as thick	PartDesign Thickness	1432.648944	refused	refused
+a box, its uprights and bottom edges rounded by 2, a thicker wall	PartDesign Thickness	1928.648944	refused	right
+a cup, its foot rounded by 2, the wall as thick	PartDesign Thickness	2612.544731	refused	right
+a box, wall = half its width: nothing hollow	PartDesign Thickness	480.000000	invalid	refused
+a box, wall = its height: nothing hollow	PartDesign Thickness	1600.000000	right	refused
+a disc, wall = its radius: nothing hollow	PartDesign Thickness	785.398163	refused	refused
+an L, its inner corner rounded by 2, a wall of 2 outside	PartDesign Thickness	1742.483143	refused	refused
+a drilled plate, grown by less than the hole's radius	Part Offset	4385.691854	right	right
+a drilled plate, grown by = the hole's radius	Part Offset	6300.904006	refused	refused
+a drilled plate, grown by more than the hole's radius	Part Offset	8548.447247	refused	refused
+an L, grown by = its inner round	Part Offset	7026.350065	refused	refused
+an L, grown by more than its inner round	Part Offset	9324.099520	refused	refused
+a box, shrunk by = its uprights' round	Part Offset	960.000000	refused	refused
+a box, shrunk by more than its uprights' round	Part Offset	448.000000	refused	refused
+a box, shrunk by = every edge's round	Part Offset	960.000000	invalid	refused
+a box, shrunk by less than every edge's round	Part Offset	1696.719755	right	right
+a draft whose sides stop short of meeting	PartDesign Draft	1323.000000	right	right
+a taper whose sides stop short of meeting	Part Extrusion	1323.000000	right	right
+a draft whose sides meet at the top	PartDesign Draft	1333.333333	refused	refused
+a taper whose sides meet at the top	Part Extrusion	1333.333333	refused	refused
+a draft whose sides meet below the top	PartDesign Draft	1333.333333	refused	refused
+a taper whose sides meet below the top	Part Extrusion	1333.333333	refused	refused
+a hole that touches the side	Part Cut	358.628331	right	right
+a hole as wide as the bar	Part Cut	607.300918	right	right
+a second hole that touches the first	Part Cut	1717.256661	right	right
+a cone whose tip touches the far face	Part Cut	452.876110	right	right
+a groove as wide as the ring in it	Part Cut	567.377214	right	right
+two equal pipes crossing	Part Fuse	5616.518641	right	right
+two equal pipes, a T	Part Fuse	4379.055647	right	right
+a pipe and a ball of its radius at its end	Part Fuse	1047.197551	right	right
+a pipe through a ball, touching it inside	Part Fuse	683.857872	right	right
+a disc on a box as wide as it	Part Fuse	892.699082	right	right
+a ring and a pipe that touches it inside	Part Fuse	976.395836	right	right
+a circle that touches the axis, turned	Part Revolution	532.958638	right	right
+a pipe, its bend wider than its radius	Part Sweep	743.139557	right	right
+a pipe, its bend = its radius	Part Sweep	698.726337	right, the deep check complains	right, the deep check complains
+a spring, its turns clear of each other	Part Sweep	474.584011	right, the deep check complains	right, the deep check complains
+a spring, its turns nearly touching	Part Sweep	474.134832	right, the deep check complains	right, the deep check complains
+a spring, its turns touching	Part Sweep	474.115863	right, the deep check complains	right, the deep check complains
