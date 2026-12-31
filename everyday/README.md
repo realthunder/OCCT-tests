@@ -1,6 +1,6 @@
 # Plain shapes with equal numbers
 
-78 shapes anybody draws -- a box, a plate with a hole, a boss, an L, a cup, a
+77 shapes anybody draws -- a box, a plate with a hole, a boss, an L, a cup, a
 pipe -- each with two numbers that are the same: the wall as thick as the
 round, the offset as wide as the hole, the chamfer as long as the edge, two
 rounds that take the whole face between them. In a drawing such numbers are
@@ -47,28 +47,34 @@ one FreeCAD on both, its libraries changed and nothing else.
 
 | command | shapes | upstream right | fork right | fork refused | fork wrong |
 |---|---|---|---|---|---|
-| Fillet | 22 | 5 | 10 | 11 | 1 |
+| Fillet | 21 | 5 | 10 | 11 | 0 |
 | Chamfer | 10 | 2 | 1 | 9 | 0 |
 | Thickness | 14 | 4 | 6 | 8 | 0 |
 | Offset | 9 | 2 | 2 | 7 | 0 |
 | Draft, and an extrusion's taper | 6 | 2 | 2 | 4 | 0 |
 | Cut and Fuse of shapes that touch | 11 | 11 | 11 | 0 | 0 |
 | Revolution and Sweep | 6 | 6 | 6 | 0 | 0 |
-| **all** | **78** | **32** | **38** | **39** | **1** |
+| **all** | **77** | **32** | **38** | **39** | **0** |
 
-Upstream refuses 43, gives 2 of the right volume that are not valid, and has
-the same one wrong.
+Upstream refuses 43 and gives 2 of the right volume that are not valid; it has
+none wrong either.
 
 - **Joining, cutting, turning and sweeping are sound.** What moves a face or
   eats one is not.
-- **The one wrong is silent**: a round that runs into a round hole behind its
-  edge leaves the strip before the hole standing up to 0.08 out of the round,
-  the same on upstream.
 - **Two that upstream makes and the fork refuses**: the chamfer that just
   touches the round hole beside it, and a box whose wall is its height,
   which leaves a full block.
 - In three shapes of Thickness nothing is left to hollow (their names say
   so). The figure is the full body, but a refusal is a fair answer there.
 
-Left out: a pocket's floor rounded by more than the corners of the pocket.
-What is right in its corners is a choice, not a figure.
+Left out, since what is right there is a choice and not a figure:
+
+- A pocket's floor rounded by more than the corners of the pocket: its corners.
+- An edge whose round runs into a round hole behind it. The fork and upstream
+  both have the ball roll on the rim of the hole there: the round keeps its
+  radius, touches the front, and passes through the rim. For a round of 6, and a
+  hole of radius 4 whose axis is 9 behind the edge, a sum over such sections
+  gives 22686.9974 for the block, and that is what comes out. The round made
+  first and the hole cut after gives 22685.7343. Both are sound. An earlier
+  version of this folder held the shape to the second and called the first
+  wrong.

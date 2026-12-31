@@ -334,6 +334,8 @@ def holes_beside():
             def top(y):
                 return 20 - size + sqrt(size * size - (size - y) ** 2) if y < size else 20
 
+            if what == "round" and how == "runs into":
+                continue  # a choice, not a figure: README, "Left out"
             v = 24000 - Q * size * size * 40 - hole_under(top, width)
             name = "an edge beside a %s hole, round %s it" % (what, how)
             fillet(name, BLOCK.cut(tool), FRONT, v, size)

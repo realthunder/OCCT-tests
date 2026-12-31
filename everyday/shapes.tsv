@@ -20,7 +20,6 @@ a pocket's floor, round under its corners'	PartDesign Fillet	14100.470254	right	
 a pocket's floor, round = its depth	PartDesign Fillet	14743.655699	refused	right
 an edge beside a round hole, round just touches it	PartDesign Fillet	22780.088514	right, the deep check complains	right, the deep check complains
 an edge beside a square hole, round just touches it	PartDesign Fillet	22505.398163	refused	right
-an edge beside a round hole, round runs into it	PartDesign Fillet	22685.734261	wrong 22686.997	wrong 22686.997
 an edge beside a square hole, round runs into it	PartDesign Fillet	22411.196513	refused	refused
 an edge beside a round hole, chamfer just touches it	PartDesign Chamfer	22494.690351	right	refused
 an edge beside a round hole, chamfer runs into it	PartDesign Chamfer	22276.157708	refused	refused

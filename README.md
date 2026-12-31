@@ -44,7 +44,7 @@ its TKBRep (`Part.hasOCCTFunction("TKBRep", "SetFuncShowTopoShape")`).
   driver each, built against an install.
 - `g3d/` -- checks of `TKG3d` (geometry evaluation), the same way: a
   thread-safety fix to the offset surface.
-- `everyday/` -- 78 plain shapes with equal numbers (the wall as thick as the
+- `everyday/` -- 77 plain shapes with equal numbers (the wall as thick as the
   round, the offset as wide as the hole, the chamfer as long as the edge), made
   by FreeCAD's own commands and judged by volume, upstream beside the fork.
   Run after every fix to the kernel, beside the bench.
