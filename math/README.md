@@ -51,9 +51,12 @@ the first and the last parameter -- from below the end of the last span at
 most, from above the start of the first at least -- and the span finder
 hands back the last parameter at most. Both lines are in the branch a
 parameter outside the knots of a periodic spline takes; a parameter within
-them takes no new step. Both are compiled into `TKMath` alone: the inline
+them takes no new step. The code of both is in `TKMath` alone: the inline
 of the header is called by `BSplCLib_Cache.cxx` and `BSplSLib_Cache.cxx`
-and by nothing else, in the kernel or in the program.
+and by nothing else, in the kernel or in the program. The header itself
+is read by many files, through the caches' headers and the adaptors', so
+a build compiles those again (836 steps on Windows), to objects with no
+code of it.
 
 Upstream's cache has it since its parameters were moved into
 `BSplCLib_CacheParams` (`0a96e0bbc4`, 2018, first in 7.4.0): until then
@@ -92,7 +95,12 @@ parameter and a step below the first, the first a step above the last.
 | surfaces periodic along both | 492 of 1200 askings, 26295 of 2340000 | none |
 | surfaces periodic along both, the grid | 17 of 1200 askings, 556 of 234000 | none |
 
-Upstream and the fork before give the same output, line for line. A
+Upstream and the fork before give the same output, line for line, on
+Linux; the counts are of that system, since which sums round up is a
+matter of the last digit: built with MSVC the fork before fails 11 of the
+12 kinds, the grid of the curves in space passing, and the fork now none.
+With the fix the slot's sheet of `../thickness/README.md` is valid on
+Windows. A
 spline with no more poles than its degree is left out: its two ends are
 two points in `Geom_BSplineCurve` itself, it does not close.
 
