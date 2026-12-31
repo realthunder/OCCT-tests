@@ -55,6 +55,8 @@ its TKBRep (`Part.hasOCCTFunction("TKBRep", "SetFuncShowTopoShape")`).
 - `feat/` -- checks of `TKFeat` (a prism, a revolution, a drafted prism up
   to a face of the base itself; many faces put together into shells): a C++
   driver each, built against an install.
+- `draw/` -- two runs of OCCT's own test suite compared inside its cases, by
+  their values, errors and shape checks.
 - `abi/` -- the fork against upstream's ABI: the symbols upstream exports
   and the layouts of the classes the fork changed, checked against an
   upstream build, and how to add to a class of upstream's without moving it.
