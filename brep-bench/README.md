@@ -70,9 +70,10 @@ check.
 ## What it says (2026-12-31)
 
 Upstream: OCCT 8.0.1 as conda-forge packages it (`occt 8.0.1`, with
-`ocp 8.0.1.2`). Fork: its kernel at `70d291aef7`, a branch that waits to
-land (`pair-1482-1537`, three commits on `10fc40ab55`: a sheet moved by more
-than its bend's radius, and the STEP writer's outline of a round), its
+`ocp 8.0.1.2`). Fork: its kernel at `9db802ad6d`, a branch that waits to
+land (`landing-2027-01`, 13 commits on `456879b774`: turned conics and whole
+faces through STEP and IGES, the offset of shapes of planes, a feature up to
+a face of its base, and `LocOpe_BuildShape` on many faces), its
 libraries put into the same environment; they were built here with `-O2` and without link-time
 optimization, where the package of either kernel is built with `-O3` and
 with it. Both by the one command, one case at a time, on one Linux
@@ -84,8 +85,8 @@ the bench.
 
 | result, of 697 | upstream | fork |
 |---|---|---|
-| pass | 561 | 567 |
-| wrong, called valid | 34 | 28 |
+| pass | 561 | 568 |
+| wrong, called valid | 34 | 27 |
 | wrong, invalid | 5 | 3 |
 | refused | 82 | 87 |
 | crashed | 9 | 6 |
@@ -108,7 +109,7 @@ number is both:
 | integration | 2 | 1 | 1 | 0 | 0 | 0 |
 | loft | 9 | 8 | 0 | 0 | 0 | 0 |
 | nurbs | 14 | 12 | 2 | 0 | 0 | 0 |
-| offset | 81 | 63 / 62 | 2 | 0 | 10 / 11 | 5 |
+| offset | 81 | 63 | 2 / 1 | 0 | 10 / 11 | 5 |
 | parts | 12 | 12 | 0 | 0 | 0 | 0 |
 | primitives | 8 | 8 | 0 | 0 | 0 | 0 |
 | scale | 16 | 12 | 0 | 0 | 4 | 0 |
@@ -133,6 +134,7 @@ Two of these are wrong and called valid, the kind that tells a user
 nothing; they come first in the work that is open. What the fork won:
 
 - `fillet/nearly-flat-ridge`: upstream crashed
+- `offset/oblate-spheroid-grown`: upstream wrong, called valid
 - `shell/cylinder-side-open`: upstream refused
 - `shell/frustum-bottom-rounded-shelled-open-past-its-round`: upstream wrong, called valid
 - `shell/l-block-open-at-its-step-outward-sharp`: upstream wrong, invalid
@@ -188,6 +190,13 @@ and are solids since the first of the three commits. No other case changes:
 the first commit alone gave 562, the second the same table case by case,
 the third these five.
 
+Against `456879b774` one more passes, `offset/oblate-spheroid-grown`, wrong
+and called valid before and on upstream. It passes with the seven exchange
+commits alone (`../exchange/README.md`, from "A turned conic that meets its
+axis" on) as with the whole line; which of the seven does it was not asked.
+No other case of the 714 changes, in the offset of shapes of planes neither
+(`../thickness/README.md`, sec 127 to 130; `../flat/README.md`).
+
 **How stable the lists are.** Every case named above, and the four that
 pass since `10fc40ab55`, was run three more times on the fork: the same
 result each time in all of them (the lists' cases on `16c79a6339`, the five
@@ -242,6 +251,7 @@ lands on `LinkVibe-801`; a branch that waits to land carries its own.
 | 2026-12-31 | `70d291aef7`, not landed | 567 | 561 | 4 | 10 | 0 |
 | 2026-12-31 | `5e43cb2e01`, not landed | 566 | 561 | 4 | 10 | 1 |
 | 2026-12-31 | `456879b774`, not landed | 567 | 561 | 4 | 10 | 0 |
+| 2027-01-01 | `9db802ad6d`, not landed | 568 | 561 | 4 | 11 | 0 |
 
 The one at the limit in the run of `5e43cb2e01` is
 `scale/plate-drilled-with-ten-thousand-holes`: 253 s in the run of

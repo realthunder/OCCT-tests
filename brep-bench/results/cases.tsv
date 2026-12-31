@@ -361,7 +361,7 @@ offset/l-block-shrunk	pass	pass
 offset/meissner-body-grown	crashed	crashed				
 offset/napkin-ring-grown	pass	pass				
 offset/nurbs-ball-grown	refused	refused				
-offset/oblate-spheroid-grown	wrong, called valid	wrong, called valid				
+offset/oblate-spheroid-grown	wrong, called valid	pass				
 offset/plate-drilled-off-center-grown	pass	pass				
 offset/plate-with-a-square-hole-grown	pass	pass				
 offset/plus-shaped-plate-grown	pass	pass				
