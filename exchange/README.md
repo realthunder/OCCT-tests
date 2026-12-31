@@ -315,3 +315,114 @@ program's Python suite on Linux with both, 671 parts and 7481 tests: none
 failing. On macOS and on Windows (MSVC) the driver passes its eight
 solids, and the program's Part, PMI and export suites pass; the table of
 the 58 solids above was run on Linux alone.
+
+## A turned conic that meets its axis (2026-12-31)
+
+**Found in FreeCAD.** A flat elliptic dome, a sketch of a quarter of an
+ellipse 6 by 3 turned about its short axis, exported to STEP and imported
+again: 0 for a volume of 226.19, and not valid. The same for a hemispheroid,
+a tank end, a dished cover with a wall. And a lemon, an arc turned about its
+chord, came back valid with 1480.44 for 57.30. Upstream 8.0.1 does the same.
+
+**What was broken.** STEP gives a surface of revolution by its whole
+meridian, and there were two faults in what follows from that.
+
+1. *Reading* (`ShapeAnalysis_Surface::ComputeSingularities`). A whole ellipse
+   meets the axis twice within its range. The points where a surface closes
+   were looked for at the ends of the range alone, where a sphere has them.
+   Without the pole no degenerated edge was added, and the outline of the
+   face stayed open on the surface. Some came back right, by which way the
+   ellipse ran.
+2. *Writing* (`TopoDSToStep_MakeStepFace`). A face with no outline but its
+   seam and its poles is written with a vertex loop, which stands for the
+   whole of the surface. For a sphere that is the face; for an arc turned
+   about its chord the surface in the file is the whole circle turned. And a
+   face offset from a turned whole ellipse has a surface that covers itself
+   twice, with two points at each pole, since the normal is turned over
+   beyond it.
+
+**The fix** (no header, no exported function). The reader looks for the poles
+of a turned conic inside its range too; there are two at most, and any other
+surface has the table of singularities it had. The writer gives those two
+kinds of face the arc of the meridian they lie on, as an exact B-spline with
+the same parameters, which it did already for a torus that crosses itself.
+
+**The cases.** `models/step_turned_conics.cpp`, 23 solids, each written, read
+back and compared in volume, area, validity and largest tolerance (a seam may
+come back valid and as thick as the solid). Before, 14 fail, one of them the
+bowl of the last section below; after, none. Two
+are told as open and not counted: a slender dome and a slender spheroid whose
+ellipse is run up. A whole ellipse covers its solid twice, once with each
+half; the reader lays the seam on the one half and the rim on the other. That
+is another cause, and not mended here. From a sketch in FreeCAD, on each of
+the three planes, all domes come back right.
+
+## A ball through IGES (2026-12-31)
+
+**Found in FreeCAD.** A ball exported to IGES and imported again: one face,
+its area 0, called valid, and nothing said. A ring and a lemon the same, two
+balls beside each other the same; a ball with a ball hollow came back as the
+hollow by itself. A ball with any other face on it was right. Upstream 8.0.1
+does the same.
+
+**What was broken.** The kernel by its own defaults gives all of them back
+right. It is wrong where the curves on the surfaces are left out of the file
+(`write.surfacecurve.mode` 0), which FreeCAD sets for STEP, and the IGES
+writer goes by the same setting. The one face of a ball has its seam for an
+outline, up and down again. With the curves on the surface the two runs lie
+on its two sides; given in space alone they are one curve, both were laid on
+the same side, and the outline held nothing.
+
+**The fix** (no header, no exported function), in two halves, each enough for
+the cases below:
+
+- *Writing* (`BRepToIGES_BRShell`). A trimmed surface of IGES can say that
+  its face is the whole of its surface (type 144 with N1 = 0). The writer
+  used that for faces flagged as naturally restricted; it now does for every
+  face whose outer wire holds only seams and degenerated edges.
+- *Reading* (`IGESToBRep_TopoSurface`), for the files there are. An outline
+  given in space alone, of which every edge runs back along another one,
+  bounds nothing: on a surface which closes on itself and is finite both ways
+  the face is the whole of that surface.
+
+When a face is taken as whole, exactly: its outline has no curves on the
+surface, and every edge of that outline (the holes are not looked at) runs back
+along another one of its edges, and the surface closes on itself one way at
+least, and it is finite both ways. A cylinder's skin has two circles that do
+not run back, a slit cut into a face is retraced but the rest of the outline is
+not, and half a ball has its rim: all stay what they are.
+
+**The cases.** `models/iges_whole_faces.cpp`: 25 shapes, each written as
+trimmed surfaces and as an IGES 5.3 solid, with the curves on the surface and
+without, read back and compared in area, number of faces, volume (summed from
+the faces as they are turned) and validity. Among them faces that must not
+become whole: the skin of a cylinder, of a cone, of half a ball, of a zone of a
+ball and of a quarter of a ring, each alone, and a square with a slit; and a
+ball with a ball hollow, whose inner face is reversed. Of the 100, 11 fail
+before, all trimmed surfaces without the curves; none after. The reader alone,
+given the 100 files as they were written before, mends those 11 and gives the
+other 89 as before. Upstream 8.0.1 reads the new files as this reader does.
+
+## A surface called open for the rounding at its pole (2026-12-31)
+
+**Found in FreeCAD.** A bowl, a slender elliptic dome 3 by 6 with its flat
+taken away and a wall of 0.5, came back from STEP with 101.88 for its 42.08,
+and valid. Its inner face had one edge of three: the seam and the pole were
+gone.
+
+**What was broken** (`ShapeAnalysis_Surface::IsUClosed`, `IsVClosed`). The
+largest gap between the two sides of a surface is found over its rows, and the
+surface is closed where that is within the precision. A strip narrower than
+the precision would pass too, so the gap is also held against the distance from
+a side to the middle, in the row that has the largest gap; where the gap is the
+greater, the surface is open. The bowl's inner surface has its largest gap,
+1.49e-11, in the row at the pole, which is one point: the middle is 6.45e-12
+away. Rounding was held against rounding. Called open, the surface had the rim
+laid on it with the last point on the wrong side.
+
+**The fix.** Before such a surface is called open, a gap that is within the
+precision is held against the widest of the rows (21 of them), here 5. A gap
+greater than the precision is open as before, so a surface closed only roughly
+gets the answer it had, and so does a narrow strip, whose every row is narrow.
+
+**The cases.** The bowl is one of those of `models/step_turned_conics.cpp`.
