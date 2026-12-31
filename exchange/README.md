@@ -459,3 +459,6 @@ are the same to the last bit.
 
 **The cases.** Three parabolic dishes, one of them placed, an offset of one,
 and a hyperbolic one, in `models/step_turned_conics.cpp`.
+`models/revolution_frames.cpp` makes the 7,290 frames: it fails where one is not
+a number, or throws for a curve other than a straight line (368 before, none
+after), and prints them all, for comparing two kernels.
