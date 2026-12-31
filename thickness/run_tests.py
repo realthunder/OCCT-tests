@@ -4170,6 +4170,121 @@ for _name, _dims, _t in (
 # within the bend's radius the bend stays, as before
 offset_case("cup_bend2_offset_in1_all_pairs", _cup(4, 2, 10), -1.0, "pass", 347.3545, inter=True)
 
+# ---------------------------------------------------------------------------
+# A piece that begins at its surface's first parameter (2026-12-31, README sec 127).
+# A quarter, a half and three quarters of a torus of 20 and 5, offset 1 outward with every pair
+# of faces intersected and the Intersection join: the tube out to 6, and at each end the slice the
+# end plane moves by. By hand, the slices taken straight: 2 pi^2 20 6^2 a / 360 + 2 pi 6^2, which
+# is 3779.25, 7332.31 and 10885.37; the slices follow the ring, and the kernel's figures are
+# 3e-5 more. The fork gave "done" and no shape for the quarter and a scrap of 26.1286, not valid,
+# for the other two (OCCT's tests offset shape_type_i C1). The pipe bent a quarter between two
+# straight ends, pi 6^2 (62 + 10 pi), and the cylinder's quarter were right and are held.
+def _pipe_bent_between_straights(straight, bend, r):
+    s2 = math.sqrt(0.5)
+    path = Part.Wire(
+        [
+            Part.makeLine(App.Vector(-straight, 0, 0), App.Vector(0, 0, 0)),
+            Part.Arc(
+                App.Vector(0, 0, 0),
+                App.Vector(bend * s2, bend * (1 - s2), 0),
+                App.Vector(bend, bend, 0),
+            ).toShape(),
+            Part.makeLine(App.Vector(bend, bend, 0), App.Vector(bend, bend + straight, 0)),
+        ]
+    )
+    disk = Part.Face(
+        Part.Wire(Part.makeCircle(r, App.Vector(-straight, 0, 0), App.Vector(1, 0, 0)))
+    )
+    return path.makePipe(disk)
+
+
+def _cylinder_quarter_out(r, h, t):
+    # the quarter disk out to r + t, and the two strips of width t between it and the moved sides
+    R = r + t
+    strip = 0.5 * t * math.sqrt(R * R - t * t) + 0.5 * R * R * math.asin(t / R)
+    return (math.pi * R * R / 4 + 2 * strip + t * t) * (h + 2 * t)
+
+
+_O = App.Vector(0, 0, 0)
+_Z = App.Vector(0, 0, 1)
+for _a, _v in ((90, 3779.3535), (180, 7332.4111), (270, 10885.4687)):
+    offset_case(
+        "torus20_5_turn%d_offset_out1_join" % _a,
+        Part.makeTorus(20, 5, _O, _Z, 0, 360, _a),
+        1.0,
+        "pass",
+        _v,
+        2,
+        True,
+        False,
+    )
+offset_case(
+    "pipe_bent_between_straights_offset_out1_join",
+    _pipe_bent_between_straights(30, 20, 5),
+    1.0,
+    "pass",
+    math.pi * 36 * (62 + 10 * math.pi),
+    2,
+    True,
+    False,
+)
+offset_case(
+    "cylinder_quarter_offset_out1_join",
+    Part.makeCylinder(5, 10, _O, _Z, 90),
+    1.0,
+    "pass",
+    _cylinder_quarter_out(5, 10, 1),
+    2,
+    True,
+    False,
+)
+
+
+# ---------------------------------------------------------------------------
+# A shape of planes alone, a face that stands off its own offset (2026-12-31, README sec 128).
+# Prisms of OCCT's tests offset shape_type_i_c (I4, I5, V1, W5, O8), offset outward with every
+# pair of faces intersected and the Intersection join, the values the tests' own: a dovetail
+# notch whose mouth, 1 wide, closes at 0.6 a side; two steps; two notches that close at 1.5; a
+# slanted step. The fork gave 213.6143 for the first and "done" with no shape for the others.
+# (The faces moved each by its own value are in offsets_of_faces.cpp, the kernel's rows.)
+def _prism_xz(xz, length):
+    points = [App.Vector(xz[i], 0, xz[i + 1]) for i in range(0, len(xz), 2)]
+    return Part.Face(Part.makePolygon(points + [points[0]])).extrude(App.Vector(0, length, 0))
+
+
+_dovetail = [0, 0, 5, 0, 7, 3, 3, 3, 4, 1, 1, 1, 2, 3, -2, 3]
+for _name, _xz, _len, _t, _v in (
+    ("prism_dovetail_notch", _dovetail, 5, 0.6, 216.363),
+    ("prism_dovetail_notch", _dovetail, 5, 1.2, 394.982),
+    ("prism_two_steps", [4, 0, 10, 0, 10, 10, 8, 10, 8, 4, 6, 4, 6, 6, 4, 6], 5, 2.0, 1116.0),
+    (
+        "prism_two_notches",
+        [0, 0, 11, 0, 11, 4, 10, 4, 10, 3, 9, 2, 8, 2, 7, 3, 7, 4, 4, 4, 4, 3, 3, 2, 2, 2, 1, 3]
+        + [1, 4, 0, 4],
+        5,
+        1.5,
+        784.0,
+    ),
+    ("prism_slanted_step", [0, 0, 10, 0, 10, 7, 6, 7, 6, 3, 5, 5, 0, 5], 10, 3.0, 3136.0),
+):
+    offset_case(
+        "%s_offset_out%g_join" % (_name, _t), _prism_xz(_xz, _len), _t, "pass", _v, 2, True, False
+    )
+
+# ---------------------------------------------------------------------------
+# A face of most of a turn, not taken round a whole turn (2026-12-31, README sec 129).
+# Three quarters of a slice of a torus whose tube is as wide as its ring, 10 and 10, the slice
+# from the equator up to 45 degrees: offset 1 outward, and a wall of 1 outward with its two end
+# faces removed, every pair of faces intersected and the Intersection join. Both were refused;
+# the values are upstream's and the tests' (OCCT's tests offset shape_type_i F9, faces_type_i K8).
+_slice = Part.makeTorus(10, 10, _O, _Z, 0, 45, 270)
+offset_case(
+    "torus10_10_slice45_turn270_offset_out1_join", _slice, 1.0, "pass", 8951.52, 2, True, False
+)
+thickness_case(
+    "torus10_10_slice45_turn270_ends_out1_join", _slice, [2, 3], 1.0, "pass", 993.896, True, 2
+)
+
 counts = {}
 for _, verdict, _ in results:
     counts[verdict] = counts.get(verdict, 0) + 1

@@ -7839,6 +7839,164 @@ rule's work is done only where an image was noted.
 ![the sewn bowl thickened by 3, before](pictures/sec126_bowl_in3_before.png)
 ![the sewn bowl thickened by 3: one solid](pictures/sec126_bowl_in3.png)
 
+## A piece that begins at its surface's first parameter (every level, 2026-12-31, sec 127)
+
+**The symptom.** A quarter of a torus of 20 and 5, offset 1 outward with every
+pair of faces intersected and the Intersection join: "done", and no shape. A
+half, three quarters: a scrap of 26.1286, not valid. 3779.35, 7332.41 and
+10885.47 are due and are what upstream 8.0.1 gives; OCCT's own
+`tests/offset/shape_type_i/C1` is the quarter. Found by running that suite's
+offset group on the fork (register 1596): the collections had no such piece.
+
+**The cause.** `737eb09241` (2026-10-02) prolongs a circle's pcurve on a
+sphere as the circle runs, and holds the stretched edge to the pcurves' first
+and last parameters where those are finite, since past a prolonged pcurve
+there is none (`BRepOffset_Inter2d`, ExtentEdge). But those are finite for
+every line and circle in a surface's (u, v), by the surface's bounds; so no
+edge on a periodic curve was stretched past a surface's first parameter any
+more. A piece of a torus begins there: the offset of its face never reached
+the offset of the plane at its end.
+
+**The fix** (`756cd378cc`, `BRepOffset_Inter2d.cxx` alone). The edge is held
+to that range only where a pcurve was prolonged on a sphere.
+
+**The rows.** `torus20_5_turn90|180|270_offset_out1_join`; by hand, the slice
+at each end taken straight, 2 pi^2 20 6^2 a / 360 + 2 pi 6^2 = 3779.25,
+7332.31 and 10885.37, the kernel's figures 3e-5 more since the slices follow
+the ring. `pipe_bent_between_straights_offset_out1_join`, pi 6^2 (62 + 10 pi)
+= 10565.0924, and `cylinder_quarter_offset_out1_join`, 494.6225, were right
+and are held. Inward and with the Arc join none of them differed.
+
+## A shape of planes alone, a face off its own offset (every level, 2026-12-31, sec 128)
+
+**The symptom.** A prism of an L, the wall of its notch moved 5 and the rest
+1, the Intersection join: 343 for 441. A prism with a dovetail notch whose
+mouth closes: 213.6143 for 216.363; moved further, with two steps, with two
+notches that close: "done", and no shape. 18 cases of OCCT's
+`tests/offset/shape_type_i_c` and 9 of `shape_type_i_c_multi`, every one
+right upstream.
+
+**The cause.** The pieces of an enlarged offset face are made in two ways.
+Of a shape of planes alone, with the Intersection join, upstream's
+`BuildSplitsOfExtendedFaces` makes and chooses them, and a face there may
+stand off the place of its own offset altogether and rightly: beside a notch
+that closes, or where a neighbour is moved further than it. Of any other
+shape the loops make them, and there `6eb5f7566e` (2026-10-31) drops a piece
+that lies off its face's own offset (`PiecesOnTheFace`: a step cut off a
+cylinder's side, the piece under the step, sec 37). It dropped them after
+either way. Measured with a switch for each of that commit's three parts:
+this one alone is the cause.
+
+**A second rule, which the first had hidden.** With the first rule off there,
+a box's top in nine faces in one plane (OCCT's `shape_type_i_c_multi` B4:
+cut at 4 and at 6 both ways), eight moved out by 1 and the middle one told
+to stay, came out 600 for 596 and valid; the middle by 0.5, 600 for 598; the
+middle and a corner staying, 584 for 580. Upstream is right on all three,
+and so was the fork with the first rule on, which dropped the neighbours'
+pieces over the middle as lying off their own faces. The cause is older:
+`c13b1e5540` (2026-10-02, sec 18), its block in
+`BRepOffset_Inter3d::ConnexIntByInt` by which, of two faces meeting at a
+vertex alone, one on the plane of a face the other is cut by already takes
+that edge and is not intersected. The loops need that -- a second edge on
+the same line leaves no wire closed (a box fused of two, a piece of its top
+removed). The splits want every pair of faces that meet intersected itself.
+Found by halving over the fork's commits with the first rule off (right at
+that commit's parent), and by a switch for each of its parts.
+
+**A third rule, which the second had hidden.** With those two off, a U in
+bands (OCCT's `shape_type_i_c_multi` B9: each side face split in four along
+its height), one band's outer faces moved by 3 and its inner ones by 2, was
+not made at all, and with the first rule alone off its volume was 16 for
+584. The cause is the same commit's other part in the same function: at a
+vertex where the faces otherwise share edges, a face that only carries on,
+in its own plane, a face the other meets along an edge is not intersected
+again. Each of the two rules mended what the other broke on the loops' way;
+on the splits' way either one alone leaves a case wrong (the second alone,
+B9; the third alone, the top in nine faces), and with neither all are right.
+Found by a switch for each of that commit's parts.
+
+**The fix** (`82178a62e5`). Where the splits make the pieces none of the
+three rules acts. `ConnexIntByInt` keeps upstream's arguments and is told
+which way it is by a flag of the thread, said by `BRepOffset_MakeOffset` for
+the length of the call (`BRepOffset_BySplits.pxx`, a private header).
+
+**The rows.** `prism_dovetail_notch_offset_out0.6|1.2_join`,
+`prism_two_steps_offset_out2_join`, `prism_two_notches_offset_out1.5_join`,
+`prism_slanted_step_offset_out3_join`, the values the tests' own; and the
+kernel's rows of `offsets_of_faces.cpp`, where faces are moved each by its
+own value, which the program's Python does not reach with every pair of
+faces intersected: the L (441), a thin L (60), a slanted step with its inner
+edges removed (504), a T on a plate with four faces moved (640, 890, 1392).
+All six failed on `456879b774`. And the top in nine faces
+(`top_in_nine_...`): eight by 1 and the middle staying (596), the middle and
+a corner staying (580), the middle by 2 (604) and by 0.5 (598). These four
+pass on `456879b774`; three of them fail where the first rule alone is taken
+off. And the U in bands, made without the data file (`u_split_...`): the
+band's outer faces by 3 and its inner by 2 (584), all eight of the band by 2
+(544) -- neither made on `456879b774` -- and two bands that overlap, by 3
+(499). `c13b1e5540`'s own shape, the box fused of two with each of its faces
+removed in turn, both ways, the intersection on and off, gives line by line
+what it gave (176 answers at levels 0 and 5).
+
+**What is not made.** The same prisms with one far edge rounded are no
+shapes of planes alone and go by the loops. Nobody makes them: upstream ends
+"done" with no shape on the seven tried, and without the rule four of them
+came out valid and wrong (the L 367.62 for 437.62). The rule stays there;
+the two last rows of the driver ask for the right volume or "not done"
+(register 1605).
+
+![each shape with the moved faces in magenta, the answer before and now](pictures/sec128_planes.png)
+
+**Beside upstream.** `../flat/`: 680 made cases on 34 solids of plane faces
+alone, 320 of them with an exact volume got another way. None that upstream
+has right is wrong with the fix.
+
+## A face of most of a turn is not taken round a whole turn (every level, 2026-12-31, sec 129)
+
+**The symptom.** Three quarters of a slice of a torus whose tube is as wide
+as its ring (10 and 10, the slice from the equator up to 45 degrees), offset
+1 outward with the Intersection join: refused, 8951.52 is due. Its two end
+faces removed, a wall of 1 outward: refused, 993.90 is due. OCCT's
+`tests/offset/shape_type_i/F9` and `faces_type_i/K8`, right upstream.
+
+**The cause.** `79eb149f50` (2026-10-31, #521, sec 38) takes the Intersection
+join's offset face that covers more than half a turn round by half of what
+it leaves free each way: a three-quarter cylinder on a box's edge meets the
+walls' offsets 19.5 degrees past its ends, and the tenth it had reached 9.
+Half each way is a whole turn, a closed face, and with it this torus piece
+is refused. Why the closed face fails there is NOT traced: the same slice of
+a torus of 20 and 5 is right with it and without.
+
+**The fix** (`3fc8498320`, `BRepOffset_Tool.cxx`; the mode's comment in
+`BRepOffset_Tool.hxx`). 0.45 of what the face leaves free each way, the
+factor a sphere turned off its pole has: 40.5 degrees for the three-quarter
+cylinder, and never a closed face.
+
+**The rows.** `torus10_10_slice45_turn270_offset_out1_join` and
+`torus10_10_slice45_turn270_ends_out1_join`; #521's six rows are held.
+Moved besides: three quarters of a ball offset 1 outward, not valid at
+13572.05 before, is refused (a TODO of the same tests).
+
+## Done, and no shape (every level, 2026-12-31, sec 130)
+
+**The symptom.** `MakeOffsetShape` ended with `IsDone()` true and a null
+`Shape()`: the last lines, upstream's, are "done" where the shells came to
+nothing. A caller that asks `IsDone()` alone holds nothing; the program's
+`makeOffsetShape` said "Null shape" and nothing of a refusal. Fifteen of
+the 30 cases of `shape_type_i_c` that need no data file ended so on
+`456879b774`, and the quarter torus and the torus slice of sec 127 and 129;
+upstream ends so on the prisms with a far edge rounded.
+
+**The fix** (`3b05f08854`, `BRepOffset_MakeOffset.cxx` alone). Not done, with
+`BRepOffset_UnknownError` where no error was set. A thick solid went on with
+the null shape to its own "not done" a few lines further, and ends at once
+now with the same error.
+
+**The rows.** `l_notch_wall_5_rest_1_far_edge_rounded_or_not_done` and
+`thin_l_notch_wall_3_rest_1_far_edge_rounded_or_not_done` of
+`offsets_of_faces.cpp`: the right volume, or not done; "done" with no shape
+fails.
+
 ## Determinism cases (intersection mode, Arc join)
 
 `arc_inter_boss_same_every_run`, `arc_inter_lbox_same_every_run`,
@@ -7935,6 +8093,7 @@ tests/fork/thickness/
   run_tests.py       the suite (FreeCADCmd script)
   inside_out.cpp     the kernel's rows of sec 123 (a C++ driver)
   bend_past_its_radius.cpp  the kernel's rows of sec 126 (a C++ driver)
+  offsets_of_faces.cpp  the kernel's rows of sec 128 and 130 (a C++ driver)
   models/            captured user models, one per reported issue
     Thickness.md     the fixes, before and after, in pictures
     pictures/        before and after, one PNG per fixed case

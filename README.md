@@ -48,6 +48,10 @@ its TKBRep (`Part.hasOCCTFunction("TKBRep", "SetFuncShowTopoShape")`).
   round, the offset as wide as the hole, the chamfer as long as the edge), made
   by FreeCAD's own commands and judged by volume, upstream beside the fork.
   Run after every fix to the kernel, beside the bench.
+- `flat/` -- 680 made cases on 34 solids of plane faces alone, offset and
+  made thick with the Intersection join: upstream beside the fork, and for
+  the 320 on convex shapes an exact volume got another way. Run after every
+  fix to the offset.
 - `abi/` -- the fork against upstream's ABI: the symbols upstream exports
   and the layouts of the classes the fork changed, checked against an
   upstream build, and how to add to a class of upstream's without moving it.
