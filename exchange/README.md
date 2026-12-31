@@ -310,5 +310,8 @@ run loaded proved by `ldd`. The library's exported symbols: 13283 before and
 after, none differs; no header is touched. brep-bench, whole, with it and
 the sheet's fix (`../brep-bench/README.md`): five cases turn from "wrong,
 called valid" to pass, four shelled solids and a swept ring, each a solid
-that was right with a file that was not; no other case changes. Not run:
-the Python suite, macOS, Windows.
+that was right with a file that was not; no other case changes. The
+program's Python suite on Linux with both, 671 parts and 7481 tests: none
+failing. On macOS and on Windows (MSVC) the driver passes its eight
+solids, and the program's Part, PMI and export suites pass; the table of
+the 58 solids above was run on Linux alone.

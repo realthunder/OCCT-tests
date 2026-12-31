@@ -7760,10 +7760,15 @@ now.
   it (its wall face, not orientable), and so every thickening of it, at
   0.5 as at 2.1, on `52a78982a7` as on this; with the outline run back it
   is valid. On Linux the same sheet, face for face and curve for curve as
-  far as the two were printed, is valid. What the check finds on the wall's
-  loop there is not known yet (2026-12-31). The driver therefore asks the
-  check of the sheet first: of a row whose sheet is not valid it says so,
-  and judges the answer by its solid, its shell, its volume and its area.
+  far as the two were printed, is valid. The sheet is right on both: the
+  check asks the wall's surface a step of rounding below the start of its
+  outline, a periodic spline, and the kernel's evaluator answers a point
+  4.4355 away there -- upstream's fault, met on Linux as well once the
+  outline's knots are shifted, and mended after this fix by one of its own
+  (`periodic-ends-1550`; with it the sheet is valid on Windows). The driver
+  therefore asks the check of the sheet first: of a row whose sheet is not
+  valid it says so, and judges the answer by its solid, its shell, its
+  volume and its area.
 
 **How often it speaks.** In the collection, 42 of the 1177 rows have such
 an image; in 16 one is taken (the tube and its fillets past and at the
@@ -7814,12 +7819,18 @@ The driver: 12 rows pass and the OPEN row is as it was. `abi/symbols.py`
 on the libraries with this and the STEP writer's fix: upstream exports
 83784 symbols, the fork lacks 1 (none strong) and adds 716, the same line
 as `10fc40ab55`; `abi/layouts.py`: 61 headers, 4765 records, none differs.
-No header is touched. With both fixes (`70d291aef7`): the program's Python
-suite, 671 parts and 7481 tests, none failing; the sweep (`sweep/`), 929
-runs, no line differing from `10fc40ab55`. On Windows (MSVC) the driver's
-seven cups and bowls and the slot run back pass, and the two rows of the
-slot run forward have every figure right on a sheet the check there calls
-not valid (above). Not run: the probe, macOS. No time was taken: the
+No header is touched. With both fixes (`70d291aef7`), on Linux: the
+program's Python suite, 671 parts and 7481 tests, none failing; the sweep
+(`sweep/`), 929 runs, no line differing from `10fc40ab55`; the probe
+(`probe/`), 22 shapes, no line of any shape differing. On macOS: this
+driver and the STEP writer's, thickness 1182, fillet 1022 and 1 expected
+failure, draft 105, boolean 144, and the program's Part, PartDesign, PMI
+and export suites. On Windows (MSVC): the kernel's C++ tests, 1738 passed
+and 8 skipped; thickness 1182, fillet 1428, draft 105, boolean 144; the
+program's Part (656), PartDesign (1115), PMI (327) and three export
+suites; of this driver the seven cups and bowls and the slot run back
+pass, and the two rows of the slot run forward have every figure right on
+a sheet the check there calls not valid (above). No time was taken: the
 rule's work is done only where an image was noted.
 
 ![the cup's sheet](pictures/sec126_cup.png)
