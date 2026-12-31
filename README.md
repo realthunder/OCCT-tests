@@ -52,6 +52,8 @@ its TKBRep (`Part.hasOCCTFunction("TKBRep", "SetFuncShowTopoShape")`).
   made thick with the Intersection join: upstream beside the fork, and for
   the 320 on convex shapes an exact volume got another way. Run after every
   fix to the offset.
+- `feat/` -- checks of `TKFeat` (a prism, a revolution, a drafted prism up
+  to a face of the base itself): a C++ driver, built against an install.
 - `abi/` -- the fork against upstream's ABI: the symbols upstream exports
   and the layouts of the classes the fork changed, checked against an
   upstream build, and how to add to a class of upstream's without moving it.
