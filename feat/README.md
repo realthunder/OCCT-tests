@@ -7,8 +7,9 @@ program fuses or cuts it itself.
 
 ## Running
 
-`up_to_face.cpp` is a C++ driver; its header says how to build it against an
-install. A line per case, exit code 1 on a failure.
+`up_to_face.cpp` and `build_shape.cpp` are C++ drivers; the header of each
+says how to build it against an install. A line per case, exit code 1 on a
+failure.
 
 ## "Just the feature" up to a face of the base itself (2026-12-31)
 
@@ -59,3 +60,27 @@ the material and stay red by design: "just the feature" here is the tool
 between its bounds, material or not, which is what a pad and a pocket ask.
 `BRepFeat_MakePipe` threw in every set-up tried, on upstream too, and has no
 row.
+
+## Many faces into shells: no call for each (2027-01-01)
+
+**The symptom.** `LocOpe_BuildShape`, which puts a feature's faces together
+into shells and solids, ended the program on some 3500 faces: a sheet of 60
+by 60 squares, a ball in 3480 triangles.
+
+**The cause.** Its two walks -- from an edge over its faces to their edges,
+and over a shell's faces to turn each as its neighbour asks -- went down by
+a call for every edge and every face, as deep as the shape is large, and
+the stack was through.
+
+**The fix** (`f55b3d0b25`, `LocOpe_BuildShape.cxx` alone, no header). Both
+are loops over a list of the steps not yet finished: the same walk in the
+same order.
+
+**The rows.** `build_shape.cpp`: sheets of 400 and 3600 faces, balls of 224,
+3480 and 6240, a box in a box with one apart, and the three boxes' faces
+given by turns with two loose faces; each asks for the numbers of solids,
+shells and faces. The old code ends in the second row. Run with a kind, a
+size and a file it writes the answer as a BRep: with those the answers were
+compared, the old code against the new, and are the same bytes -- on the
+rows the old code runs, and, with a stack of 4 GB given to it, on the
+sheets of 3600 and 10000 faces and the balls of 3480 and 6240.
