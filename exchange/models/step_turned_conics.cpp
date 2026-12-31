@@ -42,15 +42,19 @@
 #include <Geom_Plane.hxx>
 #include <Geom_TrimmedCurve.hxx>
 #include <NCollection_List.hxx>
+#include <Interface_Static.hxx>
+#include <STEPControl_Controller.hxx>
 #include <STEPControl_Reader.hxx>
 #include <STEPControl_Writer.hxx>
 #include <ShapeAnalysis_ShapeTolerance.hxx>
 #include <TopExp_Explorer.hxx>
+#include <TopLoc_Location.hxx>
 #include <TopoDS.hxx>
 #include <TopoDS_Shape.hxx>
 #include <TopoDS_Shell.hxx>
 #include <gp_Ax2.hxx>
 #include <gp_Elips.hxx>
+#include <gp_Trsf.hxx>
 
 #include <algorithm>
 #include <cmath>
@@ -180,7 +184,12 @@ double tolerance(const TopoDS_Shape& theShape)
 
 //! theVolume: what the solid holds by its formula, 0 where none is given.
 //! isOpen: known to fail, told and not counted.
-void check(const char* theName, const TopoDS_Shape& theShape, double theVolume, bool isOpen = false)
+//! theWithCurves: the curves on the surfaces are written too.
+void checkOne(const char*         theName,
+              const TopoDS_Shape& theShape,
+              double              theVolume,
+              bool                isOpen,
+              bool                theWithCurves)
 {
   if (theShape.IsNull() || !BRepCheck_Analyzer(theShape).IsValid())
   {
@@ -197,13 +206,14 @@ void check(const char* theName, const TopoDS_Shape& theShape, double theVolume, 
   }
   Bnd_Box aBox;
   BRepBndLib::Add(theShape, aBox);
+  Interface_Static::SetIVal("write.surfacecurve.mode", theWithCurves);
   std::stringstream  aFile;
   STEPControl_Writer aWriter;
   aWriter.Transfer(theShape, STEPControl_AsIs);
   aWriter.WriteStream(aFile);
   if (!folder.empty())
   {
-    std::string aName = folder + "/" + theName + ".step";
+    std::string aName = folder + "/" + theName + (theWithCurves ? "-c" : "") + ".step";
     std::replace(aName.begin(), aName.end(), ' ', '_');
     aWriter.Write(aName.c_str());
   }
@@ -223,9 +233,10 @@ void check(const char* theName, const TopoDS_Shape& theShape, double theVolume, 
                        && std::abs(anA1 - anA) <= 1e-6 * anA
                        && aT <= std::max(5 * tolerance(theShape), 2e-5 * std::sqrt(aBox.SquareExtent()));
   failures += !isRight && !isOpen;
-  std::printf("%s  %-34s V %.5f read %.5f, A %.5f read %.5f, tolerance %.1e, %s\n",
+  std::printf("%s  %-34s %s V %.5f read %.5f, A %.5f read %.5f, tolerance %.1e, %s\n",
               isRight ? "ok  " : (isOpen ? "open" : "FAIL"),
               theName,
+              theWithCurves ? "3D+2D" : "3D   ",
               aV,
               aV1,
               anA,
@@ -233,10 +244,16 @@ void check(const char* theName, const TopoDS_Shape& theShape, double theVolume, 
               aT,
               isValid ? "valid" : "not valid");
 }
+void check(const char* theName, const TopoDS_Shape& theShape, double theVolume, bool isOpen = false)
+{
+  checkOne(theName, theShape, theVolume, isOpen, false);
+  checkOne(theName, theShape, theVolume, isOpen, true);
+}
 } // namespace
 
 int main(int theArgc, char** theArgv)
 {
+  STEPControl_Controller::Init();
   if (theArgc > 1)
   {
     folder = theArgv[1];
@@ -272,6 +289,18 @@ int main(int theArgc, char** theArgv)
   check("slender spheroid moved in by 0.9", moved(spheroid(3, 6), -0.9), 0);
   check("flat dome moved out by 1", moved(aDome, 1), 0);
   check("flat dome moved in by 0.5", moved(aDome, -0.5), 0);
+  // placed, as a part of an assembly is: the solid's faces keep their surfaces
+  gp_Trsf aPlace, aMirror;
+  aPlace.SetRotation(gp_Ax1(gp_Pnt(1, 2, 3), gp_Dir(1, 1, 0.3)), 0.7);
+  aPlace.SetTranslationPart(gp_Vec(100, -50, 20));
+  aMirror.SetMirror(gp_Ax2(gp_Pnt(20, 0, 0), gp_Dir(1, 0.2, 0)));
+  const TopLoc_Location aLoc(aPlace), aMirrorLoc(aMirror);
+  check("flat dome placed", aDome.Moved(aLoc), 2. / 3 * M_PI * 108);
+  check("flat dome mirrored by its place", aDome.Moved(aMirrorLoc, false), 2. / 3 * M_PI * 108);
+  check("lemon placed", arcAboutChord(2).Moved(aLoc), 0);
+  check("lemon mirrored by its place", arcAboutChord(2).Moved(aMirrorLoc, false), 0);
+  check("moved flat dome placed", moved(aDome, 1).Moved(aLoc), 0);
+  check("moved flat dome mirrored by place", moved(aDome, 1).Moved(aMirrorLoc, false), 0);
   // a surface closed to 1.5e-11, its largest gap at the pole
   check("bowl from a slender dome", bowl(dome(3, 6, 2 * M_PI, true), 0.5), 0);
   // right before too

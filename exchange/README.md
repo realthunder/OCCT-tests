@@ -347,15 +347,21 @@ surface has the table of singularities it had. The writer gives those two
 kinds of face the arc of the meridian they lie on, as an exact B-spline with
 the same parameters, which it did already for a torus that crosses itself.
 
-**The cases.** `models/step_turned_conics.cpp`, 23 solids, each written, read
-back and compared in volume, area, validity and largest tolerance (a seam may
-come back valid and as thick as the solid). Before, 14 fail, one of them the
-bowl of the last section below; after, none. Two
-are told as open and not counted: a slender dome and a slender spheroid whose
+An arc that ends on the axis is asked for by its ends: whether the crossing at
+the very end still counts as inside the arc is up to the rounding, and of 200
+placements of one arc 63 had no crossing.
+
+**The cases.** `models/step_turned_conics.cpp`, 30 solids, some of them placed
+and mirrored as a part of an assembly is, each written without the curves on
+the surfaces and with them (`write.surfacecurve.mode` 0 and 1), read back and
+compared in volume, area, validity and largest tolerance (a seam may come back
+valid and as thick as the solid). Of the 60, 42 fail before, two of them the
+bowl of the last section below; after, none. Two are told as open and not
+counted, both with the curves: a slender dome and a slender spheroid whose
 ellipse is run up. A whole ellipse covers its solid twice, once with each
 half; the reader lays the seam on the one half and the rim on the other. That
-is another cause, and not mended here. From a sketch in FreeCAD, on each of
-the three planes, all domes come back right.
+is another cause, and not mended here. Without the curves, as FreeCAD writes,
+both come back right.
 
 ## A ball through IGES (2026-12-31)
 
