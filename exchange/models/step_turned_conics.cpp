@@ -39,6 +39,8 @@
 #include <Bnd_Box.hxx>
 #include <GC_MakeArcOfCircle.hxx>
 #include <GProp_GProps.hxx>
+#include <Geom_Hyperbola.hxx>
+#include <Geom_Parabola.hxx>
 #include <Geom_Plane.hxx>
 #include <Geom_TrimmedCurve.hxx>
 #include <NCollection_List.hxx>
@@ -130,6 +132,16 @@ TopoDS_Shape arcAboutChord(double theR)
   const gp_Pnt aTop(0, 0, 4), aBottom(0, 0, -4);
   return turned({BRepBuilderAPI_MakeEdge(GC_MakeArcOfCircle(aTop, gp_Pnt(theR, 0, 0), aBottom).Value()),
                  line(aTop, aBottom)});
+}
+
+//! A dish: a parabola or a hyperbola from its vertex to the parameter theLast, turned about its
+//! own axis, and closed with a flat.
+TopoDS_Shape dish(const occ::handle<Geom_Curve>& theConic, double theLast)
+{
+  const gp_Pnt aVertex = theConic->Value(0), aRim = theConic->Value(theLast), aMid(0, 0, aRim.Z());
+  return turned({BRepBuilderAPI_MakeEdge(theConic, std::min(0., theLast), std::max(0., theLast)),
+                 line(aVertex, aMid),
+                 line(aMid, aRim)});
 }
 
 TopoDS_Shape moved(const TopoDS_Shape& theShape, double theOffset)
@@ -301,6 +313,14 @@ int main(int theArgc, char** theArgv)
   check("lemon mirrored by its place", arcAboutChord(2).Moved(aMirrorLoc, false), 0);
   check("moved flat dome placed", moved(aDome, 1).Moved(aLoc), 0);
   check("moved flat dome mirrored by place", moved(aDome, 1).Moved(aMirrorLoc, false), 0);
+  // endless meridians which meet the axis
+  const gp_Ax2 aUp(gp_Pnt(0, 0, 0), gp_Dir(0, -1, 0), gp_Dir(0, 0, 1));
+  const occ::handle<Geom_Curve> aParabola = new Geom_Parabola(aUp, 2);
+  check("parabolic dish", dish(aParabola, 6), 81 * M_PI);
+  check("parabolic dish, run up to the vertex", dish(aParabola, -6), 81 * M_PI);
+  check("parabolic dish placed", dish(aParabola, 6).Moved(aLoc), 81 * M_PI);
+  check("parabolic dish moved out by 0.5", moved(dish(aParabola, 6), 0.5), 0);
+  check("hyperbolic dish", dish(new Geom_Hyperbola(aUp, 3, 4), 1), 0);
   // a surface closed to 1.5e-11, its largest gap at the pole
   check("bowl from a slender dome", bowl(dome(3, 6, 2 * M_PI, true), 0.5), 0);
   // right before too

@@ -351,12 +351,13 @@ An arc that ends on the axis is asked for by its ends: whether the crossing at
 the very end still counts as inside the arc is up to the rounding, and of 200
 placements of one arc 63 had no crossing.
 
-**The cases.** `models/step_turned_conics.cpp`, 30 solids, some of them placed
+**The cases.** `models/step_turned_conics.cpp`, 35 solids, some of them placed
 and mirrored as a part of an assembly is, each written without the curves on
 the surfaces and with them (`write.surfacecurve.mode` 0 and 1), read back and
 compared in volume, area, validity and largest tolerance (a seam may come back
-valid and as thick as the solid). Of the 60, 42 fail before, two of them the
-bowl of the last section below; after, none. Two are told as open and not
+valid and as thick as the solid). Of the 70, 47 fail before, two of them the
+bowl and five of them the parabolic dishes of the last two sections below;
+after, none. Two are told as open and not
 counted, both with the curves: a slender dome and a slender spheroid whose
 ellipse is run up. A whole ellipse covers its solid twice, once with each
 half; the reader lays the seam on the one half and the rim on the other. That
@@ -432,3 +433,26 @@ greater than the precision is open as before, so a surface closed only roughly
 gets the answer it had, and so does a narrow strip, whose every row is narrow.
 
 **The cases.** The bowl is one of those of `models/step_turned_conics.cpp`.
+
+## A parabola turned about its own axis (2026-12-31)
+
+**Found in FreeCAD.** A parabolic dish, 12 wide and 9 high, came back from
+STEP as its flat alone: volume -56.5 for 254.5, not valid. An offset of it,
+written with the curves on the surfaces, came back as nothing, valid.
+
+**What was broken** (`GeomAdaptor_SurfaceOfRevolution::Load`). The frame of a
+surface of revolution takes its X direction from a point of the meridian off
+the axis. Where the first point is on the axis, it took the last one. A
+parabola as STEP has it is endless: at the parameter 2e100 it is 5e199 up the
+axis and 2e100 beside it, the cross product comes to nothing, and `gp_Dir`
+throws. Every projection of a point on the surface (`Extrema_ExtPS`) ended so.
+`ShapeAnalysis_Surface::ValueOfUV` catches it and answers with the middle of
+the surface, whatever the point. A hyperbola gave a frame of not-a-numbers,
+without a word; its dish was read right all the same.
+
+**The fix.** Of a parabola and a hyperbola the ends which are infinite are
+taken near by. A meridian with ends of its own, and any other curve, is as
+before.
+
+**The cases.** Three parabolic dishes, one of them placed, an offset of one,
+and a hyperbolic one, in `models/step_turned_conics.cpp`.
