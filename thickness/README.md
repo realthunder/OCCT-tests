@@ -7945,6 +7945,29 @@ came out valid and wrong (the L 367.62 for 437.62). The rule stays there;
 the two last rows of the driver ask for the right volume or "not done"
 (register 1605).
 
+**What the fix loses.** One answer that was right, in a case no program of
+ours comes to. OCCT's `shape_type_i_c_multi` B7 is a plate whose top lies in
+strips in one plane, the strips moved by different values; the suite marks
+it as a known problem, and upstream has none of its 14 operations right.
+With faces 7, 8, 10, 12 and 13 moved by 1, 3, 3, 3 and 1 the fork was right
+on `456879b774`, area 424 and volume 244; with the fix it gives upstream's
+answer, 392 and 260, and valid. The other 13 ended "done" with no shape on
+`456879b774` and are upstream's shapes now, valid, every one with a wrong
+volume: 252 for 244, 276 for 244, 292 for 268, 292 for 276, 316 for 292, 244
+for 236, 300 for 292, and with all the rest moved by 1 as well 770 for 766,
+768 for 752, 786 for 776, 796 for 784, 660 for 656, 792 for 786. Measured
+with a switch: the first rule alone decides it, the other two change
+nothing here. With the first rule back over the splits that one answer is
+right and the 13 are refused, and 37 right answers of seven other cases of
+that folder are lost again (B6 12 of its 46, B8 2 of 3, B9 3 of 4; A3, A5,
+A6 and A7 the rest). "Neighbours in one plane moved by different values"
+does not tell them apart: that holds in every operation of B6, B8 and B9
+too. So the rule stays off there, and B7 is open as it is upstream. The
+program's one call that gives each face its own value, `Solid.offsetFaces()`,
+does not intersect every pair of faces and so never goes by the splits; a
+Thickness or a 3D Offset has one value, and the kernel's own inner builds
+hand on only the values they were given (read in the code, seven places).
+
 ![each shape with the moved faces in magenta, the answer before and now](pictures/sec128_planes.png)
 
 **Beside upstream.** `../flat/`: 680 made cases on 34 solids of plane faces
