@@ -240,3 +240,15 @@ lands on `LinkVibe-801`; a branch that waits to land carries its own.
 | 2026-12-30 | `10fc40ab55` | 556 | 561 | 10 | 5 | 0 |
 | 2026-12-31 | `16c79a6339`, not landed | 562 | 561 | 4 | 5 | 0 |
 | 2026-12-31 | `70d291aef7`, not landed | 567 | 561 | 4 | 10 | 0 |
+| 2026-12-31 | `5e43cb2e01`, not landed | 566 | 561 | 4 | 10 | 1 |
+| 2026-12-31 | `456879b774`, not landed | 567 | 561 | 4 | 10 | 0 |
+
+The one at the limit in the run of `5e43cb2e01` is
+`scale/plate-drilled-with-ten-thousand-holes`: 253 s in the run of
+`70d291aef7`, not ended at 300 s in this one, on a computer busy with
+other work. By itself under a limit of 900 s it passes on all of them:
+on `70d291aef7` in 157 to 256 s over four runs of that afternoon, on
+`5e43cb2e01` in 211 to 251 s over four, on that kernel's math library
+built again without the fix in 223 and 227 s; and on `456879b774` in
+132 s within the whole run and in 179 s by itself. No other case of the
+714 has another result in either run than on `70d291aef7`.

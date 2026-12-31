@@ -106,3 +106,41 @@ two points in `Geom_BSplineCurve` itself, it does not close.
 
 Build and run as the header says; it takes five seconds and exits 1 on a
 failure.
+
+*The price, and the second commit.* Timed with `periodic_time.cpp`
+here (four million points a row, one pinned core, nothing else running,
+the libraries in turn, least of nine rounds; ns), against the same
+sources built without the fix:
+
+| a periodic spline | without the fix | the fix alone (`5e43cb2e01`) | with the second commit (`456879b774`) |
+|---|---|---|---|
+| the adaptor, parameters going up (a cache hit) | 11.41 | 12.65 | 11.46 |
+| the adaptor, parameters at random | 82.04 | 83.96 | 83.29 |
+| the span finder | 35.34 | 35.38 | 35.78 |
+| the adaptor, outside the knots | 98.35 | 99.06 | 100.69 |
+| the span finder, outside the knots | 46.98 | 47.44 | 48.25 |
+
+The fix alone added no instruction to the ordinary question, within the
+knots, and still cost it 11 percent on a cache hit: with the bounds in it
+the compiler (gcc, -O2) laid the case "below the first knot" on the
+straight way of `BSplCLib_Cache::IsCacheValid` and of its `D0` to `D3`,
+and the ordinary case jumped away and back, twice a call. The second
+commit marks the two tests as seldom true (`__builtin_expect` with GCC
+and clang, by a macro that begins and ends with the header; with any
+other compiler the test itself), and both functions come out as before
+the fix. The arithmetic is not touched. A spline that is not periodic:
+11.64 / 11.61 / 11.78, 80.01 / 81.77 / 81.77 and 34.04 / 34.36 / 34.71
+for the same three.
+
+*Validation (Linux).* Of `5e43cb2e01` against `70d291aef7`, and of
+`456879b774` against `5e43cb2e01`, each time with no row changed: the
+four collections (thickness 1182, fillet 1022 and 1 expected failure,
+draft 105, boolean 144; the logs line for line but the times), the
+thickness sweep (929 runs), the bench whole (714 cases, 567 passing; in
+the first of the two runs one case at its time limit, `../brep-bench/`).
+The program's Python suite on `5e43cb2e01`: 671 parts, 7481 tests, none
+failing. The exported symbols and the layouts against upstream 8.0.1 are
+what they were (`../abi/`): no symbol, no member, no signature. On
+Windows (MSVC) `5e43cb2e01`: the kernel's C++ tests 1738 passed and 8
+skipped, thickness 1182, fillet 1428, draft 105, boolean 144, the
+program's Part, PartDesign, PMI, Sketcher and export suites.
