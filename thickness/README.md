@@ -7755,6 +7755,15 @@ now.
   `10fc40ab55` and now alike. Upstream 8.0.1 gives 757.4836 with the outline
   run one way and 758.6981 with it run the other: two different volumes for
   one solid, both wrong and both called valid.
+- *The slot's sheet on Windows.* Built with MSVC the check calls the sewn
+  sheet with its outline run forward not valid before anything is done to
+  it (its wall face, not orientable), and so every thickening of it, at
+  0.5 as at 2.1, on `52a78982a7` as on this; with the outline run back it
+  is valid. On Linux the same sheet, face for face and curve for curve as
+  far as the two were printed, is valid. What the check finds on the wall's
+  loop there is not known yet (2026-12-31). The driver therefore asks the
+  check of the sheet first: of a row whose sheet is not valid it says so,
+  and judges the answer by its solid, its shell, its volume and its area.
 
 **How often it speaks.** In the collection, 42 of the 1177 rows have such
 an image; in 16 one is taken (the tube and its fillets past and at the
@@ -7805,9 +7814,13 @@ The driver: 12 rows pass and the OPEN row is as it was. `abi/symbols.py`
 on the libraries with this and the STEP writer's fix: upstream exports
 83784 symbols, the fork lacks 1 (none strong) and adds 716, the same line
 as `10fc40ab55`; `abi/layouts.py`: 61 headers, 4765 records, none differs.
-No header is touched. Not run: the Python suite, the sweep, the probe,
-macOS, Windows. No time was taken: the rule's work is done only where an
-image was noted.
+No header is touched. With both fixes (`70d291aef7`): the program's Python
+suite, 671 parts and 7481 tests, none failing; the sweep (`sweep/`), 929
+runs, no line differing from `10fc40ab55`. On Windows (MSVC) the driver's
+seven cups and bowls and the slot run back pass, and the two rows of the
+slot run forward have every figure right on a sheet the check there calls
+not valid (above). Not run: the probe, macOS. No time was taken: the
+rule's work is done only where an image was noted.
 
 ![the cup's sheet](pictures/sec126_cup.png)
 ![thickened by 3, before: a shell, the floor a ring](pictures/sec126_cup_in3_before.png)

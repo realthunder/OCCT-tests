@@ -336,9 +336,13 @@ static void check(const char*         theName,
                   const bool          theIsOpen = false)
 {
   std::string aText;
-  bool        isRight = false;
+  bool        isRight = false, isSheetValid = true;
   try
   {
+    // a sheet the check calls not valid before anything is done to it (the slot's cup with its
+    // outline run forward is one on Windows, README.md here, sec 126) makes every answer not valid:
+    // that is said of the row and not counted against the offset, the rest of the answer still is
+    isSheetValid = BRepCheck_Analyzer(theSheet).IsValid();
     BRepOffset_MakeOffset aMake;
     aMake.Initialize(theSheet, theT, 1.e-7, BRepOffset_Skin, true, false, GeomAbs_Arc, true);
     aMake.MakeOffsetShape();
@@ -354,7 +358,7 @@ static void check(const char*         theName,
       GProp_GProps        aV, anA;
       BRepGProp::VolumeProperties(aR, aV);
       BRepGProp::SurfaceProperties(aR, anA);
-      isRight = aNbSo == 1 && aNbSh == 1 && isValid
+      isRight = aNbSo == 1 && aNbSh == 1 && (isValid || !isSheetValid)
                 && std::abs(aV.Mass() - theVolume) <= 1.e-6 * theVolume
                 && std::abs(anA.Mass() - theArea) <= 1.e-6 * theArea;
       char aBuf[160];
@@ -377,6 +381,10 @@ static void check(const char*         theName,
   const bool  isOk = theIsOpen ? !isRight : isRight;
   const char* aWord =
     theIsOpen ? (isRight ? "NOW RIGHT, turn the row" : "OPEN") : (isRight ? "PASS" : "FAIL");
+  if (!isSheetValid)
+  {
+    aText = "THE SHEET IS NOT VALID; " + aText;
+  }
   std::printf("%-44s %s  %s (wanted %.4f %.4f)\n",
               theName,
               aWord,
