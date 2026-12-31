@@ -7857,7 +7857,7 @@ edge on a periodic curve was stretched past a surface's first parameter any
 more. A piece of a torus begins there: the offset of its face never reached
 the offset of the plane at its end.
 
-**The fix** (`756cd378cc`, `BRepOffset_Inter2d.cxx` alone). The edge is held
+**The fix** (`15eb04ae62`, `BRepOffset_Inter2d.cxx` alone). The edge is held
 to that range only where a pcurve was prolonged on a sphere.
 
 **The rows.** `torus20_5_turn90|180|270_offset_out1_join`; by hand, the slice
@@ -7915,7 +7915,7 @@ on the splits' way either one alone leaves a case wrong (the second alone,
 B9; the third alone, the top in nine faces), and with neither all are right.
 Found by a switch for each of that commit's parts.
 
-**The fix** (`82178a62e5`). Where the splits make the pieces none of the
+**The fix** (`2e90d0068b`). Where the splits make the pieces none of the
 three rules acts. `ConnexIntByInt` keeps upstream's arguments and is told
 which way it is by a flag of the thread, said by `BRepOffset_MakeOffset` for
 the length of the call (`BRepOffset_BySplits.pxx`, a private header).
@@ -7967,7 +7967,7 @@ Half each way is a whole turn, a closed face, and with it this torus piece
 is refused. Why the closed face fails there is NOT traced: the same slice of
 a torus of 20 and 5 is right with it and without.
 
-**The fix** (`3fc8498320`, `BRepOffset_Tool.cxx`; the mode's comment in
+**The fix** (`cc5e1690f0`, `BRepOffset_Tool.cxx`; the mode's comment in
 `BRepOffset_Tool.hxx`). 0.45 of what the face leaves free each way, the
 factor a sphere turned off its pole has: 40.5 degrees for the three-quarter
 cylinder, and never a closed face.
@@ -7987,7 +7987,7 @@ the 30 cases of `shape_type_i_c` that need no data file ended so on
 `456879b774`, and the quarter torus and the torus slice of sec 127 and 129;
 upstream ends so on the prisms with a far edge rounded.
 
-**The fix** (`3b05f08854`, `BRepOffset_MakeOffset.cxx` alone). Not done, with
+**The fix** (`41d33221d7`, `BRepOffset_MakeOffset.cxx` alone). Not done, with
 `BRepOffset_UnknownError` where no error was set. A thick solid went on with
 the null shape to its own "not done" a few lines further, and ends at once
 now with the same error.

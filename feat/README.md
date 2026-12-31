@@ -29,7 +29,7 @@ the from and until shapes are none of the base's own the tool has been cut
 at them a few lines before. At faces of the base itself nothing had been
 cut.
 
-**The fix** (`f2d3ea8b09`, `BRepFeat_Form::GlobalPerform`). In that mode a
+**The fix** (`47c6dee009`, `BRepFeat_Form::GlobalPerform`). In that mode a
 face of the base bounds the tool as any other face does: the tool is cut at
 it. Where the cut leaves nothing -- the until face is the face the profile
 lies on -- it is not done, `BRepFeat_EmptyCutResult`, as with a copied face.
@@ -72,7 +72,7 @@ and over a shell's faces to turn each as its neighbour asks -- went down by
 a call for every edge and every face, as deep as the shape is large, and
 the stack was through.
 
-**The fix** (`f55b3d0b25`, `LocOpe_BuildShape.cxx` alone, no header). Both
+**The fix** (`9db802ad6d`, `LocOpe_BuildShape.cxx` alone, no header). Both
 are loops over a list of the steps not yet finished: the same walk in the
 same order.
 
