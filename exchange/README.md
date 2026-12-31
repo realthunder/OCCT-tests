@@ -307,5 +307,8 @@ four STEP files of `issue310_step_partner_colours` are the same to the byte.
 **Validation** (on Linux, kernel `10fc40ab55` with this): the driver, the
 table and local20's script as above, each before and after, the library a
 run loaded proved by `ldd`. The library's exported symbols: 13283 before and
-after, none differs; no header is touched. Not run: brep-bench with it, the
-Python suite, macOS, Windows.
+after, none differs; no header is touched. brep-bench, whole, with it and
+the sheet's fix (`../brep-bench/README.md`): five cases turn from "wrong,
+called valid" to pass, four shelled solids and a swept ring, each a solid
+that was right with a file that was not; no other case changes. Not run:
+the Python suite, macOS, Windows.

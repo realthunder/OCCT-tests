@@ -459,7 +459,7 @@ shell/drafted-tub-with-rounded-corners	pass	pass
 shell/drilled-block-open-at-its-bore	pass	pass				
 shell/drilled-block-open-top	pass	pass				
 shell/dumbbell-neck-filled	pass	pass				
-shell/frustum-bottom-rounded-shelled-open-past-its-round	wrong, called valid	wrong, called valid				
+shell/frustum-bottom-rounded-shelled-open-past-its-round	wrong, called valid	pass				
 shell/frustum-open-at-both-ends-closing-below-its-top	refused	refused				
 shell/frustum-sealed-below-its-opening	wrong, called valid	refused				
 shell/frustum-too-thick-to-hollow	pass	refused				
@@ -478,12 +478,12 @@ shell/l-tray-with-a-rounded-floor	pass	pass
 shell/oblate-spheroid-hollowed	wrong, called valid	wrong, called valid				
 shell/prolate-spheroid-hollowed	wrong, called valid	wrong, called valid				
 shell/prolate-spheroid-past-its-tip-curvature	pass	pass				
-shell/puck-bottom-rounded-shelled-open-past-its-round	wrong, called valid	wrong, called valid				
+shell/puck-bottom-rounded-shelled-open-past-its-round	wrong, called valid	pass				
 shell/round-consumed	pass	wrong, called valid				
 shell/round-shrunk-to-an-edge	crashed	refused				
-shell/rounded-frustum-hollowed-past-its-rounds	wrong, called valid	wrong, called valid				
+shell/rounded-frustum-hollowed-past-its-rounds	wrong, called valid	pass				
 shell/rounded-hemisphere-hollowed-past-its-round	crashed	wrong, invalid				
-shell/rounded-puck-hollowed-past-its-rounds	wrong, called valid	wrong, called valid				
+shell/rounded-puck-hollowed-past-its-rounds	wrong, called valid	pass				
 shell/rounded-tray	pass	pass				
 shell/sphere-hollowed	pass	pass				
 shell/sphere-open-at-a-cap	pass	pass				
@@ -590,7 +590,7 @@ swept/pin-swung-through-ring-sector	pass	pass
 swept/plus-cut-wheel	refused	refused				
 swept/rack-cut-tooth-space	refused	refused				
 swept/ring-carried-along-a-spline	refused	refused				
-swept/ring-lying-flat-turned-whole	wrong, called valid	wrong, called valid				
+swept/ring-lying-flat-turned-whole	wrong, called valid	pass				
 swept/ring-pushed-in-at-a-lean	refused	refused				
 swept/ring-pushed-in-past-its-fold	refused	refused				
 swept/ring-slid-flat-past-its-hole	pass	pass				

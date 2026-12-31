@@ -7712,7 +7712,8 @@ moved wall is an offset surface and the new edge a spline, 554.1948 by its
 section turned about the axis; and that bowl sewn, its wall a torus whose
 seam along the profile lies inside the piece of the moved wall that is cut
 away (the piece from 350 to 13.86 deg, the seam at 0) and its rim in two
-halves. All seven fail on `10fc40ab55` and pass. The sewn bowl is what
+halves. All seven fail on `10fc40ab55` and pass (with the two slot cups of
+the final form, nine). The sewn bowl is what
 changed "one whole circle" into "a loop closed among themselves": the first
 trial left its floor's two half circles alone. Upstream makes the cups and
 gives each bowl as two shells (536.7 and 539.0). The cup by 1, within the
@@ -7724,6 +7725,36 @@ left, and `cup_bend2_offset_in1_all_pairs` (347.3545) as before. The same
 calls by `../occ-issues/models/local18_cup_offset_past_its_bend.py`: four of
 four wrong on `10fc40ab55` (153.9380, 176.7146, 62.8319, 144.5133), none
 now.
+
+**The final form** (`9a31a5dbe6`, on the first; no row above changes by it).
+
+- *The noted images go with their computation.* They are kept by maker in
+  a list of the thread's own. The list is emptied when the computation ends,
+  however it ends, and once more where the next one begins. In the
+  collection four computations ended with images still noted (a traced
+  build); without this they would have stayed for a maker that came to the
+  same address.
+- *A face periodic both ways* (a torus). A sample of an image is judged
+  against the nearest sample of the new edge in the face's parameters, the
+  periods taken off; where that nearest one is still more than a quarter
+  period away in either parameter the two are not on one sheet of the face,
+  nothing is said, and the image stays. No row of the collection and none of
+  the 18 cases of brep-bench with a noted image comes to that (a traced
+  build; the fillet, draft and boolean collections note no image at all).
+- *A new edge that is no circle.* `slot_cup_bend1_in2.1` and
+  `_outline_run_back`: a cup whose outline is a rounded slot -- sides 10
+  long, the floor out to 1.3 from the middle line, a bend of 1, the wall at
+  2.3 and up to 6, one face whose outline is one closed BSpline -- thickened
+  2.1 to the inside, the outline run either way. The moved floor and wall
+  meet in one closed edge, a slot with ends of radius 0.2. A shell on
+  `10fc40ab55` (349.9228, its area 422.6734), the solid now, 352.5319 /
+  399.6154. Upstream 8.0.1 gives no solid either: two shells, 358.0156 one
+  way and 357.2316 the other.
+- *To the outside*, where no face turns inside out:
+  `slot_cup_bend1_out2.1` and `_outline_run_back`, 747.5411 / 807.3824 on
+  `10fc40ab55` and now alike. Upstream 8.0.1 gives 757.4836 with the outline
+  run one way and 758.6981 with it run the other: two different volumes for
+  one solid, both wrong and both called valid.
 
 **How often it speaks.** In the collection, 42 of the 1177 rows have such
 an image; in 16 one is taken (the tube and its fillets past and at the
@@ -7749,6 +7780,11 @@ for loops along seams that run the wrong way round in their STEP, as it
 does upstream's answers to the same two and, on every kernel, those to
 `shell/frustum-bottom-rounded-shelled-open-past-its-round` and
 `puck-bottom-rounded-shelled-open-past-its-round`. No other case changes.
+The final form gives the same table, case by case (one case at the time
+limit under load, passed when run alone). Those four cases were right as
+solids and wrong as files: with the STEP writer's fix
+(`../exchange/README.md`, "The outline of a round on a left-handed torus")
+they pass, 567 in all (`../brep-bench/README.md`).
 
 **Not made, before as now.** The same profile pushed straight, 10 long, by
 3: the moved floor and wall meet in a line, the loops are of several edges
@@ -7760,14 +7796,18 @@ rectangles, 100, and the fork two shells of four faces, 120, valid:
 (the program's default) the cup by 3 is two shells, 201.0619, on upstream
 and on the fork alike.
 
-**Validation** (on Linux, kernel `10fc40ab55` with this, in Thundereal's
-build `6d37899704`): thickness 1177 as before and the five new rows, fillet
-1022 and 1 expected failure, draft 105, boolean 144; against `10fc40ab55`
-no other line of the four (boolean's lines carry their times; without them
-none). The library's exported symbols: 1183 before and after, none differs;
-no header is touched. Not run: the Python suite, the sweep, the probe, the
-corpus at its levels, `abi/symbols.py` and `abi/layouts.py`, macOS, Windows.
-No time was taken: the rule's work is done only where an image was noted.
+**Validation** (on Linux, kernel `10fc40ab55` with the final form
+`9a31a5dbe6`, in Thundereal's build `6d37899704`): thickness 1177 as before and the five new rows, fillet 1022
+and 1 expected failure, draft 105, boolean 144; against `10fc40ab55` no
+other line of the four (boolean's lines carry their times; without them
+none). The corpus at levels 0 and 5: no line differs from `10fc40ab55`.
+The driver: 12 rows pass and the OPEN row is as it was. `abi/symbols.py`
+on the libraries with this and the STEP writer's fix: upstream exports
+83784 symbols, the fork lacks 1 (none strong) and adds 716, the same line
+as `10fc40ab55`; `abi/layouts.py`: 61 headers, 4765 records, none differs.
+No header is touched. Not run: the Python suite, the sweep, the probe,
+macOS, Windows. No time was taken: the rule's work is done only where an
+image was noted.
 
 ![the cup's sheet](pictures/sec126_cup.png)
 ![thickened by 3, before: a shell, the floor a ring](pictures/sec126_cup_in3_before.png)

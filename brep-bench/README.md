@@ -70,8 +70,9 @@ check.
 ## What it says (2026-12-31)
 
 Upstream: OCCT 8.0.1 as conda-forge packages it (`occt 8.0.1`, with
-`ocp 8.0.1.2`). Fork: its kernel at `16c79a6339`, a branch that waits to
-land (`bend-turned-inside-out-1482`, one commit on `10fc40ab55`), its
+`ocp 8.0.1.2`). Fork: its kernel at `70d291aef7`, a branch that waits to
+land (`pair-1482-1537`, three commits on `10fc40ab55`: a sheet moved by more
+than its bend's radius, and the STEP writer's outline of a round), its
 libraries put into the same environment; they were built here with `-O2` and without link-time
 optimization, where the package of either kernel is built with `-O3` and
 with it. Both by the one command, one case at a time, on one Linux
@@ -83,8 +84,8 @@ the bench.
 
 | result, of 697 | upstream | fork |
 |---|---|---|
-| pass | 561 | 562 |
-| wrong, called valid | 34 | 33 |
+| pass | 561 | 567 |
+| wrong, called valid | 34 | 28 |
 | wrong, invalid | 5 | 3 |
 | refused | 82 | 87 |
 | crashed | 9 | 6 |
@@ -112,11 +113,11 @@ number is both:
 | primitives | 8 | 8 | 0 | 0 | 0 | 0 |
 | scale | 16 | 12 | 0 | 0 | 4 | 0 |
 | sew | 2 | 2 | 0 | 0 | 0 | 0 |
-| shell | 58 | 42 | 10 / 9 | 2 / 1 | 2 / 6 | 2 / 0 |
+| shell | 58 | 42 / 46 | 10 / 5 | 2 / 1 | 2 / 6 | 2 / 0 |
 | singular | 14 | 13 / 14 | 1 / 0 | 0 | 0 | 0 |
 | spline | 8 | 8 | 0 | 0 | 0 | 0 |
 | sweep | 17 | 17 | 0 | 0 | 0 | 0 |
-| swept | 102 | 54 | 2 | 0 | 46 | 0 |
+| swept | 102 | 54 / 55 | 2 / 1 | 0 | 46 | 0 |
 | tangent | 53 | 53 | 0 | 0 | 0 | 0 |
 | thicken | 26 | 24 | 0 | 2 | 0 | 0 |
 
@@ -133,9 +134,14 @@ nothing; they come first in the work that is open. What the fork won:
 
 - `fillet/nearly-flat-ridge`: upstream crashed
 - `shell/cylinder-side-open`: upstream refused
+- `shell/frustum-bottom-rounded-shelled-open-past-its-round`: upstream wrong, called valid
 - `shell/l-block-open-at-its-step-outward-sharp`: upstream wrong, invalid
 - `shell/l-block-open-at-its-step-sharp`: upstream wrong, called valid
+- `shell/puck-bottom-rounded-shelled-open-past-its-round`: upstream wrong, called valid
+- `shell/rounded-frustum-hollowed-past-its-rounds`: upstream wrong, called valid
+- `shell/rounded-puck-hollowed-past-its-rounds`: upstream wrong, called valid
 - `singular/sectors-sharing-an-apex-ten-times-larger`: upstream wrong, called valid
+- `swept/ring-lying-flat-turned-whole`: upstream wrong, called valid
 
 Another result on each kernel, and a pass on neither:
 
@@ -155,28 +161,37 @@ At the time limit, neither lost nor won: none in these two runs. One case
 reaches it when other work runs beside it:
 
 - `scale/plate-drilled-with-ten-thousand-holes`: it passes on both whenever
-  it ends, in 159 s on upstream and 226 s on the fork in this run, which
+  it ends, in 159 s on upstream and 253 s on the fork in this run, which
   had other work beside it (167 s at `10fc40ab55` the day before; `52a78982a7`
   took 280 s in its whole run, and 216 and 177 s when run in turn with
-  upstream's 273 and 230 s).
+  upstream's 273 and 230 s). In the whole run of `9a31a5dbe6`, made beside
+  this one, it did not end in 300 s; run alone after, it passed in 266 s.
 
-Against the kernel before (`10fc40ab55`), six cases pass that did not: the
-three cups thickened past their bend (`thicken/cup-past-its-bend`,
+Against the kernel before (`10fc40ab55`), eleven cases pass that did not.
+Six by the sheet moved past its bend (`../thickness/README.md`, sec 126):
+the three cups thickened past their bend (`thicken/cup-past-its-bend`,
 `narrow-cup-thickened-twice-its-bend`, `pan-thickened-three-times-its-bend`,
 wrong and called valid before) and three plain offsets that were refused
 (`offset/frustum-top-rounded-shrunk-past-its-round`,
 `rounded-frustum-shrunk-past-its-rounds`, `rounded-frustum-shrunk-to-a-stub`).
-Two more change, and the command counts them as worse by its rule:
-`shell/rounded-frustum-hollowed-past-its-rounds` and
-`shell/rounded-puck-hollowed-past-its-rounds` ended without an answer (the
-bench's "no shell") and come back now as solids of the volume and the area
-the cases state, called wrong for what upstream's answers to them are
-called wrong for: loops along seams that run the wrong way round in their
-STEP. No other case changes.
+Five by the STEP writer (`../exchange/README.md`, "The outline of a round
+on a left-handed torus"): `shell/frustum-bottom-rounded-shelled-open-past-its-round`,
+`shell/puck-bottom-rounded-shelled-open-past-its-round`,
+`shell/rounded-frustum-hollowed-past-its-rounds`,
+`shell/rounded-puck-hollowed-past-its-rounds` and
+`swept/ring-lying-flat-turned-whole`. The bench measures the STEP file a
+kernel writes, by the standard; in these five the file had the outline of a
+round the wrong way round, and upstream's files to the same five have it
+still. The first two were right as solids on every kernel; the two
+"hollowed" ended without an answer on `10fc40ab55` (the bench's "no shell")
+and are solids since the first of the three commits. No other case changes:
+the first commit alone gave 562, the second the same table case by case,
+the third these five.
 
 **How stable the lists are.** Every case named above, and the four that
-pass since this kernel, was run three more times on the fork: the same
-result each time in all of them. On upstream, run three more times as
+pass since `10fc40ab55`, was run three more times on the fork: the same
+result each time in all of them (the lists' cases on `16c79a6339`, the five
+of the STEP writer on `70d291aef7`). On upstream, run three more times as
 well, all but two were the same each time. `offset/grooved-drum-grown` is
 not stable on upstream: of eight runs it passed five and was wrong in three
 (a seam's loops the wrong way round); the fork passed it in every run. It
@@ -224,3 +239,4 @@ lands on `LinkVibe-801`; a branch that waits to land carries its own.
 | 2026-12-30 | `52a78982a7` | 552 | 561 | 14 | 5 | 1 |
 | 2026-12-30 | `10fc40ab55` | 556 | 561 | 10 | 5 | 0 |
 | 2026-12-31 | `16c79a6339`, not landed | 562 | 561 | 4 | 5 | 0 |
+| 2026-12-31 | `70d291aef7`, not landed | 567 | 561 | 4 | 10 | 0 |
