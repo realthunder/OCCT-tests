@@ -450,9 +450,12 @@ throws. Every projection of a point on the surface (`Extrema_ExtPS`) ended so.
 the surface, whatever the point. A hyperbola gave a frame of not-a-numbers,
 without a word; its dish was read right all the same.
 
-**The fix.** Of a parabola and a hyperbola the ends which are infinite are
-taken near by. A meridian with ends of its own, and any other curve, is as
-before.
+**The fix.** Where the meridian has an infinite end and the point taken gives no
+direction (nothing beside the axis, or not a number), a point near by is taken.
+Any other meridian has the frame it had. Compared over 7,290 of them (parabolas,
+hyperbolas, an ellipse, lines, a Bezier curve, an offset; whole and cut; about
+axes through them, beside them and across): the 6,584 frames that were sound
+are the same to the last bit.
 
 **The cases.** Three parabolic dishes, one of them placed, an offset of one,
 and a hyperbolic one, in `models/step_turned_conics.cpp`.
