@@ -3929,6 +3929,238 @@ for _i, _e in enumerate(_foot45):
         nocrash_case("post45_on_rim_foot%d_chamfer_%g_no_crash" % (_i + 1, _r), _post45, _e, _r,
                      chamfer=True)
 
+# A chamfer that touches a hole (README.md). The block 40 x 30 x 20, holes of
+# radius 4 that stand 9 behind its top front edge (y = 0, z = 20): the
+# chamfer of 5 on that edge has its line on the face exactly at the rim, one
+# point in common with the circle and no vertex there. Official OCCT gives
+# the right solid and BRepCheck calls it invalid (the face's wires
+# intersect), so the fork refused it; from fillet fix level 4 the last
+# computation of all cuts the line and the rim there and gives them one
+# vertex (ChFi3d_Builder::Compute), and a level below goes on to that.
+#
+#   top      the hole along z, on the top face
+#   front    the hole along y, on the front face
+#   two      two holes on the top face, one chamfer touches both
+#   both     a hole on each of the two faces
+#   seam     the hole along z turned, its circle's own vertex at the touch
+#   end      half a hole at the block's end: the touch is the line's own end
+#
+# Each also turned off the axes, where the touch is a rounding off.
+def _touch_block(kind, turn):
+    s = Part.makeBox(40, 30, 20)
+    y, z = V(0, 1, 0), V(0, 0, 1)
+
+    def bore(at, along):
+        return s.cut(Part.makeCylinder(4, 32, at, along))
+
+    holes = 16 * math.pi * 20
+    if kind == "top":
+        s = bore(V(20, 9, -1), z)
+    elif kind == "front":
+        s = s.cut(
+            Part.Face(
+                Part.Wire(Part.Circle(V(20, -1, 11), y, 4).toShape().rotated(V(20, -1, 11), y, 90))
+            ).extrude(y * 32)
+        )
+        holes = 16 * math.pi * 30
+    elif kind == "two":
+        s = bore(V(10, 9, -1), z)
+        s = bore(V(30, 9, -1), z)
+        holes *= 2
+    elif kind == "both":
+        s = bore(V(12, 9, -1), z)
+        s = s.cut(
+            Part.Face(
+                Part.Wire(Part.Circle(V(28, -1, 11), y, 4).toShape().rotated(V(28, -1, 11), y, 90))
+            ).extrude(y * 32)
+        )
+        holes = 24000 - s.Volume
+    elif kind == "end":
+        s = bore(V(0, 9, -1), z)
+        holes /= 2
+    elif kind == "seam":
+        circle = Part.Circle(V(20, 9, -1), z, 4).toShape()
+        # the circle's vertex at (20, 5): the touching point
+        at = circle.Vertexes[0].Point
+        circle.rotate(
+            V(20, 9, -1), z, math.degrees(math.atan2(5 - 9, 0) - math.atan2(at.y - 9, at.x - 20))
+        )
+        s = s.cut(Part.Face(Part.Wire(circle)).extrude(z * 22))
+    else:
+        raise ValueError(kind)
+    m = App.Matrix()
+    if turn:
+        m = (
+            App.Placement(V(13.1, -7.3, 2.9), App.Rotation())
+            * App.Placement(V(), App.Rotation(V(1, 2, 3), 17), V(3, -2, 5))
+        ).toMatrix()
+        s = s.transformShape(m, True) or s
+    a, b = m.multVec(V(0, 0, 20)), m.multVec(V(40, 0, 20))
+    edge = [
+        i
+        for i, e in enumerate(s.Edges, 1)
+        if len(e.Vertexes) == 2
+        and min(
+            e.Vertexes[0].Point.distanceToPoint(a) + e.Vertexes[1].Point.distanceToPoint(b),
+            e.Vertexes[0].Point.distanceToPoint(b) + e.Vertexes[1].Point.distanceToPoint(a),
+        )
+        < 1e-6
+    ]
+    if len(edge) != 1:
+        raise ValueError("%s: %d front edges" % (kind, len(edge)))
+    return s, edge[0], holes, m
+
+
+def touching_hole_case(
+    name, kind, size, touches, turn=False, fillet=False, expect="joined", vol_tol=1e-6
+):
+    """The chamfer (a fillet with fillet=True) of `size` on the block's top
+    front edge. expect='joined': valid, the volume by hand, the faces of the
+    size a hair under, its edges and two more for each of the `touches`, its
+    vertices and one more for each, and the whole-shape check silent.
+    'either': valid and the volume by hand, and either joined so or with the
+    edges of the size a hair under (a touch that is a rounding off: BRepCheck
+    finds nothing, and the result stays). 'as_before': valid, the volume by
+    hand within vol_tol, the edges of the size a hair under. 'made': valid,
+    the volume by hand, the whole-shape check silent."""
+    try:
+        s, edge, holes, _ = _touch_block(kind, turn)
+        before = signature(s)
+        make = s.makeFillet if fillet else s.makeChamfer
+        under = make(size - 1e-3, [s.Edges[edge - 1]])
+        r = make(size, [s.Edges[edge - 1]])
+        right = 24000 - holes - ((1 - math.pi / 4) if fillet else 0.5) * size * size * 40
+        problems = []
+        if not r.isValid():
+            problems.append("invalid")
+        if abs(r.Volume - right) > vol_tol:
+            problems.append("volume %.6f for %.6f" % (r.Volume, right))
+        if len(r.Faces) != len(under.Faces):
+            problems.append("%d faces for %d" % (len(r.Faces), len(under.Faces)))
+        more = (len(r.Edges) - len(under.Edges), len(r.Vertexes) - len(under.Vertexes))
+        joined = more == (2 * touches, touches)
+        if expect == "made":
+            joined = False
+        elif expect == "joined" and not joined:
+            problems.append("%d edges and %d vertices more than a hair under" % more)
+        elif expect == "either" and not joined and more != (0, 0):
+            problems.append("%d edges and %d vertices more than a hair under" % more)
+        elif expect == "as_before" and more != (0, 0):
+            problems.append("%d edges and %d vertices more than a hair under" % more)
+        if not problems and (joined or expect == "made"):
+            try:
+                r.check(True)
+            except Exception as e:
+                problems.append("bop: " + " ".join(str(e).split())[:80])
+        if signature(s) != before:
+            problems.append("input changed")
+        report(
+            name,
+            not problems,
+            False,
+            (
+                "; ".join(problems)
+                if problems
+                else "vol=%.6f, %s"
+                % (
+                    r.Volume,
+                    "joined" if joined else "made" if expect == "made" else "as a hair under",
+                )
+            ),
+        )
+    except Exception as e:
+        report(name, False, False, "EXCEPTION " + str(e).strip().splitlines()[-1])
+
+
+for _kind, _touches in (("top", 1), ("front", 1), ("two", 2), ("both", 2)):
+    touching_hole_case("chamfer_touches_hole_%s" % _kind, _kind, 5, _touches)
+    touching_hole_case(
+        "chamfer_touches_hole_%s_turned" % _kind, _kind, 5, _touches, turn=True, expect="either"
+    )
+# a hair under the hole: as ever; a hair into it: refused, as by official OCCT
+touching_hole_case("chamfer_under_hole_top", "top", 4.999, 1, expect="as_before")
+for _turn in (False, True):
+    _s, _e, _, _ = _touch_block("top", _turn)
+    refused_case(
+        "chamfer_into_hole_top%s_refused" % ("_turned" if _turn else ""),
+        _s,
+        _e,
+        5.001,
+        chamfer=True,
+    )
+# the line's own end at the rim: no touch to join, made as ever
+touching_hole_case("chamfer_touches_hole_end", "end", 5, 1, expect="made")
+touching_hole_case("chamfer_touches_hole_end_turned", "end", 5, 1, turn=True, expect="made")
+# the circle's own vertex at the touch, on the axes: refused, as by official
+# OCCT (its computation ends there; another matter than the touch)
+_s, _e, _, _ = _touch_block("seam", False)
+refused_case("chamfer_touches_hole_seam_refused", _s, _e, 5, chamfer=True)
+# The same touch by a fillet stays what it was. On the top face the result is
+# valid for BRepCheck with the rim and the fillet's line touching, no vertex
+# there; on the front face the fillet is refused and made again with its
+# radius a hair smaller (ChFi3d_FilBuilder, 1e-5), 8.6e-4 more volume.
+touching_hole_case("fillet_touches_hole_top", "top", 5, 1, fillet=True, expect="as_before")
+touching_hole_case(
+    "fillet_touches_hole_top_turned", "top", 5, 1, turn=True, fillet=True, expect="as_before"
+)
+touching_hole_case(
+    "fillet_touches_hole_front", "front", 5, 1, fillet=True, expect="as_before", vol_tol=1e-3
+)
+touching_hole_case(
+    "fillet_touches_hole_front_turned",
+    "front",
+    5,
+    1,
+    turn=True,
+    fillet=True,
+    expect="as_before",
+    vol_tol=1e-3,
+)
+
+
+def touch_common_case(name, turn, fillet, joined):
+    """A box across the touching point, x 15..25, y 0..10, z 15..25, with the
+    chamfered (filleted) block of kind 'top': cut and fuse valid, and the
+    volumes of all three by hand. The common of a block whose touch is not
+    joined is invalid (official OCCT's too): XFAIL while it is, so that a
+    change shows."""
+    try:
+        s, edge, _, m = _touch_block("top", turn)
+        r = (s.makeFillet if fillet else s.makeChamfer)(5, [s.Edges[edge - 1]])
+        box = Part.makeBox(10, 10, 10, V(15, 0, 15))
+        if turn:
+            box = box.transformShape(m, True) or box
+        seg = 16 * math.acos(0.25) - math.sqrt(15)
+        shared = 500 - ((1 - math.pi / 4) if fillet else 0.5) * 25 * 10 - (16 * math.pi - seg) * 5
+        problems = []
+        for what, b, right in (
+            ("cut", r.cut(box), r.Volume - shared),
+            ("fuse", r.fuse(box), r.Volume + 1000 - shared),
+        ):
+            if not b.isValid() or abs(b.Volume - right) > 1e-6:
+                problems.append(
+                    "%s valid=%s vol=%.6f for %.6f" % (what, b.isValid(), b.Volume, right)
+                )
+        c = r.common(box)
+        if abs(c.Volume - shared) > 1e-6:
+            problems.append("common vol=%.6f for %.6f" % (c.Volume, shared))
+        if problems:
+            report(name, False, False, "; ".join(problems))
+        else:
+            report(
+                name,
+                c.isValid(),
+                not joined,
+                "cut, fuse and common right; the common %s"
+                % ("valid" if c.isValid() else "invalid"),
+            )
+    except Exception as e:
+        report(name, False, False, "EXCEPTION " + str(e).strip().splitlines()[-1])
+
+
+touch_common_case("chamfer_touches_hole_top_common", False, False, True)
+touch_common_case("fillet_touches_hole_top_common", False, True, False)
+
 counts = {}
 for _, verdict, _ in results:
     counts[verdict] = counts.get(verdict, 0) + 1
