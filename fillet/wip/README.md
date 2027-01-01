@@ -31,3 +31,23 @@ vertex and how many of them are sharp or smooth: 103 at a vertex of four
 sharp edges (refused by rule, `3ee86acb22`), 23 at a vertex of three
 sharp edges, 12 at four edges one of them smooth, 7 at five edges. Not
 triaged further.
+
+## patch-survey.diff, patch-survey-2027-01-01.txt
+
+A print, not a fix (against occt `0e947a3700`, side branch `chamfer-1584-b`):
+`ComputeSetbackFallback` writes a line to the file named by
+`PATCH_SURVEY_FILE` for every answer of chamfers it is about to keep -- the
+result's volume, the fix level, the step it set back with, the size, whether
+the input's faces at the vertex are planes alone (`flat`), the chamfers,
+fillets and edges at the vertex, and for each face of the result near it that
+is not flat and lies on no surface of the input its reach from the vertex and
+how far it stands off the nearest of the chamfers' and the input's planes,
+both in sizes of the chamfer. `planar 1` marks a face that is flat on a
+surface of its own: not a patch.
+
+The `.txt` is its output over the chamfer sweep at every vertex
+(`sweep/drive.py vertex`, `OP=chamfer`, `FILLET_FIX_LEVEL=4`, 12242 cases):
+209 lines, 186 of patches, 102 of them at vertices of planes. The sweep's own
+lines are the same with the print as without. What it showed is in
+`../README.md`, "Open: a corner of planes closed by a patch". To find the
+sweep's case for a line, look for its volume in the sweep's output.

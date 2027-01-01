@@ -4161,6 +4161,261 @@ def touch_common_case(name, turn, fillet, joined):
 touch_common_case("chamfer_touches_hole_top_common", False, False, True)
 touch_common_case("fillet_touches_hole_top_common", False, True, False)
 
+# A chamfer by two distances that touches a hole: 5 on the hole's face and 3
+# down the front. makeChamfer(d1, d2, edges) puts d1 on the first face of the
+# edge; both orders are made, and the one whose line lies at y = 5 is the
+# touching one (the other has its line at y = 3 and touches nothing).
+def touching_two_distances_case(name):
+    try:
+        s, edge, holes, _ = _touch_block("top", False)
+        before = signature(s)
+        right = 24000 - holes - 0.5 * 5 * 3 * 40
+        problems, touching = [], 0
+        for d1, d2 in ((5, 3), (3, 5)):
+            r = s.makeChamfer(d1, d2, [s.Edges[edge - 1]])
+            under = s.makeChamfer(d1 - 1e-3 * (d1 == 5), d2 - 1e-3 * (d2 == 5), [s.Edges[edge - 1]])
+            on_top = max(
+                v.Point.y for v in r.Vertexes if abs(v.Point.z - 20) < 1e-9 and v.Point.y < 6
+            )
+            more = (len(r.Edges) - len(under.Edges), len(r.Vertexes) - len(under.Vertexes))
+            if not r.isValid():
+                problems.append("%g, %g: invalid" % (d1, d2))
+            if abs(r.Volume - right) > 1e-6:
+                problems.append("%g, %g: volume %.6f for %.6f" % (d1, d2, r.Volume, right))
+            if abs(on_top - 5) < 1e-9:
+                touching += 1
+                if more != (2, 1):
+                    problems.append("%g, %g: %d edges and %d vertices more" % ((d1, d2) + more))
+                try:
+                    r.check(True)
+                except Exception as e:
+                    problems.append("bop: " + " ".join(str(e).split())[:80])
+            elif more != (0, 0):
+                problems.append("%g, %g: %d edges and %d vertices more" % ((d1, d2) + more))
+        if touching != 1:
+            problems.append("%d of the two orders touch" % touching)
+        if signature(s) != before:
+            problems.append("input changed")
+        report(
+            name,
+            not problems,
+            False,
+            "; ".join(problems) if problems else "vol=%.6f, joined" % right,
+        )
+    except Exception as e:
+        report(name, False, False, "EXCEPTION " + str(e).strip().splitlines()[-1])
+
+
+touching_two_distances_case("chamfer_touches_hole_two_distances_5_3")
+
+
+# The vertex at which two touching wires are joined (README.md). A hole with a
+# corner on the chamfer's line, y = 5: a square hole turned 45 degrees, and a
+# hexagon hole. The line touches both edges of the hole that meet in the
+# corner and is cut there once, with the hole's own vertex: the volume the
+# planes give, the faces of the size a hair under, one edge more and no vertex
+# more. The square hole with a whole side along the line is no touch in a
+# point: refused as before. A fillet's line at the square hole's corner stays
+# as it is today: valid, the volume by hand, no common vertex.
+def _polygon_block(kind, turn):
+    if kind == "square":
+        pts = [(20, 5), (24, 9), (20, 13), (16, 9)]
+    elif kind == "hexagon":
+        pts = [
+            (20 + 4 * math.sin(math.radians(60 * i)), 9 - 4 * math.cos(math.radians(60 * i)))
+            for i in range(6)
+        ]
+    elif kind == "side":
+        pts = [(16, 5), (24, 5), (24, 13), (16, 13)]
+    else:
+        raise ValueError(kind)
+    wire = Part.makePolygon([V(x, y, -1) for x, y in pts + pts[:1]])
+    s = Part.makeBox(40, 30, 20).cut(Part.Face(wire).extrude(V(0, 0, 22)))
+    p = V(20, 0, 20)
+    if turn:
+        s = s.rotated(V(0, 0, 0), V(1, 2, 3), 17)
+        p = App.Rotation(V(1, 2, 3), 17).multVec(p)
+    edge = [i for i, e in enumerate(s.Edges, 1) if e.CenterOfMass.distanceToPoint(p) < 1e-6]
+    if len(edge) != 1:
+        raise ValueError("%s: %d front edges" % (kind, len(edge)))
+    return s, edge[0]
+
+
+def polygon_hole_case(name, kind, turn=False, fillet=False):
+    """The chamfer of 5 on the block's top front edge, joined at the hole's
+    corner; with fillet=True the fillet of 5, as a hair under."""
+    try:
+        s, edge = _polygon_block(kind, turn)
+        before = signature(s)
+        make = s.makeFillet if fillet else s.makeChamfer
+        under = make(5 - 1e-3, [s.Edges[edge - 1]])
+        r = make(5, [s.Edges[edge - 1]])
+        right = s.Volume - ((1 - math.pi / 4) if fillet else 0.5) * 25 * 40
+        problems = []
+        if not r.isValid():
+            problems.append("invalid")
+        if abs(r.Volume - right) > 1e-6:
+            problems.append("volume %.6f for %.6f" % (r.Volume, right))
+        if len(r.Faces) != len(under.Faces):
+            problems.append("%d faces for %d" % (len(r.Faces), len(under.Faces)))
+        more = (len(r.Edges) - len(under.Edges), len(r.Vertexes) - len(under.Vertexes))
+        if more != ((0, 0) if fillet else (1, 0)):
+            problems.append("%d edges and %d vertices more than a hair under" % more)
+        if not problems and not fillet:
+            try:
+                r.check(True)
+            except Exception as e:
+                problems.append("bop: " + " ".join(str(e).split())[:80])
+        if signature(s) != before:
+            problems.append("input changed")
+        report(
+            name,
+            not problems,
+            False,
+            (
+                "; ".join(problems)
+                if problems
+                else "vol=%.6f, %s" % (r.Volume, "as a hair under" if fillet else "joined")
+            ),
+        )
+    except Exception as e:
+        report(name, False, False, "EXCEPTION " + str(e).strip().splitlines()[-1])
+
+
+polygon_hole_case("chamfer_touches_square_hole_corner", "square")
+polygon_hole_case("chamfer_touches_square_hole_corner_turned", "square", turn=True)
+polygon_hole_case("chamfer_touches_hexagon_hole_corner", "hexagon")
+polygon_hole_case("fillet_touches_square_hole_corner", "square", fillet=True)
+_s, _e = _polygon_block("side", False)
+refused_case("chamfer_along_square_hole_side_refused", _s, _e, 5, chamfer=True)
+# #962's edges 69 and 122 chamfered together: the computation leaves a vertex
+# of 0.009 at a corner (the part's loosest is 0.0001) that covers a point of
+# another wire's edge, at every size from 0.9 to 1.1. That is a pinch and no
+# touch: refused, as it was before the join.
+for _size in (0.9, 1, 1.1):
+    refused_case(
+        "issue962_pinch_at_a_loose_vertex_chamfer_e69_e122_%g_refused" % _size,
+        _arm962,
+        [69, 122],
+        _size,
+        chamfer=True,
+    )
+
+
+# As it is: corners of planes that the setback fallback closes by a patch which
+# is not the chamfer asked for (README.md, "Open: a corner of planes closed by
+# a patch"). Each is a valid solid of another volume than the chamfers' planes
+# give. The rows hold today's figure, so that a change is seen; the figure the
+# planes give (for the pairs: the two chamfers each alone, put together)
+# stands beside it.
+def _octahedron():
+    """|x| + |y| + |z| <= 10, its faces in this order (another order of the
+    same faces is refused at every level: the corners fail there first)."""
+    fs = [
+        Part.Face(
+            Part.makePolygon([V(10 * a, 0, 0), V(0, 10 * b, 0), V(0, 0, 10 * c), V(10 * a, 0, 0)])
+        )
+        for a in (1, -1)
+        for b in (1, -1)
+        for c in (1, -1)
+    ]
+    s = Part.Solid(Part.makeShell(fs))
+    return s if s.Volume > 0 else s.reversed()
+
+
+def as_it_is_case(name, shape, edges, size, today, right):
+    try:
+        before = signature(shape)
+        with FixLevel(4):
+            try:
+                r = shape.makeChamfer(size, edges)
+            except Part.OCCError as e:
+                r, why = None, str(e).strip().splitlines()[-1]
+        if signature(shape) != before:
+            ok, detail = False, "input changed"
+        elif r is None:
+            ok, detail = False, "refused now (%s); it was made with %.6f" % (why, today)
+        else:
+            detail = "valid=%s vol=%.6f, as it is (%.6f); the planes give %.6f" % (
+                r.isValid(),
+                r.Volume,
+                today,
+                right,
+            )
+            ok = r.isValid() and abs(r.Volume - today) <= 1e-3
+        report(name, ok, False, detail)
+    except Exception as e:
+        report(name, False, False, "EXCEPTION " + str(e).strip().splitlines()[-1])
+
+
+# An octahedron, all twelve edges chamfered, four chamfers at every vertex: the
+# chamfers' planes and a flat corner (the bench's convention, brep-bench) leave
+# 1257.687982 at 1 and 917.333333 at sqrt(6). The four edges of one corner
+# alone: the four planes leave 1308.481104.
+_octa = _octahedron()
+as_it_is_case(
+    "octahedron_all_edges_chamfer_1_as_it_is", _octa, _octa.Edges, 1, 1243.676744, 1257.687982
+)
+as_it_is_case(
+    "octahedron_all_edges_chamfer_2.45_as_it_is",
+    _octa,
+    _octa.Edges,
+    math.sqrt(6),
+    711.410715,
+    917.333333,
+)
+as_it_is_case(
+    "octahedron_one_corner_chamfer_1_as_it_is",
+    _octa,
+    [
+        e
+        for e in _octa.Edges
+        if any(v.Point.distanceToPoint(V(10, 0, 0)) < 1e-7 for v in e.Vertexes)
+    ],
+    1,
+    1305.420117,
+    1308.481104,
+)
+# The block of "A chamfer that touches a hole", the circle's own vertex at the
+# touching point, turned off the axes: one chamfer that ends at the block's
+# corners, a flat over part of the edge and a patch over the rest.
+_s, _e, _holes, _ = _touch_block("seam", True)
+as_it_is_case(
+    "chamfer_touches_hole_seam_turned_as_it_is",
+    _s,
+    [_s.Edges[_e - 1]],
+    5,
+    22540.319360,
+    24000 - _holes - 500,
+)
+# The post turned 45 degrees on the plate's rim (above): the chamfer of 0.5 at
+# its foot ends at a vertex of five edges.
+as_it_is_case(
+    "post45_on_rim_foot2_chamfer_0.5_as_it_is",
+    _post45,
+    [_post45.Edges[_foot45[1] - 1]],
+    0.5,
+    38001.292023,
+    38001.229167,
+)
+# #962: two chamfers of four edges at a vertex, set back by 1.5 sizes.
+as_it_is_case(
+    "issue962_pair_e51_e72_chamfer_1_as_it_is",
+    _arm962,
+    [_arm962.Edges[50], _arm962.Edges[71]],
+    1,
+    11575.980642,
+    11573.950295,
+)
+as_it_is_case(
+    "issue962_pair_e50_e72_chamfer_1_as_it_is",
+    _arm962,
+    [_arm962.Edges[49], _arm962.Edges[71]],
+    1,
+    11565.605384,
+    11564.004524,
+)
+
 counts = {}
 for _, verdict, _ in results:
     counts[verdict] = counts.get(verdict, 0) + 1

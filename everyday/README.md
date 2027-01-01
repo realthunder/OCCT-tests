@@ -42,30 +42,32 @@ would pass, and has not been looked for.
 
 ## What it says (2027-01-01)
 
-Upstream: OCCT 8.0.1. Fork: `b222eed5fd`, which is `9db802ad6d` and the fixes
-of `../thickness/README.md`, secs 131 to 136; sec 131 made the 39th, secs 135
-and 136 -- a wall, or a shrinking, exactly as large as a round -- the five
-after it. Linux, one FreeCAD on both, its libraries changed and nothing else.
+Upstream: OCCT 8.0.1. Fork: `0e947a3700`, which is `9db802ad6d` and the fixes
+of `../thickness/README.md`, secs 131 to 136, and of `../fillet/README.md`, "A
+chamfer that touches a hole"; sec 131 made the 39th, secs 135 and 136 -- a
+wall, or a shrinking, exactly as large as a round -- the five after it, the
+chamfer the 45th. Linux, one FreeCAD on both, its libraries changed and
+nothing else.
 
 | command | shapes | upstream right | fork right | fork refused | fork wrong |
 |---|---|---|---|---|---|
 | Fillet | 21 | 5 | 10 | 11 | 0 |
-| Chamfer | 10 | 2 | 1 | 9 | 0 |
+| Chamfer | 10 | 2 | 2 | 8 | 0 |
 | Thickness | 14 | 4 | 10 | 4 | 0 |
 | Offset | 9 | 2 | 4 | 5 | 0 |
 | Draft, and an extrusion's taper | 6 | 2 | 2 | 4 | 0 |
 | Cut and Fuse of shapes that touch | 11 | 11 | 11 | 0 | 0 |
 | Revolution and Sweep | 6 | 6 | 6 | 0 | 0 |
-| **all** | **77** | **32** | **44** | **33** | **0** |
+| **all** | **77** | **32** | **45** | **32** | **0** |
 
 Upstream refuses 43 and gives 2 of the right volume that are not valid; it has
 none wrong either.
 
 - **Joining, cutting, turning and sweeping are sound.** What moves a face or
   eats one is not.
-- **Two that upstream makes and the fork refuses**: the chamfer that just
-  touches the round hole beside it, and a box whose wall is its height,
-  which leaves a full block.
+- **One that upstream makes and the fork refuses**: a box whose wall is its
+  height, which leaves a full block. (The chamfer that just touches the round
+  hole beside it was the other, until `0e947a3700`.)
 - In three shapes of Thickness nothing is left to hollow (their names say
   so). The figure is the full body, but a refusal is a fair answer there.
 
