@@ -2056,11 +2056,16 @@ second attempt is used, or the first is thrown out of, what `Modified`,
 is the same as with the kernel before; in no case is an image outside the
 result or a shape gone without a word.
 
-Cost (taken before the last revision, which adds a copy of the history per
-feature with a first attempt), least of 7 runs, three rounds, base and fix in turn, on a box that
+Cost, least of 7 runs, three rounds, base and fix in turn, on a box that
 was not still (load about 1): a plate of 999 faces (992 holes), one hole's
 rim round removed, 2238 ms before and 2286 ms now, within the scatter of
 the rounds (2238 to 2491 before); a box's corner of three rounds 10.4 and
 10.7 ms; a rounded box's rim where the second attempt takes over 32.1 and
 36.6 ms; a cone's foot with the tip in reach, where the faces are made
 twice, 2.0 and 3.5 ms, and a cone stump's top 2.5 and 3.8 ms.
+
+Those were taken one revision earlier; the last one adds a copy of the
+history per feature that has a first attempt. Taken again on it, the box
+busier (load 1.2 to 2): the plate 1941 ms before and 1973 ms now (rounds:
+1941 to 2261 before, 1973 to 2009 now); a rounded box's whole top rim, the
+first attempt taken, 33.0 and 33.8 ms.
