@@ -1927,3 +1927,129 @@ record's layout changed.
 three cases of brep-bench as its OCCT implementation builds them, written out
 unchanged. brep-bench is MIT OR Apache-2.0; its notice is in
 `models/bench_LICENSE.md`.
+
+## Defeaturing: the piece of a face beyond, and a cone's tip (`dcd4de6c71`, 2027-01-02)
+
+Removing a face from a solid (`BRepAlgoAPI_Defeaturing`, PartDesign's
+Defeaturing) runs the faces beside it on, cuts them by each other, picks of
+each one the pieces that continue the face, and builds the solid again.
+Official OCCT 8.0.1 gives the same as the fork did on every line below.
+
+**The defects**, all valid solids without a warning, or nothing done:
+
+| the solid, a round removed | right | was |
+|---|---|---|
+| half a ball of radius 5, the round of 1 at its rim | 261.799388 | 523.598776, the whole ball |
+| a cap of that ball, a ball with a flat below or above its middle | 54.454273, 469.144503, 410.501440 | 523.598776, the whole ball |
+| the ball flat on both sides, one rim's round, or both | 414.690230 | 469.144503; 523.598776 for both |
+| a post (cylinder r 4, h 6) with a cap of a ball of radius 5, the round between them | 356.047167 | 469.144503: the cylinder gone, a ball with a flat |
+| a countersunk hole, the round between cone and hole | 3604.159326 | 3717.256661: a plain hole |
+| a cone with a tip, the round at its foot (flat or tall; a pencil's shoulder) | the cone | nothing removed, the shape as it was |
+| a cone cut through its tip, a chamfer that took the tip off | 240.434584 | nothing removed |
+
+**The causes**, traced by prints in `BOPAlgo_RemoveFeatures.cxx`:
+
+*The piece beyond.* Of the pieces of an extended face the right ones are
+picked by the edges the face has apart from the feature's: a piece holding
+such an edge in its direction is valid, one holding it reversed is dropped,
+and a piece holding none stayed whenever it hung together with a valid one,
+or where no piece was valid at all. A sphere beside a round has no such edge
+(a seam and a pole), so both halves of the whole sphere stayed. A sphere and
+a cylinder, or a cone and a cylinder, meet a second time when run on (the
+post's sphere meets its cylinder again at the foot; the countersink's cone
+meets the hole on its other nappe), and the piece between stayed. The volume
+maker then built two or three solids, the right one among them, and the step
+that takes a face between two solids for a needless split joined them:
+261.8 + 261.8, 356.05 + 113.10, 3604.16 + 113.10.
+
+*The cone's tip.* `BRepLib::ExtendFace` runs a cone on past its tip onto the
+other nappe. Where the face ends at the tip, or the feature took the tip
+off, every piece reaches the border of the extension; all are taken then,
+and no solid can be made: `BOPAlgo_AlertUnableToRemoveTheFeature`.
+
+**The fix.** The feature is removed in two attempts, and the second is
+the removal exactly as it always was.
+
+For the first, a piece that holds no edge of the original face in its
+direction is left out where it does not overlap that face: a point inside
+the face (the middle of the first stretch, inside the face, of the line at
+the middle of its range: not on a seam, a pole or an edge) does not lie on
+the piece, and a point inside the piece does not lie on the face. And where
+a cone's tip is within the extension, the faces are made a second time with
+the cone run on up to its tip at most. Where a point is not found, a piece
+is not decided, and there is no first attempt.
+
+Pieces are judged by single points, and a piece may be wanted and have no
+point on the face: the flat top of a rounded box, its rim's round removed,
+is cut by the walls into pieces, and those in the corners lie wholly where
+the round was when the round is nearly as large as the corners'. Without
+such a piece the first attempt makes no solid and changes nothing; its
+warnings are set aside. The second attempt then runs with the old
+extension and all the pieces, and its result, warnings and history are its
+own. So a result differs from before only where the first attempt makes a
+solid. One file, no header, no exported name; nothing else in the kernel
+calls this algorithm.
+
+There is no fix level for it: an old document's Defeaturing that holds the
+whole ball gives the half ball when it is recomputed, and one that removed
+nothing from a cone removes the round.
+
+**The cases.** `run_tests.py`, `defeaturing_rounds`, 54 rows named
+`defeature ...`: a plain solid, some edges rounded, the rounds removed, and
+the solid as it was within 1e-6 of its volume, valid. The half ball with
+the ball's seam and poles turned seven ways; the post turned about its axis
+and its cap turned on it; the ball flat on both sides with one round or both
+removed at once; cones with a tip, tip up and down; the chamfer that takes
+the tip off; the countersunk hole; twelve plain ones that were right before
+and are (cone stumps, a pencil's foot, a cylinder's rim, a box's edge and
+corner, a boss, a ball on a plate, half a torus, the countersink's outer
+rim); eight whole rims, where the face inside the rim keeps no edge of its
+own and several of its pieces are wanted (a rounded box's top rim, both its
+rims, a box's, a cylinder's both, a stadium's, an L's); four rounded boxes
+whose rim's round is as large as the corners' or nearly, where the first
+attempt makes no solid and the second takes over; one call that removes two
+features, the first by the second attempt and the other by the first (a
+rounded box's rim and the round of a domed post hanging under it:
+12391.887842 before, 12278.790506 now and right); and the two of the next
+paragraph. On `0e947a3700` 26 pass and 28 fail; now 54.
+
+![Half a ball and a domed post, the round removed: before and now](models/pictures/defeature_ball.png)
+
+**As it is: the right solid, called not valid.** A cylinder with half a
+ball on it (tangent), or the post above, the round at its FOOT removed: the
+solid is right (1047.197551, 356.047167) and valid until the last step, and
+not valid after it. The last step is `ShapeUpgrade_UnifySameDomain`, which
+leaves a sphere's seam edge with a wrong same-range flag where it unifies
+edges. Without Defeaturing: two cylinders one on the other and half a ball
+on top, fused and not refined, then unified with edges: not valid, in
+official OCCT as well; unified without edges, or refined by the program's
+own Refine: valid. Two rows named `..._invalid_as_it_is` hold it, and turn
+red when it is mended.
+
+**Validation** (Linux x86-64, on `0e947a3700`). The 54 rows; the boolean
+collection 198 (144 + 54), no earlier row changed; the everyday shapes, 77
+lines as before; Part's and PartDesign's suites, 1766 tests with the one
+known failure; the bench, 714 cases against the kernel before, case by
+case: 4 changed, all four from "wrong, called valid" to pass (the half
+ball's rim, the domed post twice, the flat cone's foot), none worse.
+
+Where the first attempt is taken, listed by a build that prints it and
+runs the old way beside it: in the bench 20 cases, all in `edit/`, 16 with
+the volume the old way gives and the 4 above; in the rows 39 calls, 28
+changed (the 28 rows that fail on the kernel before) and 11 the same, and
+4 calls where the second attempt takes over, each with the volume of the
+kernel before; in the everyday shapes and in the two suites no call. With a
+point forced not to be found, 48 rows give what the kernel before gives and
+6 (cones with a tip, where no piece needs a point) are right. History, by a
+driver: where the second attempt is used, what `Modified`, `Generated` and
+`IsDeleted` say of every face, edge and vertex of the input is the same as
+with the kernel before; in no case is an image outside the result or a
+shape gone without a word.
+
+Cost, least of 7 runs, three rounds, base and fix in turn, on a box that
+was not still (load about 1): a plate of 999 faces (992 holes), one hole's
+rim round removed, 2238 ms before and 2286 ms now, within the scatter of
+the rounds (2238 to 2491 before); a box's corner of three rounds 10.4 and
+10.7 ms; a rounded box's rim where the second attempt takes over 32.1 and
+36.6 ms; a cone's foot with the tip in reach, where the faces are made
+twice, 2.0 and 3.5 ms, and a cone stump's top 2.5 and 3.8 ms.
