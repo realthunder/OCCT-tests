@@ -4351,7 +4351,8 @@ def as_it_is_case(name, shape, edges, size, today, right):
 # An octahedron, all twelve edges chamfered, four chamfers at every vertex: the
 # chamfers' planes and a flat corner (the bench's convention, brep-bench) leave
 # 1257.687982 at 1 and 917.333333 at sqrt(6). The four edges of one corner
-# alone: the four planes leave 1308.481104.
+# alone, by the same convention: 1307.755329 (the four planes alone leave
+# 1308.481104).
 _octa = _octahedron()
 as_it_is_case(
     "octahedron_all_edges_chamfer_1_as_it_is", _octa, _octa.Edges, 1, 1243.676744, 1257.687982
@@ -4374,7 +4375,7 @@ as_it_is_case(
     ],
     1,
     1305.420117,
-    1308.481104,
+    1307.755329,
 )
 # The block of "A chamfer that touches a hole", the circle's own vertex at the
 # touching point, turned off the axes: one chamfer that ends at the block's
@@ -4414,6 +4415,56 @@ as_it_is_case(
     1,
     11565.605384,
     11564.004524,
+)
+
+
+# The octahedron's corner with chamfers of different sizes, 1 on the edges to
+# +y and -y, 2 on the edge to +z, 3 on the edge to -z: made by the ordinary
+# road, not the fallback. The four points where two neighbouring chamfer lines
+# meet lie in one plane, so the corner is a flat quadrilateral and the figure
+# is exact: 1243.584902, the chamfers' planes and that flat (README.md, "A
+# corner of four chamfers of different sizes").
+def sizes_at_a_corner_case(name, shape, sizes, right):
+    """Part::Chamfer with a size of its own for each edge; `sizes` maps the
+    far end of an edge at (10, 0, 0) to its size."""
+    try:
+        before = signature(shape)
+        doc = App.newDocument("Corner", hidden=True, temp=True)
+        try:
+            base = doc.addObject("Part::Feature", "Base")
+            base.Shape = shape
+            chamfer = doc.addObject("Part::Chamfer", "Chamfer")
+            chamfer.Base = base
+            edges = []
+            for i, e in enumerate(shape.Edges, 1):
+                ends = [v.Point for v in e.Vertexes]
+                if not any(p.distanceToPoint(V(10, 0, 0)) < 1e-7 for p in ends):
+                    continue
+                far = [p for p in ends if p.distanceToPoint(V(10, 0, 0)) > 1e-7][0]
+                size = [d for at, d in sizes if far.distanceToPoint(V(*at)) < 1e-7][0]
+                edges.append((i, size, size))
+            chamfer.Edges = edges
+            doc.recompute()
+            if not chamfer.isValid():
+                ok, detail = False, "refused: " + chamfer.getStatusString()
+            else:
+                r = chamfer.Shape
+                ok = r.isValid() and abs(r.Volume - right) <= 1e-6
+                detail = "valid=%s vol=%.6f for %.6f" % (r.isValid(), r.Volume, right)
+        finally:
+            App.closeDocument(doc.Name)
+        if signature(shape) != before:
+            ok, detail = False, "input changed; " + detail
+        report(name, ok, False, detail)
+    except Exception as e:
+        report(name, False, False, "EXCEPTION " + str(e).strip().splitlines()[-1])
+
+
+sizes_at_a_corner_case(
+    "octahedron_one_corner_chamfers_1_2_3_1",
+    _octa,
+    (((0, 10, 0), 1), ((0, -10, 0), 1), ((0, 0, 10), 2), ((0, 0, -10), 3)),
+    1243.584902,
 )
 
 counts = {}

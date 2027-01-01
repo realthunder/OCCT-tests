@@ -7992,6 +7992,35 @@ sweep, none changed. The bench (`../../brep-bench`), 714 cases, none
 changed. FreeCAD's Part and PartDesign suites as before. No symbol of
 upstream's gone but the weak ones gone before; one source file, no header.
 
+## A corner of four chamfers of different sizes (as it is, 2027-01-01)
+
+The octahedron's corner at (10, 0, 0), its four edges chamfered by 1 on the
+edges to +y and -y, 2 on the edge to +z and 3 on the edge to -z (and by 0.5,
+0.5, 1.5, 1): made by the ordinary road by both kernels, not by the setback
+fallback, the fork the same at levels 0 and 4. The two differ, and the
+question was which is right.
+
+The four chamfers' planes alone leave 1245.353977 (as half spaces by hand,
+and as the four chamfers each alone put together; 1309.835914 for the smaller
+sizes). No kernel gives that, and none should: a corner is closed beyond the
+planes (a box's corner at 1 is 985.666667, its three planes alone 985.750000).
+The corner is the figure between the four points where two neighbouring
+chamfer lines meet on a face. With these sizes the four points lie in one
+plane, so the corner is a flat quadrilateral and there is one exact figure:
+1243.584902, and 1309.614779 for the smaller sizes.
+
+The fork gives exactly that, nothing outside it and nothing short; its corner
+face is flat, with the quadrilateral's area (7.453560). Official OCCT gives
+0.255 less (0.053 for the smaller sizes), all of it inside the exact body:
+the four edges of its corner face are the same four lines, but the face
+between them is a B-spline of degree 8 x 8 that dents into the body by 0.26
+at most (0.13), area 8.411568. Nothing to mend.
+`octahedron_one_corner_chamfers_1_2_3_1` holds the figure.
+
+Where the four points do not lie in one plane (1, 2, 1, 2 round the corner:
+the tetrahedron between them has 1.09), and at four equal sizes, official
+OCCT refuses and the fork's answer is the fallback's: under "Open" below.
+
 ## Open: a corner of planes closed by a patch (2027-01-01)
 
 **What it is.** Where the computation fails at a vertex, the setback fallback
@@ -8003,7 +8032,7 @@ planes it is not always the chamfer asked for, and nothing says so:
 |---------|------|-----------------|---------------------------|
 | an octahedron (\|x\| + \|y\| + \|z\| <= 10), all twelve edges, 1 | 1243.676744 | 1257.687982 | 14.01 |
 | the same, sqrt(6) | 711.410715 | 917.333333 | 14.01 |
-| the four edges of one of its corners, 1 | 1305.420117 | 1308.481104 | 3.06 |
+| the four edges of one of its corners, 1 | 1305.420117 | 1307.755329 | 2.34 |
 | the block of "A chamfer that touches a hole", the circle's own vertex at the touching point, turned off the axes, 5 | 22540.319360 | 22494.690351 | 0.365 |
 | the post turned 45 degrees on the plate's rim, its foot, 0.5 | 38001.292023 | 38001.229167 | 0.503 |
 | #962, edges 51 and 72 together, 1 | 11575.980642 | 11573.950295 | 2.03 |
@@ -8012,7 +8041,11 @@ planes it is not always the chamfer asked for, and nothing says so:
 (For the octahedron the planes are the chamfers' and a flat corner, the
 bench's convention in `../../brep-bench`; for the pairs the figure is the two
 chamfers each alone, put together.) The octahedron is the bench's case: the
-fork refused it before the fallback took chamfers (`3f5f5832d5`).
+fork refused it before the fallback took chamfers (`3f5f5832d5`). For the one
+corner this table first had 1308.481104 and 3.06, and 3.06 a corner below:
+that was the four planes alone; by the convention of the other rows it is
+1307.755329, the flat corner at x = 8.367007, and 2.34 -- a sixth of the
+twelve edges' 14.01.
 
 **Tried, and not taken: a refusal.** Two commits on the side branch
 `chamfer-1584` (`121d35e862`, `36d68353fa`) refused the fallback's answer,
@@ -8062,7 +8095,7 @@ With the cases above in the same terms:
 | the post's foot, 0.5 | 1.5 | 1.87 | 0.44 | 0.503 |
 | #962, E50 with E72 at 1 (and E56 with E94) | 1.5 | 6.77 | 0.69 | 1.60 |
 | #962, E51 with E72 at 1 and at 0.3 (and E55 with E94) | 1.5 | 1.96 | 0.89 | 2.03 |
-| the octahedron, 1 | 2 | 2.76 | 1.38 | 3.06 a corner |
+| the octahedron, 1 | 2 | 2.76 | 1.38 | 2.34 a corner |
 
 Neither measure parts right from wrong. By reach, against the size or against
 what the step explains, the turned block (4.12) stands beside pairs that are
