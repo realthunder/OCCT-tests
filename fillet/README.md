@@ -7797,11 +7797,114 @@ made in, and is made in 16 of the suite's cases. No symbol of upstream's gone
 but the weak one gone before; no header is touched. Not run: the other suites
 (the change is in TKFillet only).
 
+## A chamfer that touches a hole (`1349ecaad1`, from fix level 4, 2027-01-01)
+
+**Where it was met.** `../everyday`, "an edge beside a round hole, chamfer just
+touches it": a block 40 x 30 x 20 with a hole of radius 4 that stands 9 behind
+its top front edge, the edge chamfered by 5. The chamfer's line on the top
+face, y = 5, and the hole's circle have one point in common, (20, 5, 20), and
+no vertex there. Official OCCT returns the right solid (22494.690351), and
+BRepCheck calls it invalid: the top face's wires intersect. The fork refuses a
+result BRepCheck finds invalid, so it gave nothing, at every fix level, where
+official OCCT under FreeCAD gave the part (FreeCAD repairs an invalid chamfer
+itself, and the repair cuts both edges at the point). A chamfer of 4.999 is
+made by both, one of 5.001 refused by both.
+
+**The fix.** The last computation of all, after every fallback has left the
+result invalid or made nothing, cuts the chamfer's line and the hole's rim at
+the point and gives them one vertex (`ChFi3d_FindTouchingWires`,
+`ChFi3d_JoinTouchingWires`, in `ChFi3d_Builder::Compute`). What it is held to:
+
+- Chamfers only. A fillet refused there is computed once more with its radius
+  a hair smaller (`ChFi3d_FilBuilder`, 1e-5), which answers the same touch
+  another way, and those answers stay.
+- Only a result BRepCheck finds invalid, and only after every fallback: a sound
+  result, and an answer a fallback makes, stay what they are.
+- Only an edge the computation made and an edge of another wire of the same
+  face, neither looser than the computation's own tolerance, that come within
+  the sum of their tolerances in one point. Nothing is moved. The new vertex
+  has the larger of the two edges' tolerances, 1e-7 on the block, and no edge
+  or vertex that was there gets another tolerance.
+- Taken only where the result is then valid, passes through itself nowhere
+  (the whole-shape check, BOPAlgo_ArgumentAnalyzer), and has the faces and the
+  volume it had. Else it is refused as before. (A part that the whole-shape
+  check complains of elsewhere is therefore refused as before too.)
+- History: the maker tells of the rim as modified into its two pieces
+  (`Modified()`); the line's pieces bound the face the chamfered edge
+  generates.
+
+From fix level 4. A level below notes the refusal and goes on to level 4, as
+with every later correction ("Levels below 4 go on to level 4"): a document
+keeps every shape it has, and a chamfer that showed an error there shows the
+part after a recompute.
+
+![the top face before and after](models/pictures/chamfer_touches_two_holes.png)
+
+**What was measured.** The block with the hole on the top face (top), on the
+front face (front), two holes on the top face (two), one on each face (both),
+the hole's circle with its own vertex at the touching point (seam), half a
+hole at the block's end (end); each as it stands and turned off the axes
+(17 degrees about (1, 2, 3)); a chamfer and a fillet; sizes 4.999, 5 and
+5.001; fix levels 0, 3 and 4: 216 runs on the kernel before and on this one.
+Seven runs change, the same at the three levels, each a refused chamfer of 5
+made the right solid, valid, the whole-shape check silent, with the faces of
+4.999, two edges and one vertex more for each touch:
+
+| chamfer 5 | before | now | volume |
+|-----------|--------|-----|--------|
+| top | refused | made | 22494.690351 |
+| front | refused | made | 21992.035526 |
+| front, turned | refused | made | 21992.035526 |
+| two | refused | made | 21489.380702 |
+| two, turned | refused | made | 21489.380702 |
+| both | refused | made | 20986.725877 |
+| both, turned | refused | made | 20986.725877 |
+
+Every other line is the same, every fillet's line among them.
+
+**What stays as it is.**
+
+- *A touch that is a rounding off.* The top hole turned off the axes, in the
+  driver (`history_at_a_touched_hole.cpp`): the line and the rim are 4e-16
+  apart, BRepCheck finds nothing, and the result is made as official OCCT
+  makes it, valid, with no common vertex. (The same block turned in
+  `run_tests.py` comes out a rounding otherwise and is joined; the row takes
+  either.) The same by a fillet: on the top face the result is valid with the
+  fillet's line and the rim touching; on the front face official OCCT's is
+  invalid and the fork's hair smaller radius gives a valid one with 8.6e-4
+  more volume. The solid is right in all of them. What it costs: a cut and a
+  fuse with a box across the touching point are valid and right; the *common*
+  with that box has the right volume and BRepCheck calls it invalid -- official
+  OCCT's too. Joining these as well would add two edges to shapes documents
+  have today, so it waits for the next fix level, after the release;
+  `fillet_touches_hole_top_common` is XFAIL while the common is invalid.
+- *The circle's own vertex at the touching point.* Refused on the axes by both
+  kernels (official OCCT's computation ends "not done"; the edges there are
+  loose, 0.03, which the join does not take). Turned off the axes the fork
+  gives a wrong solid there; see the next section.
+- *A fillet on a piece of the split line* (`fillet_after_touching_chamfer.py`,
+  in the program): a Fillet of 0.5 on the piece from x = 0 to 20 is refused,
+  and says so ("Fillet failed on Edge9"), the piece ending in the vertex of
+  four edges; with the chamfer at 4.999 it lies on the line, at 5 it is
+  refused again, five steps there and back.
+
+**The cases.** `chamfer_touches_hole_<top|front|two|both>[_turned]` (8, red
+before), `chamfer_under_hole_top`, `chamfer_into_hole_top[_turned]_refused`,
+`chamfer_touches_hole_end[_turned]`, `chamfer_touches_hole_seam_refused`,
+`fillet_touches_hole_<top|front>[_turned]`, `chamfer_touches_hole_top_common`
+(red before), `fillet_touches_hole_top_common` (XFAIL): 20 rows, 9 red before.
+`history_at_a_touched_hole.cpp`: 24 rows by the kernel's own maker (made,
+history, vertex; for top, front, two, both, plain and turned), 7 red before,
+and 7 red without the entry in the builder's splits (the rim "gone without a
+word"). `fillet_after_touching_chamfer.py`: the walk in the program, which
+stopped at "no chamfer at the first size" before.
+
 ## Known broken (XFAIL)
 
 | Case | Symptom |
 |------|---------|
 | `issue962_rib_chamfer_1.2` | "Self-intersecting wire" on the rib's wall: the chain turns from the rib's top down its front on an arc of radius 1, and a chamfer of 1 or more turns back on itself there. Inherent, measured 2026-10-10: split and refined shapes alike are valid at 0.9, 0.95, 0.99 (equal volumes), refused at 1, and invalid from 1.01 to 1.5 (refused since `6271a7f719`) -- upstream's behaviour on a wall in one face. Left as it is (decided): FreeCAD rejects an invalid result; refusing early would move every chamfer along a tight arc. Refused before, at the foot, which is made now |
+| `fillet_touches_hole_top_common` | The common of a box with a filleted block whose fillet line touches a hole's rim (no vertex there): right volume, invalid for BRepCheck; official OCCT's too. See "A chamfer that touches a hole" |
 
 ## Pictures
 
@@ -7825,6 +7928,10 @@ and the pictures' first column is without them.)
 tests/fork/fillet/
   README.md          this file
   run_tests.py       the suite (FreeCADCmd script)
+  history_at_a_touched_hole.cpp
+                     a chamfer that touches a hole, by the kernel's own maker
+  fillet_after_touching_chamfer.py
+                     the same in the program, a fillet on the split line
   models/            captured models and shapes
     Fillet.md        the fixes, before and after, in pictures
     pictures/        before and after, one PNG per fixed case
