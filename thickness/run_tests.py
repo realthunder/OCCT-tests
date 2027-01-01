@@ -4486,6 +4486,176 @@ for _name, _shape in (_cut_back[0], _cut_back[2]):
         own_refusal_case("%s_side_join_in%g_refused" % (_name, _t), _shape, _round_side(_shape),
                          -_t, False, 2, 5)
 
+# Sec 135, the fork's offset fix level 5: a wall as thick as a round. A box 20 x 14 x 10 with
+# upright edges rounded 2, a face removed 2 inward: each round's offset is no surface but a line,
+# its axis, and the walls either side of it meet there in a sharp edge. Sec 106 gave the two long
+# edges of such a face one image where the face has no other edge but a seam (a torus between two
+# faces); a round between two flats has an arc at either end as well, which shrinks to a point,
+# and was passed over -- and where the removed face held such an arc, the round's offset face,
+# which has no surface, was carried on to it: an exception of the kernel's (upstream's too, a
+# crash in the bench's shell/round-shrunk-to-an-edge). Refused at every face, and made at 1.9 and
+# at 2.1. The volumes are the part's less the sharp box the walls leave (top or bottom removed:
+# 16 x 10 x 8; a side: 18 x 10 x 6 or 16 x 12 x 6), and, where the removed side runs smoothly
+# into a round, plus a quarter tube of radius 2 along each such edge, 6 pi: the lips, as at any
+# other wall. A round itself removed leaves the hollow closed, 16 x 10 x 6, as it is at 1.9.
+# With the four bottom edges rounded as well the corners are balls; the hollow with the top
+# removed is the same sharp box.
+def _box_rounded2(uprights, bottom=False):
+    box = Part.makeBox(20, 14, 10)
+    up = [e for e in box.Edges if abs(e.BoundBox.XLength) < 1e-9 and abs(e.BoundBox.YLength) < 1e-9]
+    low = [e for e in box.Edges if abs(e.BoundBox.ZMax) < 1e-9]
+    return box.makeFillet(2, up[:uprights] + (low if bottom else []))
+
+
+def _face_at(shape, x, y, z):
+    found = [i + 1 for i, f in enumerate(shape.Faces)
+             if f.CenterOfMass.distanceToPoint(App.Vector(x, y, z)) < 1.5]
+    assert len(found) == 1, (x, y, z, found)
+    return found[0]
+
+
+def _off_the_axes(shape):
+    """Turned by 17 degrees about z and by 31 about the diagonal of x and y, and moved: no
+    face along an axis, no seam where a round begins."""
+    moved = shape.copy()
+    turn = App.Rotation(App.Vector(1, 1, 0), 31).multiply(App.Rotation(App.Vector(0, 0, 1), 17))
+    moved.transformShape(App.Placement(App.Vector(3.3, -4.1, 5.7), turn).Matrix, True)
+    return moved
+
+
+_one, _four, _balls = _box_rounded2(1), _box_rounded2(4), _box_rounded2(4, True)
+_pi = 3.141592653589793
+for _tag, _shape, _at, _volume in (
+        ("four_uprights_top", _four, (10, 7, 10), _four.Volume - 1280),
+        ("four_uprights_bottom", _four, (10, 7, 0), _four.Volume - 1280),
+        ("four_uprights_side_beside_two_rounds", _four, (0, 7, 5), _four.Volume - 1080 + 12 * _pi),
+        ("four_uprights_long_side_beside_two_rounds", _four, (10, 0, 5),
+         _four.Volume - 1152 + 12 * _pi),
+        ("one_upright_top", _one, (10, 7, 10), _one.Volume - 1280),
+        ("one_upright_bottom", _one, (10, 7, 0), _one.Volume - 1280),
+        ("one_upright_side_beside_the_round", _one, (0, 8, 5), _one.Volume - 1080 + 6 * _pi),
+        ("one_upright_side_away_from_it", _one, (10, 14, 5), _one.Volume - 1152),
+        ("ball_corners_top", _balls, (10, 7, 10), _balls.Volume - 1280)):
+    _name = "box_round2_%s_in2_wall_as_round" % _tag
+    _face = _face_at(_shape, *_at)
+    thickness_case(_name, _shape, _face, -2.0, "pass", _volume, fix_level=5)
+    own_refusal_case(_name + "_refused_level4", _shape, [_face], -2.0, False, 0, fix_level=4)
+    if _shape is _four:
+        # turned and moved off the axes: the same solid
+        thickness_case(_name + "_off_the_axes", _off_the_axes(_shape), _face, -2.0, "pass",
+                       _volume, fix_level=5)
+for _x, _y in ((1, 1), (1, 13), (19, 1), (19, 13)):
+    _face = _face_at(_four, _x, _y, 5)
+    _name = "box_round2_four_uprights_round_%d_%d_in2" % (_x, _y)
+    _sealed_at_level5_case(_name + "_sealed", _four, _face, -2.0, (_four.Volume, 960.0),
+                           _four.Volume - 960)
+    _sealed_at_level5_case(_name + "_sealed_off_the_axes", _off_the_axes(_four), _face, -2.0,
+                           (_four.Volume, 960.0), _four.Volume - 960)
+    # The Intersection join keeps a face of no area for a vanished round, and what comes of it
+    # differed from a corner to its mirror image (one of these four made, three refused, with
+    # the rule taken there too). The rule is the Arc join's; these are refused, all four, as
+    # they are at 1.9 and at 2.1.
+    own_refusal_case(_name + "_join_refused", _four, [_face], -2.0, False, 2, 5)
+# The Intersection join takes the Arc join's answer where the faces beside the removed one are
+# planes (sec 97).
+thickness_case("box_round2_four_uprights_top_join_in2_wall_as_round", _four,
+               _face_at(_four, 10, 7, 10), -2.0, "pass", _four.Volume - 1280, False, 2,
+               fix_level=5)
+# Not made, and not to be made wrong: an L with its inner corner rounded 2, a wall beside the
+# round removed 2 outward. The round's offset is a line here too, but the arcs at its ends are
+# convex and get tubes outward -- tubes round an arc of their own radius, no surfaces either.
+# Refused at every level, both joins (invalid, 2996.6462, with the rule taken here).
+_ell = Part.Face(Part.makePolygon([App.Vector(*p) for p in (
+    (0, 0, 0), (20, 0, 0), (20, 8, 0), (8, 8, 0), (8, 20, 0), (0, 20, 0), (0, 0, 0))])).extrude(
+        App.Vector(0, 0, 10))
+_ell = _ell.makeFillet(2, [e for e in _ell.Edges if abs(e.BoundBox.ZLength - 10) < 1e-9
+                           and abs(e.BoundBox.XMin - 8) < 1e-9 and abs(e.BoundBox.YMin - 8) < 1e-9])
+for _join in (0, 2):
+    for _level in (0, 5):
+        own_refusal_case("ell_inner_round2_wall_out2_%slevel%d_refused" % (
+            "join_" if _join else "", _level), _ell, [_face_at(_ell, 15, 8, 5)], 2.0, False, _join,
+                         _level)
+
+# Sec 136, level 5: a wall as thick as a round that mitres with the next. The box 20 x 14 x 10
+# with its four bottom edges rounded 2 and its uprights sharp: at a wall of 2 each round shrinks
+# to a line, but its two long edges differ in length (the wall's runs on past the rounds at
+# either end, the floor's ends at them) and get no one image as in sec 135. Every face of the
+# answer was built and right, and the wall's offset and the floor's each kept their own edge
+# along the line: an open shell, refused, where 1.9 and 2.1 are made. The two edges are sewn
+# (BRepOffset_MakeOffset.cxx, sewAlongShrunkRounds). The volumes are the part's less the sharp
+# box (the top removed: 16 x 10 x 8; a side: 18 x 10 x 6 or 16 x 12 x 6), plus, where the removed
+# side runs smoothly into the round below it, a quarter tube of radius 2 along that edge (10 pi
+# or 16 pi), as in sec 135.
+_low = _box_rounded2(0, True)
+for _tag, _at, _volume in (
+        ("top", (10, 7, 10), _low.Volume - 1280),
+        ("side_above_a_round", (0, 7, 6), _low.Volume - 1080 + 10 * _pi),
+        ("long_side_above_a_round", (10, 0, 6), _low.Volume - 1152 + 16 * _pi)):
+    _name = "box_low_round2_%s_in2_wall_as_round" % _tag
+    _face = _face_at(_low, *_at)
+    thickness_case(_name, _low, _face, -2.0, "pass", _volume, fix_level=5)
+    own_refusal_case(_name + "_refused_level4", _low, [_face], -2.0, False, 0, fix_level=4)
+    thickness_case(_name + "_off_the_axes", _off_the_axes(_low), _face, -2.0, "pass", _volume,
+                   fix_level=5)
+thickness_case("box_low_round2_top_join_in2_wall_as_round", _low, _face_at(_low, 10, 7, 10), -2.0,
+               "pass", _low.Volume - 1280, False, 2, fix_level=5)
+# Left refused: the bottom removed, where the opening's rim is the rounds themselves, and a
+# round removed.
+own_refusal_case("box_low_round2_bottom_in2_refused", _low, [_face_at(_low, 10, 7, 0)], -2.0,
+                 False, 0, 5)
+own_refusal_case("box_low_round2_round_in2_refused", _low, [_face_at(_low, 0.6, 7, 0.6)], -2.0,
+                 False, 0, 5)
+# The L of sec 135 has a round that shrinks to a line too, and is no such round: its long edges
+# are alike, and the arcs at its ends get tubes. Every face of it, 2 outward, both joins: refused
+# (sewn without asking, four of these came right and two invalid, 2996.6462).
+for _join in (0, 2):
+    for _face in range(1, len(_ell.Faces) + 1):
+        own_refusal_case("ell_inner_round2_face%d_out2_%srefused" % (
+            _face, "join_" if _join else ""), _ell, [_face], 2.0, False, _join, 5)
+
+
+# The sewing takes the two edges on the line and nothing else: its tolerance is twice that of
+# those edges and their vertices (5.6e-7 here). Two parts with an edge of 0.01 near a corner:
+# one upright edge chamfered by 0.01 (the chamfer's offset is passed by the walls' and lies loose
+# among the faces until the shells are chosen), and a step of 0.01 in one wall from the height
+# 2.3 up (its inner edge gets a tube, which the hollow's wall runs into 0.2 under the step). The
+# answer is the figure by hand to 1e-5, and the shortest edge of the part is in it.
+def _small_edge_case(name, shape, volume):
+    previous = set_offset_fix_level(5)
+    try:
+        before = signature(shape)
+        short = min(e.Length for e in shape.Edges)
+        r = shape.makeThickness([shape.Faces[_face_at(shape, 10, 7, 10) - 1]], -2.0, 1e-7, False,
+                                False, 0, 0)
+        problems = input_problems(shape, before)
+        if not r.isValid() or r.ShapeType != "Solid" or len(r.Shells) != 1:
+            problems.append("no valid solid of one shell")
+        if abs(r.Volume - volume) > 1e-5:
+            problems.append("volume %.6f != %.6f" % (r.Volume, volume))
+        if abs(min(e.Length for e in r.Edges) - short) > 1e-9:
+            problems.append("shortest edge %.6f, the part's %.6f" % (
+                min(e.Length for e in r.Edges), short))
+        report(name, not problems, False,
+               "; ".join(problems) if problems else "vol=%.6f" % r.Volume)
+    except Exception as e:
+        report(name, False, False, "EXCEPTION " + str(e).strip().splitlines()[-1][:80])
+    finally:
+        set_offset_fix_level(previous)
+
+
+_corner = Part.Face(Part.makePolygon([App.Vector(*p) for p in (
+    (-1, -1, 0), (1.01, -1, 0), (-1, 1.01, 0), (-1, -1, 0))])).extrude(App.Vector(0, 0, 10))
+_chamfered = _low.cut(_corner).removeSplitter()
+_small_edge_case("box_low_round2_upright_chamfer0.01_top_in2", _chamfered,
+                 _chamfered.Volume - 1280)
+_stepped = _low.cut(Part.makeBox(0.01, 14, 7.7, App.Vector(0, 0, 2.3))).removeSplitter()
+# under the step the wall's inner face is at x = 2, over it at x = 2.01, and between the two
+# the tube of radius 2 about the step's inner edge (x = 0.01, z = 2.3), from 2.3 - h up
+_h = (4 - 1.99 ** 2) ** 0.5
+_blend = 0.01 * _h + (_h / 2) * (4 - _h * _h) ** 0.5 + 2 * math.asin(_h / 2) - 2 * _h
+_small_edge_case("box_low_round2_wall_step0.01_top_in2", _stepped,
+                 _stepped.Volume - (1280 - 10 * (0.01 * 7.7 + _blend)))
+
 counts = {}
 for _, verdict, _ in results:
     counts[verdict] = counts.get(verdict, 0) + 1

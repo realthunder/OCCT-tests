@@ -1,4 +1,4 @@
-# upstream: OCCT 8.0.1; fork: ef9b64d545; what a result means: README.md
+# upstream: OCCT 8.0.1; fork: b222eed5fd; what a result means: README.md
 shape	command	volume	upstream	fork
 one edge, round = the width of the face	PartDesign Fillet	205.663706	refused	right
 two edges, round = half the width	PartDesign Fillet	222.831853	refused	refused
@@ -32,13 +32,13 @@ a disc's rim, chamfer = its radius	PartDesign Chamfer	523.598776	right	right
 a disc's rim, chamfer = its height	PartDesign Chamfer	122.522113	refused	refused
 a square's four uprights, chamfer = half its side	PartDesign Chamfer	250.000000	refused	refused
 a box, its uprights rounded by 2, a wall under it	PartDesign Thickness	1177.987822	right	right
-a box, its uprights rounded by 2, the wall as thick	PartDesign Thickness	1485.663706	refused	refused
+a box, its uprights rounded by 2, the wall as thick	PartDesign Thickness	1485.663706	refused	right
 a box, its uprights rounded by 2, a thicker wall	PartDesign Thickness	1981.663706	refused	right
 a box, its bottom edges rounded by 2, a wall under it	PartDesign Thickness	1158.152642	right	right
-a box, its bottom edges rounded by 2, the wall as thick	PartDesign Thickness	1464.696152	refused	refused
+a box, its bottom edges rounded by 2, the wall as thick	PartDesign Thickness	1464.696152	refused	right
 a box, its bottom edges rounded by 2, a thicker wall	PartDesign Thickness	1960.696152	refused	right
 a box, its uprights and bottom edges rounded by 2, a wall under it	PartDesign Thickness	1127.893783	right	right
-a box, its uprights and bottom edges rounded by 2, the wall as thick	PartDesign Thickness	1432.648944	refused	refused
+a box, its uprights and bottom edges rounded by 2, the wall as thick	PartDesign Thickness	1432.648944	refused	right
 a box, its uprights and bottom edges rounded by 2, a thicker wall	PartDesign Thickness	1928.648944	refused	right
 a cup, its foot rounded by 2, the wall as thick	PartDesign Thickness	2612.544731	refused	right
 a box, wall = half its width: nothing hollow	PartDesign Thickness	480.000000	invalid	refused
@@ -50,9 +50,9 @@ a drilled plate, grown by = the hole's radius	Part Offset	6300.904006	refused	re
 a drilled plate, grown by more than the hole's radius	Part Offset	8548.447247	refused	refused
 an L, grown by = its inner round	Part Offset	7026.350065	refused	refused
 an L, grown by more than its inner round	Part Offset	9324.099520	refused	refused
-a box, shrunk by = its uprights' round	Part Offset	960.000000	refused	refused
+a box, shrunk by = its uprights' round	Part Offset	960.000000	refused	right
 a box, shrunk by more than its uprights' round	Part Offset	448.000000	refused	refused
-a box, shrunk by = every edge's round	Part Offset	960.000000	invalid	refused
+a box, shrunk by = every edge's round	Part Offset	960.000000	invalid	right
 a box, shrunk by less than every edge's round	Part Offset	1696.719755	right	right
 a draft whose sides stop short of meeting	PartDesign Draft	1323.000000	right	right
 a taper whose sides stop short of meeting	Part Extrusion	1323.000000	right	right
