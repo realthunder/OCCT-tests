@@ -8250,6 +8250,271 @@ inward gives no answer where an offset face is cut so
 `pocket_floor_round2_side_join_in0.5_refused`, `..in1_refused`, at level 5.
 Below level 5 the wrong answer stays: an old document keeps its shape.
 
+## A wall as thick as a round (level 5, 2027-01-01, sec 135)
+
+**The symptom.** A box 20 x 14 x 10 with its four uprights rounded 2, the
+top removed, a wall of 2 inward: the wall is as thick as the round, the
+round's offset is a line, and the hollow is the sharp box 16 x 10 x 8 --
+1485.6637, the part less 1280. Refused with the Arc join at every level,
+where 1.9 and 2.1 are made; refused so at level 5 for each of the ten faces
+of that box, for six of the seven of a box with one upright rounded, and
+for each of the 18 of one with its bottom edges rounded too.
+
+**The cause**, three things in `BRepOffset_MakeOffset.cxx`, traced on the
+box with one and with four rounds:
+
+1. Sec 106 gives the two long edges of a face that the offset shrinks to a
+   line one image. It took a face for such where it has two edges and no
+   more, which is the cup's bend: a whole ring. A round between two flats
+   has four, the two arcs at its ends besides, and each of those shrinks to
+   a point.
+2. `ToContext` leads the faces beside a removed face on to it, the shrunk
+   round among them. Its offset face has no surface to lead on: the
+   extension threw (a curve of no length), and the whole answer went with
+   it.
+3. The ends of the second long edge were bound to the ends of the first
+   one's image without asking anything. At the corner of a box that gave
+   the floor's offset a vertex 2.8 away from where it lies, with a
+   tolerance of 2.8.
+
+**The fix** (`longEdgesOfVanishedFace`, `MakeOffsetFaces`, `ToContext`; the
+Arc join, from fix level 5). An edge of the shrunk face whose points, moved
+by the offset along the face's normal, fall in one point is no long edge,
+and the face may have any number of them beside its two long ones. Not
+where such an edge is one a tube would be built round -- see the L below.
+`ToContext` passes the shrunk face over. The ends of the second long edge
+are bound only where the kernel binds the ends of any tangent edge: all the
+edges at the vertex tangent, or the offsets of the faces round it meeting
+in one point.
+
+| The box 20 x 14 x 10, rounds 2, wall 2 inward | Before | Now |
+|---|---|---|
+| four uprights rounded, the top (or the bottom) removed | refused | 1485.6637 = the part less 1280 |
+| a side 14 wide removed (two rounds beside it) | refused | 1723.3628 = the part less 1080, plus 12 pi |
+| a side 20 wide removed | refused | 1651.3628 = the part less 1152, plus 12 pi |
+| one upright rounded, the top removed | refused | 1511.4159 |
+| the side beside that round | refused | 1730.2655 |
+| the side away from it | refused | 1639.4159 |
+| uprights and bottom edges rounded (ball corners), the top removed | refused | 1432.6489 = the part less 1280 |
+| four uprights rounded, one of the rounds removed | refused | 1805.6637, sealed: the part less 960 |
+
+![the box cut through, before and after](models/pictures/wall_as_thick_as_a_round.png)
+
+The figures are the part less the sharp hollow, by hand; where a side is
+removed the wall keeps its thickness round the end of each round beside
+it, a quarter of a tube of radius 2 and 6 high, 6 pi each (the tubes stay
+beside a removed flat face, sec 133). The
+probe's judge agrees on the same shapes: 132 runs with the Arc join at 2
+inward and outward, 38 of them moved from refused, no point wrong and no
+point at the lips wrong (`probe/probe.py` over these shapes). The box
+turned 17 degrees about z and 31 about the diagonal of x and y and moved
+off the origin gives the same figures: no seam or axis helped.
+
+A round removed where the wall is as thick as the round: the two walls
+beside it meet in a line, nothing is left to open, and the answer is the
+part with the hollow closed (two shells), as sec 100 says for the wall
+thicker than that. Four vertices of that hollow carry a tolerance of
+0.001, on its top and bottom edges 2 from the corner; so does the one such
+answer the kernel made before (the box with one round); where from was not
+traced.
+
+**Every answer made before is the same.** The probe's 22 shapes, every
+face, four walls, both joins, at level 5: 1474 of 1792 runs made before,
+all 1474 with the same volume (to 1e-6), the same number of faces and the
+same largest vertex and edge tolerance. The shapes above, the cup of sec
+106 and the L below at six walls: 509 of 792 made before, all the same; 62
+from refused to made, none invalid, none made before and refused now.
+Level 0: 232 runs on those shapes, none moved.
+
+**The Intersection join.** The rule for the end arcs is the Arc join's
+only. With the Intersection join a shrunk round stays in the construction
+as a face of no area, and what comes of it hung on which corner it was:
+of the four rounds of the box, each removed in turn, one was made and its
+three mirrors refused, on each of two runs (pieces appeared beside the rounds at
+x = 20 and not beside those at x = 0; not traced further). An answer that
+hangs on which of four like corners it is has no place: all four are
+refused, as they are at 1.9 and 2.1. The runs with that join that are one
+shell come out at the Arc join's figures (the top removed: 1485.6637).
+
+**The inner round of an L, outward.** An L 20 x 20 x 10, its arms 8 wide,
+with its inner corner rounded 2, 2 outward: the round shrinks to a line again, but the
+arcs at its ends are edges a tube is built round, and with one image for
+the long edges those tubes were faces of no area -- 2996.6462, invalid.
+No image there, and the L stays refused as before, at every face and with
+both joins, at level 0 and 5.
+
+**A hair either side.** The round counts as shrunk to a line within the
+kernel's tolerance of its radius (1e-7). Sampled from 2 - 0.001 to 2 +
+0.001 inward, 19 walls, the top, a side and a round removed, one round and
+four, 114 runs: the only ones that changed are ten at the walls of 2 and of
+2 + 1e-7, made now. At 2 + 1e-7 the hollow's corner edge is the image of
+one of the two long edges, which lie 1.4e-7 apart there: the volume comes
+out 2.2e-5 off the figure by hand with four rounds and the top removed,
+2.8e-6 with one, 1.4e-5 with four and a round removed. From 2 - 0.0005 to
+2 - 1e-7 and at 2 + 1e-6 the top stays refused as before; nothing in the
+window is invalid, and nothing was made before and is refused now.
+
+**The rows.** `box_round2_four_uprights_{top,bottom,side_beside_two_rounds,long_side_beside_two_rounds}_in2_wall_as_round`,
+each with `_off_the_axes` and, below level 5, `_refused_level4`;
+`box_round2_one_upright_{top,bottom,side_beside_the_round,side_away_from_it}_in2_wall_as_round`;
+`box_round2_ball_corners_top_in2_wall_as_round`;
+`box_round2_four_uprights_round_<x>_<y>_in2_sealed` for each of the four
+rounds, with `_off_the_axes` and `_join_refused`;
+`box_round2_four_uprights_top_join_in2_wall_as_round`;
+`ell_inner_round2_wall_out2_level0_refused`, `..level5_refused` and the
+two with `_join_`. 22 of them fail on the kernel before.
+
+**Left.** Bottom edges rounded with the uprights sharp: the rounds mitre at
+the corners, the wall's long edge is the whole side and the floor's is
+shorter by the rounds, so the two have no one image; refused at 2, made at
+1.9 and 2.1 -- sec 136. The bottom rounds of the box with ball corners,
+removed: refused at 2 and 2.1. The L outward, above.
+
+**The cost** is measured with sec 136, under it.
+
+## A wall as thick as a round that mitres with the next (level 5, 2027-01-01, sec 136)
+
+**The symptom.** The box 20 x 14 x 10 with its four bottom edges rounded 2
+and its uprights sharp -- the rounds mitre at the corners --, the top
+removed, a wall of 2 inward: refused after sec 135 as before it, where 1.9
+and 2.1 are made. Each round shrinks to a line as in sec 135, but its two
+long edges differ in length: the wall's runs the whole side, past the rounds
+at either end, and the floor's ends at them. The two do not run alike and
+get no one image.
+
+**The cause** (traced on that box). Every face of the answer is built, and
+right: four walls, the floor, the rim. But the wall's offset and the
+floor's each keep their own edge along the line the round shrank to -- two
+edges on one line, from the same corner to the same corner once the walls
+beside them have cut both -- and the shell is open along the four bottom
+edges of the hollow.
+
+**The fix** (`BRepOffset_MakeOffset.cxx`: `isMitredVanishedRound`,
+`sewAlongShrunkRounds`, `MakeShells`; the Arc join, from fix level 5). Where
+the offset faces are made the line of each such round is noted: a face of a
+cylinder that the offset shrinks to its axis, with two straight edges along
+the axis of different length and no other edge that a tube is built round
+(the L of sec 135 is none: its long edges are alike, and the arcs at its
+ends get tubes). Where the shells are made, the edges held by one face
+alone that lie on a noted line are sewn, the two on a line made one
+(`BRepBuilderAPI_Sewing`, which the maker already uses for thick solids),
+with a tolerance of twice the largest among those edges and their vertices
+-- 5.6e-7 on the box -- and no wider. The sewing is held to those lines:
+
+- a face that the sewing made again must touch one of those edges;
+- none of them may be left with one face;
+- every other edge with one face must be the same edge after as before.
+  (There are such edges, and rightly: the rim of an opening, which the
+  part's own faces come to later, and the offset of a face that its
+  neighbours' offsets have passed, which lies loose among the faces until
+  the shells are chosen.)
+
+Otherwise nothing is taken from the sewing and the answer is refused as it
+was; so too where the sewing throws. An answer that was sewn is given only
+where it is a sound solid, valid and passing through itself nowhere
+(`IsSoundSolid`, as `MakeOffsetShape` ends; an answer that cannot be looked
+at is none).
+
+| The box, bottom edges rounded 2, wall 2 inward | Before | Now |
+|---|---|---|
+| the top removed | refused | 1464.6962 = the part (2744.6962) less 1280 |
+| a side 14 wide removed | refused | 1696.1121 = the part less 1080, plus 10 pi |
+| a side 20 wide removed | refused | 1642.9616 = the part less 1152, plus 16 pi |
+
+![the box cut through, before and after](models/pictures/wall_as_thick_as_a_mitred_round.png)
+
+By hand as in sec 135: the part less the sharp hollow, and where a side is
+removed, the floor keeps its thickness round the end of the round below the
+opening, a quarter of a tube of radius 2 along that edge. With the
+Intersection join the same figures. The probe's judge on these shapes
+(`probe/probe.py`, the Arc join, 2 inward and outward, 132 runs): the five
+runs above moved from refused, 400 points each and the points at the lips,
+none wrong; nothing else moved. Every answer made before sec 136 is the
+same in volume, number of faces and largest vertex and edge tolerance: 1474
+of the probe's 1792 runs, and 571 of 792 on the shapes of sec 135 and this
+one at six walls, where 10 moved from refused to made (these five, both
+joins), none is invalid and none went the other way. At level 0 nothing
+moves (232 runs).
+
+**Small edges stay.** The tolerance of the sewing is that of the two edges
+it is for, and cannot take a small edge elsewhere. Two parts with an edge
+of 0.01 near a corner, the top removed, 2 inward, both refused before:
+
+- one upright edge chamfered by 0.01. The chamfer's offset is passed by
+  the walls' and lies loose among the faces until the shells are chosen;
+  1464.695747, the part less 1280 to 1e-6, and the chamfer's end, 0.01414
+  long, is the shortest edge of the answer as of the part;
+- a step of 0.01 in one wall from the height 2.3 up. The step's inner edge
+  gets a tube, which the hollow's wall runs into 0.2 under the step (the
+  close-up in the picture); 1464.401474, the figure by hand to 1e-6 (the
+  box less the step's 0.01 over its height and less the sliver between the
+  wall and the tube), and the step's edges of 0.01 are in the answer.
+
+**What the names do.** A program finds a face or an edge of the answer
+again by what the maker says it came from (`Generated`, `Modified`), so the
+sewing tells the maker's images what every face and edge became.
+`names_at_a_shrunk_round.cpp` asks the kernel's maker at walls of 1.9, 2
+and 2.1 (the top removed):
+
+| | 1.9 | 2 | 2.1 |
+|---|---|---|---|
+| each flat that stays generates | one face | one face | one face |
+| the removed face is modified into | | one face, the rim | |
+| each round generates | one face, the hollow's round | nothing | nothing |
+| the faces of the two flats beside a round share | no edge (the round's face lies between) | one edge, the hollow's bottom edge, 16 or 10 long at z = 2 | one edge, 15.8 or 9.8 long at z = 2.1 |
+
+A tangent edge generates nothing at any wall, before this as after: the
+two long edges of a round are found by the faces that hold them. At 2 the
+two long edges of 1.9 have become one, the edge between the faces of the
+two flats -- which is how 2.1 has it.
+
+In the program (`fillet_after_thickness.py`: a PartDesign Thickness on the
+box, the top open, then a Fillet of 0.05 on one edge of the hollow, the
+wall changed under it): put on the upright edge where two walls of the
+hollow meet, the fillet stays on that edge from 1.9 to 2 to 2.1 and back
+to 2 and 1.9. Put on the hollow's bottom edge at 2, it stays on it at 2.1
+and back at 2; at 1.9, where that edge is not there (the hollow has a round
+of 0.1 between two edges), the fillet gives no answer and says "missing
+reference"; back at 2 it is on its edge again.
+
+**The rows.** `box_low_round2_{top,side_above_a_round,long_side_above_a_round}_in2_wall_as_round`,
+each with `_off_the_axes` and, below level 5, `_refused_level4`;
+`box_low_round2_top_join_in2_wall_as_round`;
+`box_low_round2_bottom_in2_refused`, `box_low_round2_round_in2_refused`;
+`ell_inner_round2_face<n>_out2_refused` and `.._join_refused` for each of
+the L's nine faces; `box_low_round2_upright_chamfer0.01_top_in2`,
+`box_low_round2_wall_step0.01_top_in2`. The kernel's rows of
+`names_at_a_shrunk_round.cpp` and the program's of
+`fillet_after_thickness.py` are run by hand (their headers say how).
+
+**The cost** of secs 135 and 136 together, on a still machine, the kernel
+before (`aebc8960f8`) and this one by turns. What was made before takes the
+time it took: the sweep at level 5 (928 runs, one process), median of five,
+27.48 s before and 27.47 s now, every line the same. One thickness of the
+boxes above, the top removed, median of 15, in seconds:
+
+| wall | bottom edges rounded, before | now | uprights rounded, before | now |
+|---|---|---|---|---|
+| 1.9 | 0.018 | 0.018 | 0.017 | 0.017 |
+| 2 | 0.019, refused | 0.012 | 0.003, refused | 0.012 |
+| 2.1 | 0.033 | 0.033 | 0.033 | 0.033 |
+
+The sewn answer takes less than its neighbours either side. The 232 runs
+of these shapes at walls of 2 in and out, of which 58 are made now that
+were refused: 59.4 s before, 37.5 s now (median of three; which runs are
+the shorter was not looked for).
+
+**The bench** (`brep-bench`, 714 cases) runs the kernel with its fix
+levels at 0 and shows nothing of sec 135 or 136: no case changes, and
+`shell/round-shrunk-to-an-edge`, the plate of sec 135 shelled as thick as
+its rounds, stays refused there. At level 5 that shape is the first row of
+sec 135.
+
+**What is left.** The bottom of that box removed: the opening's rim is the
+rounds themselves, the faces built are not the answer's, and the sewing is
+not for it; refused. A round removed where it mitres with the next:
+refused. The L outward (sec 135).
+
 ## Determinism cases (intersection mode, Arc join)
 
 `arc_inter_boss_same_every_run`, `arc_inter_lbox_same_every_run`,
@@ -8349,6 +8614,8 @@ tests/fork/thickness/
   offsets_of_faces.cpp  the kernel's rows of sec 128 and 130 (a C++ driver)
   pieces_beyond_the_offset.cpp  the kernel's rows of sec 131 (a C++ driver)
   stopped_by_the_user.cpp  the kernel's rows of sec 133's second pass (a C++ driver)
+  names_at_a_shrunk_round.cpp  the kernel's rows of sec 136: what faces and edges become (a C++ driver)
+  fillet_after_thickness.py    the program's rows of sec 136: a fillet on the hollow, the wall changed
   models/            captured user models, one per reported issue
     Thickness.md     the fixes, before and after, in pictures
     pictures/        before and after, one PNG per fixed case
