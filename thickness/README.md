@@ -5610,6 +5610,33 @@ nearest kept point not on a tangent edge of the removed face, and no
 face beside such an edge with its surface, carried on, within the
 thickness. Every run made here has none.
 
+**Where the face is not opened (2027-01-01, with sec 133).** The flat's
+offset comes to the round only while the wall is under 0.293 of the
+fillet's radius (the two flats' offsets meet at the radius less the wall
+from the edge, and the round is left at sqrt(r^2 - (r - t)^2)): 0.439 for
+the hexagon's fillets of 1.5, 0.586 for the box's of 2. Over that, sec
+133's rule asks the tubes -- and the answer made here carries the flats
+on all the same: they meet under the round, the hollow is closed off as a
+second shell, and the face asked for is not opened at all. It is a sealed
+answer and stands as those do (sec 90, 94, 97), but it is not the exact
+one: in a cut through the middle of the removed round, square to it, the
+wall's area is 23.1671 by the tubes and 23.5694 as answered for the
+hexagon at 0.5 inward, 45.5578 and 45.7290 at 1, and 53.7593 and 54.4978
+for the box with four top fillets at 1 (at 0.5 the box is led on, opened,
+and right: 27.7811). The areas are made from the outline's own lines by
+cuts in the plane, without an offset. The mend is the piece named under
+"What is left".
+
+The probe's 400 points in the whole box met those lips by chance: the
+hexagon's six rounds at 0.5, one answer, had 3, 1, 0, 0, 2 and 0 wrong.
+It aims points at the lips now (`lips N wrong M` at the end of a line,
+the older fields as they were). At level 5, 26 Arc runs are wrong there
+and nowhere else: the hexagon's six rounds at 0.5 and 1 and the box's four
+top fillets at 1 inward (16, all of two shells), the pocket's four floor
+fillets at 0.5 and 1 outward (8, without the lips), and the boss's side at
+0.5 and 1 (sec 133: led on by the shape, the tubes by the kernel). At
+level 0, the boss's two alone.
+
 **What it moved.** At level 5 only. The probe: 31 runs from refused to
 made (the box with four top fillets 8, the hexagon 6, the pocket's floor
 fillets outward 8, the box with fillets below 8, the tube's flat end at
