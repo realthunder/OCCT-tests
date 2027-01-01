@@ -28,6 +28,10 @@
 # led_on() asks that of the shape alone, by walking the carried-on surface,
 # and the run is then read against the wall led on up to the opening and
 # marked "led on"; where it does not hold, against the tubes, as before.
+# The box's points find a lip by chance alone, so more are aimed there: beside every edge where
+# the removed face runs smoothly into a face that stays, over the neighbour's surface carried on,
+# through the tubes' lip and on into the strip that is wall only where the neighbour is carried
+# on. They are read as the others and counted apart, at the end of the line: "lips N wrong M".
 # The shape is made anew for every run and compared with itself after it.
 import FreeCAD, Part, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -186,21 +190,21 @@ def read(r, fi, t):
     bad = used = tries = offlip = 0
     first = ""
     rsols = r.Solids
-    while used < n and tries < 60 * n:
-        tries += 1
-        p = V(random.uniform(bb.XMin - m, bb.XMax + m), random.uniform(bb.YMin - m, bb.YMax + m),
-              random.uniform(bb.ZMin - m, bb.ZMax + m))
+
+    def verdict(p):
+        """What is wanted at p and what the result has there, and whether p is at a lip; None
+        where p is not read."""
         v = Part.Vertex(p)
         d = kept.distToShape(v)[0]
         if d > abs(t) + 0.3 or abs(d - abs(t)) < 0.03 or d < 0.03 or rem.distToShape(v)[0] < 0.03:
-            continue
+            return None
         if sharp is not None and abs(sharp.distToShape(v)[0] - d) < 1e-6:
-            continue
+            return None
         # beyond the removed face's surface the wall is cut off flush, but for the lips of the
         # tubes round its tangent edges: read there only where the nearest kept point is on one
         on_lip = smooth is not None and abs(smooth.distToShape(v)[0] - d) < 1e-6
         if t > 0 and beyond(rem, p) and not on_lip:
-            continue
+            return None
         inside = solid.isInside(p, 1e-6, True)
         want = (not inside and d < abs(t)) if t > 0 else (inside and d < abs(t))
         if led and on_lip:
@@ -208,9 +212,19 @@ def read(r, fi, t):
             # on, of a face beside the opening
             on = min(p.distanceToPoint(g.value(*g.parameter(p))) for g in beside)
             if abs(on - abs(t)) < 0.03:
-                continue
+                return None
             want = inside and on < abs(t)
         got = any(x.isInside(p, 1e-6, True) for x in rsols)
+        return want, got, on_lip, d
+
+    while used < n and tries < 60 * n:
+        tries += 1
+        p = V(random.uniform(bb.XMin - m, bb.XMax + m), random.uniform(bb.YMin - m, bb.YMax + m),
+              random.uniform(bb.ZMin - m, bb.ZMax + m))
+        read_at = verdict(p)
+        if read_at is None:
+            continue
+        want, got, on_lip, d = read_at
         used += 1
         if want != got:
             bad += 1
@@ -221,8 +235,41 @@ def read(r, fi, t):
                 offlip += 1
             if not first:
                 first = " first (%.3f %.3f %.3f) kept %.3f want %s" % (p.x, p.y, p.z, d, want)
-    return "%spoints %d wrong %d%s%s" % (
-        "led on " if led else "", used, bad, " off-lip %d" % offlip if bad else "", first)
+    # Aimed at the lips: the box's points find them by chance alone (a hexagon's six rounds, one
+    # answer, had 3, 1, 0, 0, 2 and 0 of 400 wrong). Beside every edge where the removed face
+    # runs smoothly into a face that stays, on the removed face's side of it: points over the
+    # neighbour's surface carried on, at three depths within the thickness, from 0.3 to 2.1
+    # thicknesses past the edge -- through the tubes' lip and on into the strip that is wall
+    # only where the neighbour is carried on. Read as every other point.
+    lips = lips_bad = 0
+    for e, g in pairs:
+        a, b = e.ParameterRange
+        for k in (0.25, 0.5, 0.75):
+            u = a + (b - a) * k
+            q = e.valueAt(u)
+            try:
+                nrm = g.normalAt(*g.Surface.parameter(q))
+                w = nrm.cross(e.tangentAt(u))
+            except Exception:
+                continue
+            if w.Length < 1e-9:
+                continue
+            w.normalize()
+            ahead = Part.Vertex(q + w * 1e-3)
+            if rem.distToShape(ahead)[0] > g.distToShape(ahead)[0]:
+                w = w * -1
+            for deep in (0.3, 0.5, 0.7):
+                for step in range(13):
+                    p = q + w * ((0.3 + 0.15 * step) * abs(t)) + nrm * (deep * t)
+                    read_at = verdict(p)
+                    if read_at is None:
+                        continue
+                    lips += 1
+                    if read_at[0] != read_at[1]:
+                        lips_bad += 1
+    return "%spoints %d wrong %d%s%s%s" % (
+        "led on " if led else "", used, bad, " off-lip %d" % offlip if bad else "", first,
+        " | lips %d wrong %d" % (lips, lips_bad) if pairs else "")
 
 
 for fi in range(len(s.Faces)):
