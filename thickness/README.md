@@ -8020,6 +8020,72 @@ now with the same error.
 `offsets_of_faces.cpp`: the right volume, or not done; "done" with no shape
 fails.
 
+## A piece of a moved face beyond the line two offsets meet in (level 5, 2027-01-01, sec 131)
+
+**The symptom.** An open sheet -- a floor, a bend of inner radius 2, a wall,
+the profile pushed straight 10 long -- offset to the inside of the bend by 3,
+more than the radius, every pair of faces intersected, the Arc join
+(`../occ-issues`, local19). The moved floor and the moved wall meet in a line
+and end there: two rectangles, 3 x 10 and 7 x 10, area 100. The fork gave
+four faces in two shells, area 120, valid: each moved face ran on past the
+line as a flap 1 wide. Upstream 8.0.1 gives the 100.
+
+**The cause, traced.** Per moved face the end edges are cut at the new line
+and both pieces of each are kept (the fork's loops keep every piece of a cut
+edge), and the loop search closes every wire it can whatever the edges'
+senses. Two wires come out that share the new edge: the right rectangle, and
+the flap beyond. Upstream's loops walk each edge once in its own sense, so
+only the first closes there. A rule about the senses was tried first and was
+no mend: 19 rows of this suite hold right answers built of such wires.
+
+**The fix** (`ef9b64d545`, `BRepOffset_MakeOffset.cxx` alone, right after
+the loops; fix level 5, the Arc join). Of a moved face the loops built in several pieces, a
+piece is taken away when
+
+- it hangs: it has an edge no other piece of any moved face runs along; and
+- it is too near: at a point inside it and at points over it, five at the
+  least, each point's foot on another moved face's surface lies in that
+  face, nearer than that face is moved, on the side that face is moved to
+  (slack: ten times the tolerance, 1e-6 at the least).
+
+Never all pieces of a face. The face's own offset is not asked, nor a face
+that is taken out and not moved. It is a truth of the offset and no rule
+about senses: no point of an offset lies in the room another face's move
+sweeps. Where a piece was taken and the answer is done and not valid, the
+answer is refused.
+
+"Hangs", because on a solid the pieces beyond mostly close into a lump of
+their own, which the kernel takes away whole for being inside out; with some
+of the lump's faces gone the others would hang. "On the side that face is
+moved to", because a sheet is moved to one side only and the back of another
+layer of it takes no room: asked on both sides, one of two right pieces of a
+wall went, and the shell left was valid (the row
+`wall_finger_and_back_out2`).
+
+**The rows.** `pieces_beyond_the_offset.cpp`, by the kernel's own maker:
+
+| row | before | after |
+|---|---|---|
+| `straight_bend2_in3` | 2 shells, 4 faces, 120.0000, valid | 1 shell, 2 faces, 100.0000 |
+| `straight_bend2_in3_level4` | 120.0000 | the same: no old document moves |
+| `bend_and_wall_gap0.003_in3`, `..gap0.3_in3` | 150.0300, 153.0000 | 140.0300, 143.0000: the true pieces, just over the offset from the other wall, stay |
+| `wall_and_finger_out2` | 2 faces of 105.3590 on the wall's plane | the same |
+| `wall_finger_and_back_out2` | 2 faces of 105.3590 | the same |
+| `stair_of_10_in3` | 11 shells, 51 faces, 2465.3982 | 1 shell, 31 faces, 2265.3982 |
+| `dumbbell_skin_in1.5` (OPEN) | 416.3321, wrong | the same: its pieces beyond are closed in by others |
+| `straight_bend2_thick_in3` (OPEN) | a shell that is not valid, 15 faces | refused; one solid of 381.4159 is due |
+
+In the program: `everyday/`'s box with its uprights rounded by 2 and a
+thicker wall (PartDesign Thickness) is made, 1981.663706, where it was
+refused; 39 of the 77 are right now.
+
+**What is not made.** The two OPEN rows. With the Intersection join nothing
+changes: there the face the offset turns inside out stays, and the answer
+without the strips is wrong another way. The thickened sheet's end walls
+are built edge by edge and overlap.
+
+![the straight bend offset past its radius](models/pictures/straight_bend_offset_past_its_radius.png)
+
 ## Determinism cases (intersection mode, Arc join)
 
 `arc_inter_boss_same_every_run`, `arc_inter_lbox_same_every_run`,
@@ -8117,6 +8183,7 @@ tests/fork/thickness/
   inside_out.cpp     the kernel's rows of sec 123 (a C++ driver)
   bend_past_its_radius.cpp  the kernel's rows of sec 126 (a C++ driver)
   offsets_of_faces.cpp  the kernel's rows of sec 128 and 130 (a C++ driver)
+  pieces_beyond_the_offset.cpp  the kernel's rows of sec 131 (a C++ driver)
   models/            captured user models, one per reported issue
     Thickness.md     the fixes, before and after, in pictures
     pictures/        before and after, one PNG per fixed case

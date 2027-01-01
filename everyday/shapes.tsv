@@ -1,4 +1,4 @@
-# upstream: OCCT 8.0.1; fork: 456879b774; what a result means: README.md
+# upstream: OCCT 8.0.1; fork: ef9b64d545; what a result means: README.md
 shape	command	volume	upstream	fork
 one edge, round = the width of the face	PartDesign Fillet	205.663706	refused	right
 two edges, round = half the width	PartDesign Fillet	222.831853	refused	refused
@@ -33,7 +33,7 @@ a disc's rim, chamfer = its height	PartDesign Chamfer	122.522113	refused	refused
 a square's four uprights, chamfer = half its side	PartDesign Chamfer	250.000000	refused	refused
 a box, its uprights rounded by 2, a wall under it	PartDesign Thickness	1177.987822	right	right
 a box, its uprights rounded by 2, the wall as thick	PartDesign Thickness	1485.663706	refused	refused
-a box, its uprights rounded by 2, a thicker wall	PartDesign Thickness	1981.663706	refused	refused
+a box, its uprights rounded by 2, a thicker wall	PartDesign Thickness	1981.663706	refused	right
 a box, its bottom edges rounded by 2, a wall under it	PartDesign Thickness	1158.152642	right	right
 a box, its bottom edges rounded by 2, the wall as thick	PartDesign Thickness	1464.696152	refused	refused
 a box, its bottom edges rounded by 2, a thicker wall	PartDesign Thickness	1960.696152	refused	right

@@ -40,21 +40,22 @@ formula or by a sum over sections, with nothing asked of the kernel. Only the
 volume is judged: a shape of the right volume with a face in the wrong place
 would pass, and has not been looked for.
 
-## What it says (2026-12-31)
+## What it says (2027-01-01)
 
-Upstream: OCCT 8.0.1. Fork: `456879b774`, the tip of `LinkVibe-801`. Linux,
+Upstream: OCCT 8.0.1. Fork: `ef9b64d545`, which is `9db802ad6d` and the fix
+of `../thickness/README.md`, sec 131; that fix made the 39th. Linux,
 one FreeCAD on both, its libraries changed and nothing else.
 
 | command | shapes | upstream right | fork right | fork refused | fork wrong |
 |---|---|---|---|---|---|
 | Fillet | 21 | 5 | 10 | 11 | 0 |
 | Chamfer | 10 | 2 | 1 | 9 | 0 |
-| Thickness | 14 | 4 | 6 | 8 | 0 |
+| Thickness | 14 | 4 | 7 | 7 | 0 |
 | Offset | 9 | 2 | 2 | 7 | 0 |
 | Draft, and an extrusion's taper | 6 | 2 | 2 | 4 | 0 |
 | Cut and Fuse of shapes that touch | 11 | 11 | 11 | 0 | 0 |
 | Revolution and Sweep | 6 | 6 | 6 | 0 | 0 |
-| **all** | **77** | **32** | **38** | **39** | **0** |
+| **all** | **77** | **32** | **39** | **38** | **0** |
 
 Upstream refuses 43 and gives 2 of the right volume that are not valid; it has
 none wrong either.
