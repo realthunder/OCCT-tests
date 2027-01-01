@@ -1233,6 +1233,61 @@ def defeaturing_rounds():
             pick=band(8 - small, 8),
         )
 
+    # the tip within rounding: a cone's face that ends at the tip may end a
+    # hair beyond it, as after a STEP round trip (some 4e-12 here), or where
+    # it was trimmed there
+    def rounds_removed(name, q, want):
+        name = "defeature " + name
+        try:
+            fs = [
+                f for f in q.Faces if f.Surface.TypeId not in ("Part::GeomCone", "Part::GeomPlane")
+            ]
+            d = q.defeaturing(fs)
+            ok = len(fs) == 1 and abs(d.Volume - want) <= 1e-6 * want and d.isValid()
+            report(
+                name,
+                ok,
+                "%d removed: %.6f (%.6f), valid %s, %d faces"
+                % (len(fs), d.Volume, want, d.isValid(), len(d.Faces)),
+            )
+        except Exception as e:
+            report(name, False, "raised: " + " ".join(str(e).split())[:70])
+
+    import shutil
+    import tempfile
+
+    tmp = tempfile.mkdtemp()
+    try:
+        for tag, cone, r, radius in (
+            ("flat", Part.makeCone(6.5, 0, 3.5), 0.15, 6.5),
+            ("tall", Part.makeCone(5, 0, 10), 1, 5),
+        ):
+            path = os.path.join(tmp, tag + ".step")
+            cone.makeFillet(r, edges(cone, rim(0, radius))).exportStep(path)
+            back = Part.Shape()
+            back.read(path)
+            rounds_removed(tag + "_cone_foot_after_step", back.Solids[0], cone.Volume)
+    except Exception as e:
+        report("defeature cone_foot_after_step", False, "raised: " + " ".join(str(e).split())[:70])
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    try:
+        tall = Part.makeCone(5, 0, 10)
+        side = [f for f in tall.Faces if f.Surface.TypeId == "Part::GeomCone"][0]
+        foot = [f for f in tall.Faces if f.Surface.TypeId == "Part::GeomPlane"][0]
+        u0, u1, v0, v1 = side.ParameterRange
+        for hair in (1e-8, 5e-8, -1e-8):
+            solid = Part.Solid(Part.Shell([side.Surface.toShape(u0, u1, v0, v1 + hair), foot]))
+            rounds_removed(
+                "tall_cone_foot_face_ends_%+g_from_the_tip" % hair,
+                solid.makeFillet(1, edges(solid, rim(0, 5))),
+                tall.Volume,
+            )
+    except Exception as e:
+        report(
+            "defeature tall_cone_foot_face_ends", False, "raised: " + " ".join(str(e).split())[:70]
+        )
+
     # two features removed in one call, each decided on its own: the top
     # rim's rounds of a rounded box (the removal with all pieces takes over)
     # and, on a domed post hanging under the box, the round between post and

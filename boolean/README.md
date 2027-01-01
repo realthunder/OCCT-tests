@@ -1928,7 +1928,7 @@ three cases of brep-bench as its OCCT implementation builds them, written out
 unchanged. brep-bench is MIT OR Apache-2.0; its notice is in
 `models/bench_LICENSE.md`.
 
-## Defeaturing: the piece of a face beyond, and a cone's tip (`dcd4de6c71`, 2027-01-02)
+## Defeaturing: the piece of a face beyond, and a cone's tip (`971b6efa62`, 2027-01-02)
 
 Removing a face from a solid (`BRepAlgoAPI_Defeaturing`, PartDesign's
 Defeaturing) runs the faces beside it on, cuts them by each other, picks of
@@ -1976,8 +1976,10 @@ the face (the middle of the first stretch, inside the face, of the line at
 the middle of its range: not on a seam, a pole or an edge) does not lie on
 the piece, and a point inside the piece does not lie on the face. And where
 a cone's tip is within the extension, the faces are made a second time with
-the cone run on up to its tip at most. Where a point is not found, a piece
-is not decided, and there is no first attempt.
+the cone run on up to its tip at most; the tip is looked for within
+`Precision::Confusion`, as a face read from STEP ends some 4e-12 beyond it.
+Where a point is not found, a piece is not decided, and there is no first
+attempt.
 
 Pieces are judged by single points, and a piece may be wanted and have no
 point on the face: the flat top of a rounded box, its rim's round removed,
@@ -1986,15 +1988,16 @@ the round was when the round is nearly as large as the corners'. Without
 such a piece the first attempt makes no solid and changes nothing; its
 warnings are set aside. The second attempt then runs with the old
 extension and all the pieces, and its result, warnings and history are its
-own. So a result differs from before only where the first attempt makes a
-solid. One file, no header, no exported name; nothing else in the kernel
-calls this algorithm.
+own; should the first attempt throw, shape, history and report are put
+back first. So a result differs from before only where the first attempt
+makes a solid. One file, no header, no exported name; nothing else in the
+kernel calls this algorithm.
 
 There is no fix level for it: an old document's Defeaturing that holds the
 whole ball gives the half ball when it is recomputed, and one that removed
 nothing from a cone removes the round.
 
-**The cases.** `run_tests.py`, `defeaturing_rounds`, 54 rows named
+**The cases.** `run_tests.py`, `defeaturing_rounds`, 59 rows named
 `defeature ...`: a plain solid, some edges rounded, the rounds removed, and
 the solid as it was within 1e-6 of its volume, valid. The half ball with
 the ball's seam and poles turned seven ways; the post turned about its axis
@@ -2010,8 +2013,11 @@ whose rim's round is as large as the corners' or nearly, where the first
 attempt makes no solid and the second takes over; one call that removes two
 features, the first by the second attempt and the other by the first (a
 rounded box's rim and the round of a domed post hanging under it:
-12391.887842 before, 12278.790506 now and right); and the two of the next
-paragraph. On `0e947a3700` 26 pass and 28 fail; now 54.
+12391.887842 before, 12278.790506 now and right); five for the tip within
+rounding (a cone's foot round removed after a STEP round trip, flat and
+tall, and the tall cone's face ending 1e-8 or 5e-8 beyond the tip, or 1e-8
+short of it); and the two of the next paragraph. On `0e947a3700` 26 pass
+and 33 fail; now 59.
 
 ![Half a ball and a domed post, the round removed: before and now](models/pictures/defeature_ball.png)
 
@@ -2026,27 +2032,32 @@ official OCCT as well; unified without edges, or refined by the program's
 own Refine: valid. Two rows named `..._invalid_as_it_is` hold it, and turn
 red when it is mended.
 
-**Validation** (Linux x86-64, on `0e947a3700`). The 54 rows; the boolean
-collection 198 (144 + 54), no earlier row changed; the everyday shapes, 77
+**Validation** (Linux x86-64, on `0e947a3700`). The 59 rows; the boolean
+collection 203 (144 + 59), no earlier row changed; the everyday shapes, 77
 lines as before; Part's and PartDesign's suites, 1766 tests with the one
 known failure; the bench, 714 cases against the kernel before, case by
 case: 4 changed, all four from "wrong, called valid" to pass (the half
 ball's rim, the domed post twice, the flat cone's foot), none worse.
 
 Where the first attempt is taken, listed by a build that prints it and
-runs the old way beside it: in the bench 20 cases, all in `edit/`, 16 with
-the volume the old way gives and the 4 above; in the rows 39 calls, 28
-changed (the 28 rows that fail on the kernel before) and 11 the same, and
-4 calls where the second attempt takes over, each with the volume of the
-kernel before; in the everyday shapes and in the two suites no call. With a
-point forced not to be found, 48 rows give what the kernel before gives and
-6 (cones with a tip, where no piece needs a point) are right. History, by a
-driver: where the second attempt is used, what `Modified`, `Generated` and
-`IsDeleted` say of every face, edge and vertex of the input is the same as
-with the kernel before; in no case is an image outside the result or a
-shape gone without a word.
+runs the old way beside it: in the rows 44 calls, 33 changed (the 33 rows
+that fail on the kernel before) and 11 the same, and 4 calls where the
+second attempt takes over, each with the volume of the kernel before; in
+the everyday shapes and in the two suites no call; in the bench 20 cases,
+all in `edit/`, 16 with the volume the old way gives and the 4 above (the
+bench's list was taken one revision of this commit earlier, before the tip
+was looked for within a tolerance). With a point forced not to be found,
+48 rows give what the kernel before gives and 11 (cones with a tip, where
+no piece needs a point) are right. With the first attempt forced to throw,
+at its start or between its two merges of the history, all 59 rows give
+word for word what the kernel before gives. History, by a driver: where the
+second attempt is used, or the first is thrown out of, what `Modified`,
+`Generated` and `IsDeleted` say of every face, edge and vertex of the input
+is the same as with the kernel before; in no case is an image outside the
+result or a shape gone without a word.
 
-Cost, least of 7 runs, three rounds, base and fix in turn, on a box that
+Cost (taken before the last revision, which adds a copy of the history per
+feature with a first attempt), least of 7 runs, three rounds, base and fix in turn, on a box that
 was not still (load about 1): a plate of 999 faces (992 holes), one hole's
 rim round removed, 2238 ms before and 2286 ms now, within the scatter of
 the rounds (2238 to 2491 before); a box's corner of three rounds 10.4 and
