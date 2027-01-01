@@ -4323,7 +4323,8 @@ def _octahedron():
     return s if s.Volume > 0 else s.reversed()
 
 
-def as_it_is_case(name, shape, edges, size, today, right):
+def as_it_is_case(name, shape, edges, size, today, right, elsewhere=()):
+    """`elsewhere`: the figures other processors give for the same wrong answer."""
     try:
         before = signature(shape)
         with FixLevel(4):
@@ -4342,7 +4343,7 @@ def as_it_is_case(name, shape, edges, size, today, right):
                 today,
                 right,
             )
-            ok = r.isValid() and abs(r.Volume - today) <= 1e-3
+            ok = r.isValid() and any(abs(r.Volume - v) <= 1e-3 for v in (today,) + tuple(elsewhere))
         report(name, ok, False, detail)
     except Exception as e:
         report(name, False, False, "EXCEPTION " + str(e).strip().splitlines()[-1])
@@ -4399,7 +4400,9 @@ as_it_is_case(
     38001.292023,
     38001.229167,
 )
-# #962: two chamfers of four edges at a vertex, set back by 1.5 sizes.
+# #962: two chamfers of four edges at a vertex, set back by 1.5 sizes. The
+# first one's patch is not the same on every processor: 11575.980642 on
+# x86-64, 11576.205304 on arm64 (macOS, clang).
 as_it_is_case(
     "issue962_pair_e51_e72_chamfer_1_as_it_is",
     _arm962,
@@ -4407,6 +4410,7 @@ as_it_is_case(
     1,
     11575.980642,
     11573.950295,
+    elsewhere=(11576.205304,),
 )
 as_it_is_case(
     "issue962_pair_e50_e72_chamfer_1_as_it_is",

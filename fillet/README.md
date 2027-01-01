@@ -8123,6 +8123,10 @@ look for.
 `post45_on_rim_foot2_chamfer_0.5_as_it_is`,
 `issue962_pair_e{51,50}_e72_chamfer_1_as_it_is`: 7 rows that hold today's
 figure, so that a change is seen; each says beside it what the planes give.
+One of them differs by the processor: `issue962_pair_e51_e72` gives
+11575.980642 on x86-64 and 11576.205304 on arm64 (the planes: 11573.950295),
+and the row takes either; the other six agree within 6e-6. A wrong answer
+that is another one on another machine is one more reason for the plan above.
 
 ## Known broken (XFAIL)
 
