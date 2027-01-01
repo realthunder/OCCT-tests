@@ -1,0 +1,222 @@
+--- a/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d_Builder.cxx
++++ b/src/ModelingAlgorithms/TKFillet/ChFi3d/ChFi3d_Builder.cxx
+@@ -121,6 +121,17 @@
+ #include <Geom_BSplineCurve.hxx>
+ #include <Geom2d_BSplineCurve.hxx>
+ #include <Geom_RectangularTrimmedSurface.hxx>
++#include <GeomLib_IsPlanarSurface.hxx>
++#include <Geom_Plane.hxx>
++#include <BRepClass_FaceClassifier.hxx>
++#include <BRepGProp.hxx>
++#include <GProp_GProps.hxx>
++#include <BRepAdaptor_Curve.hxx>
++#include <BRepTools.hxx>
++#include <gp_Pln.hxx>
++#include <cstdio>
++#include <cstdlib>
++#include <vector>
+ #include <GeomAdaptor_Surface.hxx>
+ #include <GeomAPI_Interpolate.hxx>
+ #include <Geom2dAPI_Interpolate.hxx>
+@@ -3339,6 +3350,193 @@
+     }
+   };
+ 
++  // SURVEY (scratch): what the fallback is about to keep, a line a patch
++  auto aSurvey = [&](const double theStep) {
++    const char* aName = getenv("PATCH_SURVEY_FILE");
++    FILE*       aOut  = aName ? fopen(aName, "a") : nullptr;
++    if (!aOut)
++    {
++      return;
++    }
++    GProp_GProps aG;
++    BRepGProp::VolumeProperties(myShapeResult, aG);
++    const auto SurfaceOf = [](const TopoDS_Shape& theF) {
++      TopLoc_Location           aLoc;
++      occ::handle<Geom_Surface> aS = BRep_Tool::Surface(TopoDS::Face(theF), aLoc);
++      while (!aS.IsNull() && aS->IsKind(STANDARD_TYPE(Geom_RectangularTrimmedSurface)))
++      {
++        aS = occ::down_cast<Geom_RectangularTrimmedSurface>(aS)->BasisSurface();
++      }
++      return aS;
++    };
++    NCollection_Map<occ::handle<Standard_Transient>> anInput;
++    for (TopExp_Explorer anExp(myShape, TopAbs_FACE); anExp.More(); anExp.Next())
++    {
++      anInput.Add(SurfaceOf(anExp.Current()));
++    }
++    for (NCollection_Map<TopoDS_Shape, TopTools_ShapeMapHasher>::Iterator itV(aVertices); itV.More();
++         itV.Next())
++    {
++      const TopoDS_Vertex& aV = TopoDS::Vertex(itV.Value());
++      if (!myVEMap.Contains(aV))
++      {
++        continue;
++      }
++      const gp_Pnt        aP = BRep_Tool::Pnt(aV);
++      std::vector<gp_Pln> aPlanes;
++      bool                isFlat = true;
++      NCollection_Map<TopoDS_Shape, TopTools_ShapeMapHasher> anEdges;
++      for (NCollection_List<TopoDS_Shape>::Iterator itE(myVEMap(aV)); itE.More(); itE.Next())
++      {
++        const TopoDS_Edge& anE = TopoDS::Edge(itE.Value());
++        if (BRep_Tool::Degenerated(anE) || !anEdges.Add(anE) || !myEFMap.Contains(anE))
++        {
++          continue;
++        }
++        for (NCollection_List<TopoDS_Shape>::Iterator itF(myEFMap(anE)); itF.More(); itF.Next())
++        {
++          BRepAdaptor_Surface aBS(TopoDS::Face(itF.Value()), false);
++          if (aBS.GetType() == GeomAbs_Plane)
++          {
++            aPlanes.push_back(aBS.Plane());
++          }
++          else
++          {
++            isFlat = false;
++          }
++        }
++      }
++      int    aNbChamfers = 0, aNbFillets = 0;
++      double aRadius = 0.;
++      for (int i = 1; i <= anEnds.Length(); i++)
++      {
++        const SetbackEnd& anEnd = anEnds.Value(i);
++        if (!(anEnd.IsFirst ? anEnd.Spine->FirstVertex() : anEnd.Spine->LastVertex()).IsSame(aV))
++        {
++          continue;
++        }
++        aRadius = std::max(aRadius, anEnd.Radius);
++        if (!occ::down_cast<ChFiDS_FilSpine>(anEnd.Spine).IsNull())
++        {
++          aNbFillets++;
++          continue;
++        }
++        aNbChamfers++;
++        const TopoDS_Edge anE = anEnd.Spine->Edges(anEnd.IsFirst ? 1 : anEnd.Spine->NbEdges());
++        BRepAdaptor_Curve aC(anE);
++        if (aC.GetType() != GeomAbs_Line || !myEFMap.Contains(anE) || myEFMap(anE).Extent() != 2)
++        {
++          continue;
++        }
++        const gp_Dir aT = aC.Line().Direction();
++        const gp_Pnt aM = aC.Value(0.5 * (aC.FirstParameter() + aC.LastParameter()));
++        const double aD = ChFi3d_ChamferSize(anEnd.Spine);
++        gp_Pnt       aPts[2];
++        int          k = 0;
++        for (NCollection_List<TopoDS_Shape>::Iterator itF(myEFMap(anE)); itF.More() && k < 2; itF.Next())
++        {
++          const TopoDS_Face&  aF = TopoDS::Face(itF.Value());
++          BRepAdaptor_Surface aBS(aF, false);
++          if (aBS.GetType() != GeomAbs_Plane)
++          {
++            break;
++          }
++          gp_Vec aW = gp_Vec(aBS.Plane().Axis().Direction()).Crossed(gp_Vec(aT));
++          if (aW.Magnitude() < 1e-12)
++          {
++            break;
++          }
++          aW.Normalize();
++          BRepClass_FaceClassifier aCls(aF, aM.Translated(aW * (1e-3 * aD)), 1e-7);
++          if (aCls.State() != TopAbs_IN)
++          {
++            aW.Reverse();
++          }
++          aPts[k++] = aM.Translated(aW * aD);
++        }
++        if (k == 2)
++        {
++          const gp_Vec aN = gp_Vec(aT).Crossed(gp_Vec(aPts[0], aPts[1]));
++          if (aN.Magnitude() > 1e-12)
++          {
++            aPlanes.push_back(gp_Pln(aPts[0], gp_Dir(aN)));
++          }
++        }
++      }
++      if (aRadius <= 0.)
++      {
++        continue;
++      }
++      int aNbPatches = 0;
++      for (TopExp_Explorer anExp(myShapeResult, TopAbs_FACE); anExp.More(); anExp.Next())
++      {
++        const TopoDS_Face&              aF = TopoDS::Face(anExp.Current());
++        const occ::handle<Geom_Surface> aS = SurfaceOf(aF);
++        if (aS.IsNull() || aS->IsKind(STANDARD_TYPE(Geom_Plane)) || anInput.Contains(aS))
++        {
++          continue;
++        }
++        Bnd_Box aBox;
++        BRepBndLib::Add(aF, aBox, false);
++        aBox.Enlarge(6. * aRadius);
++        if (aBox.IsOut(aP))
++        {
++          continue;
++        }
++        std::vector<gp_Pnt> aQs;
++        for (TopExp_Explorer anEE(aF, TopAbs_EDGE); anEE.More(); anEE.Next())
++        {
++          if (BRep_Tool::Degenerated(TopoDS::Edge(anEE.Current())))
++          {
++            continue;
++          }
++          BRepAdaptor_Curve aC(TopoDS::Edge(anEE.Current()));
++          for (int i = 0; i <= 8; i++)
++          {
++            aQs.push_back(aC.Value(aC.FirstParameter() + i * (aC.LastParameter() - aC.FirstParameter()) / 8.));
++          }
++        }
++        double aU1, aU2, aV1, aV2;
++        BRepTools::UVBounds(aF, aU1, aU2, aV1, aV2);
++        for (int i = 1; i <= 3; i++)
++        {
++          for (int j = 1; j <= 3; j++)
++          {
++            aQs.push_back(aS->Value(aU1 + i * (aU2 - aU1) / 4., aV1 + j * (aV2 - aV1) / 4.).Transformed(aF.Location().Transformation()));
++          }
++        }
++        double aReach = 0., anOff = 0.;
++        for (const gp_Pnt& aQ : aQs)
++        {
++          aReach = std::max(aReach, aQ.Distance(aP));
++          double aNear = Precision::Infinite();
++          for (const gp_Pln& aPl : aPlanes)
++          {
++            aNear = std::min(aNear, aPl.Distance(aQ));
++          }
++          if (aNear < Precision::Infinite())
++          {
++            anOff = std::max(anOff, aNear);
++          }
++        }
++        aNbPatches++;
++        fprintf(aOut,
++                "PS vol %.6f level %d step %.2f size %.6g flat %d chamfers %d fillets %d edges %d ends %d patch "
++                "reach %.3f off %.4f planar %d\n",
++                aG.Mass(), ChFi3d_FixLevel(), theStep, aRadius, int(isFlat), aNbChamfers, aNbFillets,
++                anEdges.Extent(), anEnds.Length(), aReach / aRadius, anOff / aRadius,
++                int(GeomLib_IsPlanarSurface(aS, 10. * tolapp3d).IsPlanar()));
++      }
++      if (!aNbPatches)
++      {
++        fprintf(aOut, "PS vol %.6f level %d step %.2f size %.6g flat %d chamfers %d fillets %d edges %d ends %d nopatch\n",
++                aG.Mass(), ChFi3d_FixLevel(), theStep, aRadius, int(isFlat), aNbChamfers, aNbFillets,
++                anEdges.Extent(), anEnds.Length());
++      }
++    }
++    fclose(aOut);
++  };
++
+   // where the stripes meet, then 1, 1.5, 2... times the radius; a step that
+   // fails at a vertex not set back yet is taken again with that one set back
+   // too, as a corner set back can move the failure to the next
+@@ -3367,6 +3565,7 @@
+                           aVertices,
+                           (std::max(aStep, 1.) + 2.) * aRadiusMax()))
+       {
++        aSurvey(aStep);
+         aRestore();
+         return;
+       }

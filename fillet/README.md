@@ -7797,7 +7797,7 @@ made in, and is made in 16 of the suite's cases. No symbol of upstream's gone
 but the weak one gone before; no header is touched. Not run: the other suites
 (the change is in TKFillet only).
 
-## A chamfer that touches a hole (`1349ecaad1`, from fix level 4, 2027-01-01)
+## A chamfer that touches a hole (`1349ecaad1`, `0e947a3700`, from fix level 4, 2027-01-01)
 
 **Where it was met.** `../everyday`, "an edge beside a round hole, chamfer just
 touches it": a block 40 x 30 x 20 with a hole of radius 4 that stands 9 behind
@@ -7825,6 +7825,11 @@ the point and gives them one vertex (`ChFi3d_FindTouchingWires`,
   the sum of their tolerances in one point. Nothing is moved. The new vertex
   has the larger of the two edges' tolerances, 1e-7 on the block, and no edge
   or vertex that was there gets another tolerance.
+- Where one of the two has a vertex of its own at the point (the corner of
+  a square hole on the line), that vertex is the common one and the other
+  edge alone is cut, once, though it touches both edges that meet there. The
+  vertex is held to the computation's tolerance as the edges are
+  (`0e947a3700`, below).
 - Taken only where the result is then valid, passes through itself nowhere
   (the whole-shape check, BOPAlgo_ArgumentAnalyzer), and has the faces and the
   volume it had. Else it is refused as before. (A part that the whole-shape
@@ -7881,7 +7886,9 @@ Every other line is the same, every fillet's line among them.
 - *The circle's own vertex at the touching point.* Refused on the axes by both
   kernels (official OCCT's computation ends "not done"; the edges there are
   loose, 0.03, which the join does not take). Turned off the axes the fork
-  gives a wrong solid there; see the next section.
+  gives a valid solid 45.6 too large there, at every level, as it did before
+  this commit: the setback fallback's answer ("Open: a corner of planes
+  closed by a patch").
 - *A fillet on a piece of the split line* (`fillet_after_touching_chamfer.py`,
   in the program): a Fillet of 0.5 on the piece from x = 0 to 20 is refused,
   and says so ("Fillet failed on Edge9"), the piece ending in the vertex of
@@ -7898,6 +7905,191 @@ history, vertex; for top, front, two, both, plain and turned), 7 red before,
 and 7 red without the entry in the builder's splits (the rim "gone without a
 word"). `fillet_after_touching_chamfer.py`: the walk in the program, which
 stopped at "no chamfer at the first size" before.
+
+*By two distances, and by distance and angle.* The 216 runs above are all of
+one distance. With 5 on the hole's face and 3 down the front, and with 5 on
+the hole's face and 30 degrees, the line touches the same way and the chamfer
+takes the same road: refused before ("Chamfer failed on Edge7"), made now,
+valid, joined, 22694.690351 and 22706.015216 as by hand, the whole-shape
+check silent. With the 5 on the other face the line lies at 3 or 2.89 and
+touches nothing; both kernels give the same there.
+`chamfer_touches_hole_two_distances_5_3` (red before) and
+`chamfer_sizes_touching_hole.py`, in the program (four cases, two red before).
+
+*A vertex at the touching point (`0e947a3700`).* The first commit took an end
+vertex of one edge that covers the point for the common vertex, and was wrong
+there twice.
+
+It held the vertex to no tolerance. The gate's chamfer sweep at every vertex
+showed one line of 12242 made where it was refused: #962's edges 69 and 122
+together. The computation leaves a vertex of 0.009 at a corner there (the
+part's loosest is 0.0001), which covers a point of another wire's edge at
+every size from 0.9 to 1.1, and the join took it: a valid solid, 0.35 cubes of
+the size under the two chamfers each alone put together. That is a pinch the
+computation made and no touch of two wires; with the vertex held to the
+tolerance the edges are held to, the pair is refused again (it stands under
+"Open" below, as a case that can be made).
+
+And it did not make the case it was written for. A block with a square hole
+turned 45 degrees, or a hexagon hole, one corner on the chamfer's line: the
+line touches both edges of the hole that meet in the corner, got the same cut
+twice, and the join gave up on a piece of no length, so the chamfer of 5 was
+refused as before the join (4.999 made, 5.001 refused, then as now). With
+one cut for one vertex it is made, plain and turned off the axes, at levels 0
+and 4: valid, 22860.000000 and 22668.615612, which is the part less the
+chamfer's wedge exactly, the faces of 4.999, one edge more and no vertex more,
+the whole-shape check silent, no tolerance changed.
+
+As it is: the square hole with a whole side along the line is no touch in a
+point and stays refused (a fillet there is made, with 8.6e-4 more volume
+than by hand, as on the round hole of the front face); a fillet's line at
+the square hole's corner is made as before,
+valid, the volume by hand, with no common vertex (the whole-shape check
+complains of that one, at 4.999 as at 5). The other half of the clause, the
+chamfer line's own end on an edge of another wire, has no case here: the line
+ends on the face's outer wire, and a hole that reaches it there is a part
+whose wires touch already. It is the same condition and is kept.
+
+The 216 runs above are line for line as on the first commit.
+`chamfer_touches_square_hole_corner[_turned]`,
+`chamfer_touches_hexagon_hole_corner` and
+`issue962_pinch_at_a_loose_vertex_chamfer_e69_e122_{0.9,1,1.1}_refused` (6
+rows, red on the first commit), `fillet_touches_square_hole_corner`,
+`chamfer_along_square_hole_side_refused`.
+
+**What it costs.** The maker built 300 times on a quiet machine, the least of
+each, in three rounds, from the smallest of the three to the largest;
+`b222eed5fd` and `0e947a3700`, in ms:
+
+| chamfer | before | now |
+|---------|--------|-----|
+| a hair under the hole (4.999): the look finds nothing | 1.55 | 1.55 to 1.56 |
+| the same, turned off the axes | 3.27 to 3.29 | 3.30 to 3.31 |
+| a hair under two holes, turned | 3.80 to 3.81 | 3.84 to 3.86 |
+| a hair under a hole on each face, turned | 3.81 to 3.82 | 3.87 to 3.88 |
+| at the hole, turned (a rounding off: sound, made by both) | 3.28 | 3.94 to 3.96 |
+| at the hole: refused before, joined now | 2.00 to 2.02 | 7.02 to 7.05 |
+| at two holes: refused before, joined now | 2.30 to 2.39 | 8.85 to 9.00 |
+| at two holes, turned: refused before, joined now | 4.88 to 4.90 | 21.4 to 21.5 |
+
+The look costs a chamfer whose face has a hole 0.06 ms at most, under 2 per
+cent. Where it finds a touch in a sound result, BRepCheck runs once more (0.67
+ms on the turned block). An answer in place of a refusal takes 5 to 17 ms
+more than the refusal took. The chamfer sweep at every edge at level 4 (3921
+cases), twice on each kernel: 215.9 and 207.1 s before, 207.5 and 207.6 s
+now.
+
+**Validation** (`0e947a3700` against `b222eed5fd`, on Linux). This suite at fix
+levels 0 to 4: the ten rows of the touching round hole red to green at each
+level and no other line changed (the three rows of a hole's corner are red
+on the first commit); `../draft`, `../boolean` and `../thickness`, no line
+changed.
+`../everyday`: one line, the chamfer that just touches the round hole,
+refused to right. The sweeps (`sweep/`): a chamfer at every vertex and at
+every edge at levels 0 and 4 and a fillet at every edge at level 0, 36247
+lines, none changed. The thickness probe at levels 0 and 5 and the thickness
+sweep, none changed. The bench (`../../brep-bench`), 714 cases, none
+changed. FreeCAD's Part and PartDesign suites as before. No symbol of
+upstream's gone but the weak ones gone before; one source file, no header.
+
+## Open: a corner of planes closed by a patch (2027-01-01)
+
+**What it is.** Where the computation fails at a vertex, the setback fallback
+("A chamfer's corner set back", from fix level 3) steps the chamfers' ends
+back from it and closes the corner by a patch. The result is valid. Between
+planes it is not always the chamfer asked for, and nothing says so:
+
+| chamfer | made | the planes give | off, in cubes of the size |
+|---------|------|-----------------|---------------------------|
+| an octahedron (\|x\| + \|y\| + \|z\| <= 10), all twelve edges, 1 | 1243.676744 | 1257.687982 | 14.01 |
+| the same, sqrt(6) | 711.410715 | 917.333333 | 14.01 |
+| the four edges of one of its corners, 1 | 1305.420117 | 1308.481104 | 3.06 |
+| the block of "A chamfer that touches a hole", the circle's own vertex at the touching point, turned off the axes, 5 | 22540.319360 | 22494.690351 | 0.365 |
+| the post turned 45 degrees on the plate's rim, its foot, 0.5 | 38001.292023 | 38001.229167 | 0.503 |
+| #962, edges 51 and 72 together, 1 | 11575.980642 | 11573.950295 | 2.03 |
+| #962, edges 50 and 72 together, 1 | 11565.605384 | 11564.004524 | 1.60 |
+
+(For the octahedron the planes are the chamfers' and a flat corner, the
+bench's convention in `../../brep-bench`; for the pairs the figure is the two
+chamfers each alone, put together.) The octahedron is the bench's case: the
+fork refused it before the fallback took chamfers (`3f5f5832d5`).
+
+**Tried, and not taken: a refusal.** Two commits on the side branch
+`chamfer-1584` (`121d35e862`, `36d68353fa`) refused the fallback's answer,
+from fix level 4, where the input's faces at the vertex are planes alone, the
+result has a patch there (a face that is not flat and lies on no surface of
+the input), and either one chamfer alone ends at the vertex or every edge
+there, three or more, is chamfered. That refuses the octahedron and the turned
+block, and with them answers that are right: #273's pocket rim
+(`issue273_f001_pocket_rim_chamfer_e39_0.3`, `_e40_0.3`, the cases the
+fallback was made for) and, in the chamfer sweep at every vertex, ten lines,
+all of them #273's rims and its corners of three edges at 0.3. (The first of
+the two commits passed over every face whose kind of surface some face of the
+input has, anywhere, and so saw no patch on a part with one B-spline face; the
+second looks at the faces near the vertex alone, and it is the second that
+refuses the rims.)
+
+**Tried, and not taken: a measure of the patch.** A print in the fallback
+(`wip/patch-survey.diff`) writes, for every answer of chamfers it is about to
+keep, the step it set back with and for each patch its *reach* (how far it
+goes from the vertex) and its *off* (how far its points stand from the nearest
+of the chamfers' planes and the input's planes at the vertex), both in sizes
+of the chamfer. Over the chamfer sweep at every vertex at level 4 (12242
+cases; `wip/patch-survey-2027-01-01.txt`) there are 102 lines at vertices of
+planes, a line for each patch of each answer:
+
+| step | reach | lines |
+|------|-------|-------|
+| 0 | 1.41 | 68 |
+| 0 | 4.24 | 8 |
+| 1 | 1.41 | 2 |
+| 1.5 | 1.87 | 8 |
+| 1.5 | 1.96 | 8 |
+| 1.5 | 6.77 | 8 |
+
+and by off: 0.11 to 0.36 (78), 0.69 (8), 0.71 (8), 0.89 (8). The lines that
+stand out (reach above 2.5 or off above 0.5) are all pairs on #962's two
+shapes, and were measured against the two chamfers each alone, put together.
+With the cases above in the same terms:
+
+| case | step | reach | off | cubes off |
+|------|------|-------|-----|-----------|
+| #273's rims, E39 and E40, 0.3 | 0 | 1.41 | 0.19 | right (the suite's rows) |
+| #273's corners of three edges, 0.3 | 1 or 0 | 1.41 | 0.29, 0.15 | |
+| the five rows of two chamfers at a vertex a first, broader rule refused | 0 | 1.41 | 0.14 to 0.18 | 0.025 to 0.398 |
+| #962, E114 with E132 at 1, and three pairs like it | 0 | 4.24 | 0.71 | 0.245 to 0.249 |
+| the block turned, 5 | 0 | 4.12 | 0.23 | 0.365 |
+| the post's foot, 0.5 | 1.5 | 1.87 | 0.44 | 0.503 |
+| #962, E50 with E72 at 1 (and E56 with E94) | 1.5 | 6.77 | 0.69 | 1.60 |
+| #962, E51 with E72 at 1 and at 0.3 (and E55 with E94) | 1.5 | 1.96 | 0.89 | 2.03 |
+| the octahedron, 1 | 2 | 2.76 | 1.38 | 3.06 a corner |
+
+Neither measure parts right from wrong. By reach, against the size or against
+what the step explains, the turned block (4.12) stands beside pairs that are
+within the measure of "Two chamfers at a vertex" (4.24; 0.25 cubes, where 0.6
+is the bound there), and is itself within it. By off, 0.71 is such a pair and
+0.69 one that is 1.6 cubes off. Only the octahedron stands alone, above 0.89:
+a bound found from one shape, which would leave the pairs of 1.6 and 2 cubes
+made. No rule was built.
+
+**What is to be done, after the release.** Not a better refusal but the right
+corner: where the faces at the vertex are planes alone, the chamfers' planes
+and the input's give the corner exactly, by cutting, and the patch is not
+needed; the same construction gives the figure to judge any answer by.
+
+**A case that can be made.** #962's edges 69 and 122 chamfered together are
+refused from 0.9 to 1.1. With the join of "A chamfer that touches a hole"
+taking a loose vertex they came out valid at each of those sizes, 0.35 cubes
+under the two alone put together at 1 (11582.210511 for 11582.557017): the
+computation leaves a vertex of 0.009 at that corner, which is the fault to
+look for.
+
+**The cases.** `octahedron_all_edges_chamfer_{1,2.45}_as_it_is`,
+`octahedron_one_corner_chamfer_1_as_it_is`,
+`chamfer_touches_hole_seam_turned_as_it_is`,
+`post45_on_rim_foot2_chamfer_0.5_as_it_is`,
+`issue962_pair_e{51,50}_e72_chamfer_1_as_it_is`: 7 rows that hold today's
+figure, so that a change is seen; each says beside it what the planes give.
 
 ## Known broken (XFAIL)
 
@@ -7932,10 +8124,15 @@ tests/fork/fillet/
                      a chamfer that touches a hole, by the kernel's own maker
   fillet_after_touching_chamfer.py
                      the same in the program, a fillet on the split line
+  chamfer_sizes_touching_hole.py
+                     the same in the program, by two distances and by
+                     distance and angle
   models/            captured models and shapes
     Fillet.md        the fixes, before and after, in pictures
     pictures/        before and after, one PNG per fixed case
   pictures/          the tools that make them (make_pictures.sh)
+  wip/               work not applied, and lists of what is open (README.md
+                     there)
   sweep/             every edge and vertex of the issues' shapes, against a
                      baseline (README.md there)
 ```
