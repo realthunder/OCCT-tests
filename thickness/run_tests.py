@@ -4477,6 +4477,15 @@ for (_name, _shape), _walls in zip(_cut_back, (
     for _t, _solids in _walls:
         pieces_case("%s_side_in%g_tubes" % (_name, _t), _shape, _round_side(_shape), -_t, _solids)
 
+# Sec 134, the fork's offset fix level 5. The same cut back along the face that stays, with the
+# Intersection join: there are no tubes to go back to, and the answer was valid and wrong -- the
+# boss 1146.2603 and 2163.2018, the pocket with its floor rounded 1440.0571 and 2741.3175.
+# Refused from level 5; upstream refuses the boss.
+for _name, _shape in (_cut_back[0], _cut_back[2]):
+    for _t in (0.5, 1.0):
+        own_refusal_case("%s_side_join_in%g_refused" % (_name, _t), _shape, _round_side(_shape),
+                         -_t, False, 2, 5)
+
 counts = {}
 for _, verdict, _ in results:
     counts[verdict] = counts.get(verdict, 0) + 1

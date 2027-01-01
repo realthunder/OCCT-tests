@@ -8200,6 +8200,20 @@ the Intersection join (533.3098 for 542.0983).
 
 ![the wall up to a curved opening](models/pictures/wall_up_to_a_curved_opening.png)
 
+## A cut back along the face that stays, the Intersection join (level 5, 2027-01-01, sec 134)
+
+The boss of sec 133 with the Intersection join: the same single cut back
+along the round, and no tubes to go back to -- 1146.2603 and 2163.2018,
+valid and wrong, before sec 133 as after it; the pocket with its floor
+rounded, 1440.0571 and 2741.3175. From fix level 5 the Intersection join
+inward gives no answer where an offset face is cut so
+(`BRepOffset_Inter3d.cxx`, `ContextIntByInt`, by sec 133's test;
+`MakeThickSolid`). Upstream refuses the boss in both joins.
+
+**The rows.** `boss_foot_round2_side_join_in0.5_refused`, `..in1_refused`,
+`pocket_floor_round2_side_join_in0.5_refused`, `..in1_refused`, at level 5.
+Below level 5 the wrong answer stays: an old document keeps its shape.
+
 ## Determinism cases (intersection mode, Arc join)
 
 `arc_inter_boss_same_every_run`, `arc_inter_lbox_same_every_run`,
