@@ -8086,6 +8086,120 @@ are built edge by edge and overlap.
 
 ![the straight bend offset past its radius](models/pictures/straight_bend_offset_past_its_radius.png)
 
+## Two cuts as near as each other on a removed face (every level, 2027-01-01, sec 132)
+
+**The symptom.** A capsule -- a cylinder of radius 5 and height 10 with half
+a ball on it -- its dome removed, a wall of 1 inward, the Intersection join:
+276.4602, valid, where the wall led on into the dome gives 389.5575 (by the
+formula, and upstream's answer). The wall ended below the dome's edge.
+
+**The cause, traced.** The offset of a face beside a removed face cuts that
+face's surface twice, as far from their common edge on either side: the
+capsule's wall cuts the dome's sphere in a circle in the dome and in one as
+far below the edge; a box's wall cuts the cylinder of a round in a line on
+the round and in one inside the box. Of the blocks of section the one
+nearest the common edge is kept; of two as near as each other the first
+found was, or the one nearest the face that stays (sec 16's rule, right
+outward and left so).
+
+**The fix.** Inward the tie goes to the block on the removed face itself
+(`BRepOffset_Tool.cxx`, the choice of blocks; the face is handed over by a
+private header, `BRepOffset_SectionTie.pxx`). A tie is two distances within
+1e-6 of each other, relative from 1 on.
+
+**The rows.** `capsule_dome_join_in0.3`, `..1`, `..2` by the formula, and
+`bulletsplit_seam_f2_join_in`, which held the wrong 69.8169 and asks
+113.1809 now (the formula's; sec 133 for the Arc join's row beside it).
+
+## The wall runs up to a curved opening (every level, 2027-01-01, sec 133)
+
+**The symptom.** A cylinder 10 by 20, its rim rounded 2, the top and the
+round removed, a wall of 1 inward, the Arc join: 1370.9176, valid, where the
+wall led on up to the round gives 1401.5211 -- which is what "open here"
+means, and what upstream makes. Since the tubes went on curved removed faces
+too (sec 60) the wall beside a removed round ended at the round's edge,
+rounded off inside the part.
+
+**The fix** (`BRepOffset_MakeOffset.cxx`, `ToContext` and `MakeThickSolid`;
+inward, the Arc join). Where the removed faces are curved and the offsets of
+the faces beside them, led on along their own surfaces over the edges they
+share smoothly, reach the removed faces at every such edge, no edge has a
+tube: the offsets are carried on to the removed faces as at any other edge.
+Whether one reaches is found by geometry before anything is built
+(`IsReachedLedOn`): from points of the edge the offset surface is walked
+across the edge in steps of an eighth of the wall, up to 25 walls far; it
+reaches where it passes through a removed face, and does not where the
+surface ends or where it comes nearer than the wall to another face that
+stays. All edges or none, for each piece of the part as it is made. Beside
+a removed plane the tubes stay. Where the answer so made is no sound solid
+that opens through the removed faces, it is made once more with the tubes:
+what had an answer keeps one.
+
+A box 20 x 14 x 10, one upright edge rounded 5 and the round removed: the
+two walls reach the round while they are thinner than 0.293 of its radius
+and meet each other first from there on, where the round keeps its tubes --
+the form of the rim changes between a wall of 1.46 and one of 1.47.
+
+**Where the right cut is not there.** A plate 30 x 30 x 5 with a boss of
+radius 6 and height 8, the foot rounded 2 -- a hollow round -- the boss's
+side removed. The round's offset, led on up over the edge, meets the side a
+wall and a half above it: 1183.4885 at wall 0.5 and 2272.0662 at wall 1,
+reckoned in the plane through the axis. But it cuts the side's cylinder as
+far below the edge too, inside the round's own wall, and that cut alone is
+found: one block of section, the wrong one (traced; why the cut above is
+not found was not -- the offset face would have to be carried on 37 degrees
+round the tube to hold it at wall 0.5), and the wall was cut off inside the
+boss, valid, 1146.2603 and 2163.2018. Found by this suite's probe
+once its judge was taught the rule. So: where, at an edge the offset face
+and the removed face share smoothly, no section made for that edge comes to
+the removed face itself, the attempt is dropped and the answer made with the
+tubes, as before -- 1172.0148 and 2245.1484. A truth of the shape: a cut
+back along the face that stays is never where the wall led on ends. The
+pocket with a hollow round at its floor, its side removed, is the same
+inside out.
+
+**The rows.** In `run_tests.py`: the rim (`rim_round2_in0.5`, `..1`, `..1.5`,
+and outward with its tubes), the capsule's dome with the Arc join, the box
+with one round of 5 or 2 on both sides of the change (`box_round5_in1.46`,
+`box_round5_in1.47_tubes`), turned and placed, four rounds of two radii
+removed in one go, a prism on twenty sides, a half ball's flat (a plane: the
+tubes), and the boss and the pocket with their rounds at the foot, the top,
+the floor and the mouth, each by the tubes' figures. Three rows that held
+the tubes' answer ask the wall led on now: `nurbs_capsule_f2_in0.5`
+(216.6554, now 232.5614), `bulletsplit_seam_f2_in` (97.2749, now 113.1809)
+and, by sec 132, `bulletsplit_seam_f2_join_in`.
+
+**The probe.** `probe/probe.py` reads an Arc answer by random points, and
+its judge knew the tubes alone. It is taught the rule from the shape, by a
+walk of its own: where every smooth edge of a curved removed face is led on,
+a point is wanted in the wall when it is nearer than the wall to a face that
+stays or to one carried on, and the run is marked "led on". 21 of its 1792
+runs move, each to the figure of the wall led on, reckoned apart from the
+kernel by cuts of flat faces in a plane of symmetry (`probe/two_walls.py`;
+the tubes' figure and the other, to four decimals):
+
+| the probe's run | before | now | tubes | led on |
+|---|---|---|---|---|
+| `capsule` face 2, wall 0.5 and 1, Arc | 216.6554, 411.0952 | 232.5614, 446.1062 | 216.6554, 411.0952 | 232.5614, 446.1062 |
+| the same, Intersection (sec 132) | 189.1974, 333.0088 | 232.5614, 446.1062 | | 232.5614, 446.1062 |
+| `cyl_top` face 2, `cyl_both` faces 2 and 3, wall 0.5 | 508.3429, 484.6223 | 539.1999, 515.4793 | 508.3429, 484.6223 | 539.1999, 515.4793 |
+| `box_top1` face 3, `box_top2` faces 3 and 7, wall 0.5 | 1000.1748, 988.4253 | 1015.6837, 1003.9342 | 1000.1748, 988.4253 | 1015.6837, 1003.9342 |
+| `box_upright4` faces 3, 4, 8, 9, wall 0.5 and 1 | 975.2276, 1860.3765 | 983.5595, 1877.4898 | 975.2276, 1860.3765 | 983.5595, 1877.4898 |
+| `lbracket` face 3, wall 0.5 | 810.2448 | 818.4573 | 810.2448 | 818.4573 |
+| `wedge_fillet` face 3, wall 0.5 and 1 | 760.8977, 1442.5381 | 771.3500, 1463.8335 | 760.8977, 1442.5381 | 771.3500, 1463.8335 |
+| `boss_fillet` face 7, wall 0.5 and 1 | 1172.0148, 2245.1484 | the same | 1172.0148, 2245.1484 | 1183.4885, 2272.0662 |
+
+The last line is the boss: led on by the shape, the tubes by the kernel, and
+the judge says so (two runs wrong at the lips).
+
+**What is not made.** The boss's and the pocket's wall led on (the offset
+face would have to be carried on as far as the walk says). A hollow round
+beside a removed plane: its offset carried on does meet the plane again, and
+it keeps its tubes as every face beside a removed plane does. The box with
+the Intersection join (533.3098 for 542.0983).
+
+![the wall up to a curved opening](models/pictures/wall_up_to_a_curved_opening.png)
+
 ## Determinism cases (intersection mode, Arc join)
 
 `arc_inter_boss_same_every_run`, `arc_inter_lbox_same_every_run`,

@@ -1042,7 +1042,7 @@ for _mod, _name, _face, _value, _vol in (
         (_probe1, "stadium", 2, 0.5, 523.8603), (_probe1, "stadium", 2, -0.5, 464.2097),
         (_probe1, "stadium", 7, 0.5, 561.5438), (_probe1, "stadium", 7, -0.5, 495.9301),
         (_probe1, "box_all12", 6, 0.5, 1037.1089), (_probe1, "box_all12", 6, -0.5, 950.1744),
-        (_probe1, "capsule", 2, 0.5, 250.1816), (_probe1, "capsule", 2, -0.5, 216.6554),
+        (_probe1, "capsule", 2, 0.5, 250.1816), (_probe1, "capsule", 2, -0.5, 232.5614),
         # the slope of a wedge: a plane no test but its poles' took for one
         (_probe1, "wedge_fillet", 1, 0.5, 669.1214), (_probe1, "wedge_fillet", 1, 1.0, 1403.7863)):
     thickness_case("nurbs_%s_f%d_%s%g" % (_name, _face, "out" if _value > 0 else "in", abs(_value)),
@@ -2210,7 +2210,7 @@ thickness_case("turned_luneball_sphere2_out", turned(_lunes), 2, +0.5, "pass", 8
 _cap = Part.makeSphere(5, App.Vector(), App.Vector(0, 0, 1), 30, 90, 360)
 split_cases("capsplit_seam", _cap, 2, [(1, +0.5, 0, 31.285), (1, -0.5, 0, 27.358),
                                        (1, +0.5, 2, 31.285), (1, -0.5, 2, 27.358)])
-split_cases("bulletsplit_seam", bullet, 2, [(2, -0.5, 0, 97.2749), (2, -0.5, 2, 69.8169),
+split_cases("bulletsplit_seam", bullet, 2, [(2, -0.5, 0, 113.1809), (2, -0.5, 2, 113.1809),
                                             (3, +0.5, 0, 152.629), (3, -0.5, 2, 130.6379)])
 _bulletsplit = split_at(bullet, 2)
 pieces_case("bulletsplit_seam_f1_out", _bulletsplit, [face_of(_bulletsplit, bullet, 1)], +0.5,
@@ -4284,6 +4284,198 @@ offset_case(
 thickness_case(
     "torus10_10_slice45_turn270_ends_out1_join", _slice, [2, 3], 1.0, "pass", 993.896, True, 2
 )
+
+# Sec 132. Two blocks of section as near as each other, on a removed face,
+# inward. The offset of a face beside a removed face cuts that face's surface
+# twice, as far from their common edge on either side: a capsule's wall and
+# the dome's sphere, in a circle in the dome and one as far below its edge; a
+# box's wall and the cylinder of a round, in a line on the round and one
+# inside the box. The first found was kept, or the one nearest the face that
+# stays (sec 16's rule, right outward and left so): the capsule's wall with
+# the Intersection join ended below the dome's edge, 276.4602 for 389.5575,
+# valid. Inward the tie goes to the block on the removed face itself.
+_capsule = Part.makeCylinder(5, 10).fuse(Part.makeSphere(5, App.Vector(0, 0, 10)))
+_capsule_dome = [i + 1 for i, f in enumerate(_capsule.Faces) if "Sphere" in str(f.Surface)]
+assert len(_capsule_dome) == 1
+
+
+def _capsule_wall_in(w):
+    # the cylinder's wall and the floor, the wall led on into the dome
+    part = math.pi * 25 * 10 + 2 * math.pi * 125 / 3
+    r = 5 - w
+    top = math.sqrt(25 - r * r)  # where the inner cylinder leaves the ball, above its centre
+    cap = math.pi * (2 * 125 / 3 - 25 * top + top ** 3 / 3)  # the ball above that height
+    hollow = math.pi * r * r * (10 - w + top) + cap
+    return part - hollow
+
+
+for _t in (0.3, 1.0, 2.0):
+    thickness_case("capsule_dome_join_in%g" % _t, _capsule, _capsule_dome, -_t, "pass",
+                   _capsule_wall_in(_t), False, 2)
+
+
+# Sec 133. The wall runs up to a curved opening. Since the tubes went on
+# curved removed faces too (sec 60) the wall beside a removed round ended at
+# the round's edge, rounded off inside the part: a cylinder 10 by 20, its rim
+# rounded 2, the top and the round removed, wall 1 inward: 1370.9176 where
+# the wall led on up to the round gives 1401.5211 -- which is what "open
+# here" means, and what upstream makes. Inward, where the offsets of the
+# faces beside the removed ones, led on, reach them at every tangent edge,
+# no edge has a tube; where one does not (a wall thicker than 0.293 of a
+# round between two walls at right angles: they meet each other first) all
+# have theirs, as before. Outward the tubes stay.
+def _box_round_wall_in(r, w, x=20.0, y=14.0, z=10.0, n=200000):
+    # the walls of a box led on through a round on one upright edge
+    part = (x * y - (1 - math.pi / 4) * r * r) * z
+    cut = 0.0  # what the round takes from the inner rectangle's corner
+    for i in range(n):
+        u = w + (r - w) * (i + 0.5) / n
+        cut += max(r - math.sqrt(r * r - (r - u) ** 2) - w, 0.0) * (r - w) / n
+    return part - ((x - 2 * w) * (y - 2 * w) - cut) * (z - 2 * w)
+
+
+def _gon_rounds_wall_in(count, circumradius, radii, w, z=10.0, n=200000):
+    # the walls of a prism on a regular polygon led on through the rounds on
+    # its upright edges, radii[i % len] on the i-th
+    a = math.pi / count
+    ap = circumradius * math.cos(a)
+    part = count * ap * ap * math.tan(a)
+    hollow = count * (ap - w) ** 2 * math.tan(a)
+    for i in range(count):
+        r = radii[i % len(radii)]
+        part -= r * r * (math.tan(a) - a)
+        d = (ap - r) / math.cos(a)
+        tt = a - math.atan(d * math.sin(a) / ap)
+        for k in range(n):
+            t = -tt + 2 * tt * (k + 0.5) / n
+            rp = (ap - w) / math.cos(a - abs(t))
+            rc = d * math.cos(t) + math.sqrt(r * r - d * d * math.sin(t) ** 2)
+            if rp > rc:
+                hollow -= 0.5 * (rp * rp - rc * rc) * 2 * tt / n
+    return part * z - hollow * (z - 2 * w)
+
+
+def _gon_rounds(count, circumradius, radii):
+    points = [App.Vector(circumradius * math.cos(2 * math.pi * i / count),
+                         circumradius * math.sin(2 * math.pi * i / count), 0)
+              for i in range(count)]
+    shape = Part.Face(Part.makePolygon(points + points[:1])).extrude(App.Vector(0, 0, 10))
+    for r in sorted(set(radii)):
+        edges = []
+        for e in shape.Edges:
+            p, q = e.Vertexes[0].Point, e.Vertexes[-1].Point
+            if len(e.Vertexes) == 2 and abs(p.x - q.x) < 1e-9 and abs(p.y - q.y) < 1e-9:
+                at = [i for i in range(count)
+                      if (points[i] - App.Vector(p.x, p.y, 0)).Length < 1e-6]
+                if at and radii[at[0] % len(radii)] == r:
+                    edges.append(e)
+        shape = shape.makeFillet(r, edges)
+    rounds = [i + 1 for i, f in enumerate(shape.Faces) if "Cylinder" in str(f.Surface)]
+    assert len(rounds) == count
+    return shape, rounds
+
+
+def _led_on_cases():
+    can = Part.makeCylinder(10, 20)
+    rim = can.makeFillet(2, [e for e in can.Edges if abs(e.BoundBox.ZMin - 20) < 1e-9])
+    opening = [i + 1 for i, f in enumerate(rim.Faces)
+               if "Toroid" in str(f.Surface) or abs(f.BoundBox.ZMin - 20) < 1e-9]
+    assert len(opening) == 2
+    for t, volume in ((0.5, 720.7484), (1.0, 1401.5211), (1.5, 2033.0816)):
+        thickness_case("rim_round2_in%g" % t, rim, opening, -t, "pass", volume)
+    # outward the tubes, as before
+    thickness_case("rim_round2_out1", rim, opening, 1.0, "pass", 1609.7958)
+    for t in (0.3, 1.0, 2.0):
+        thickness_case("capsule_dome_in%g" % t, _capsule, _capsule_dome, -t, "pass",
+                       _capsule_wall_in(t))
+    thickness_case("capsule_dome_out1", _capsule, _capsule_dome, 1.0, "pass", 478.6938)
+
+    box = Part.makeBox(20.0, 14.0, 10.0)
+    upright = [e for e in box.Edges if e.BoundBox.XMax < 1e-9 and e.BoundBox.YMax < 1e-9]
+    assert len(upright) == 1
+    for r in (5.0, 2.0):
+        shape = box.makeFillet(r, upright)
+        face = [i + 1 for i, f in enumerate(shape.Faces) if "Cylinder" in str(f.Surface)]
+        assert len(face) == 1
+        # reached while the wall is thinner than 0.293 of the radius; a thin
+        # wall needs sec 132's tie too (532.3442 for 542.0983 at 0.5 before the two)
+        for t in (0.2, 0.5, 1.0, 1.46) if r == 5.0 else (0.2, 0.5):
+            thickness_case("box_round%g_in%g" % (r, t), shape, face, -t, "pass",
+                           _box_round_wall_in(r, t))
+        # from there on the two walls meet each other first: the tubes
+        for t, volume in ((1.47, 1386.0602), (1.5, 1408.8163)) if r == 5.0 else ((1.0, 1057.5077),):
+            thickness_case("box_round%g_in%g_tubes" % (r, t), shape, face, -t, "pass", volume)
+        if r == 5.0:
+            thickness_case("box_round5_out1", shape, face, 1.0, "pass", 1265.6279)
+            for tag, how in (("turned_", turned), ("placed_", placed)):
+                thickness_case(tag + "box_round5_in1", how(shape), face, -1.0, "pass",
+                               _box_round_wall_in(5.0, 1.0))
+                thickness_case(tag + "box_round5_in1.5_tubes", how(shape), face, -1.5, "pass",
+                               1408.8163)
+
+    # two rounds of 5 and two of 2 removed in one go: all reached at 0.5; at 1
+    # those of 2 are not, and all four keep their tubes
+    shape, rounds = _gon_rounds(4, 20.0, (5.0, 2.0))
+    thickness_case("two_rounds5_two_rounds2_in0.5", shape, rounds, -0.5, "pass",
+                   _gon_rounds_wall_in(4, 20.0, (5.0, 2.0), 0.5))
+    thickness_case("two_rounds5_two_rounds2_in1_tubes", shape, rounds, -1.0, "pass", 2302.7169)
+    # forty tangent edges
+    shape, rounds = _gon_rounds(20, 60.0, (4.0,))
+    thickness_case("gon20_rounds4_in0.03", shape, rounds, -0.03, "pass",
+                   _gon_rounds_wall_in(20, 60.0, (4.0,), 0.03))
+    thickness_case("gon20_rounds4_in0.5_tubes", shape, rounds, -0.5, "pass", 12768.4598)
+
+    # a plane opening beside a round that stays keeps its tube: a half ball
+    # on its flat, the rim rounded 1, the flat removed
+    half = Part.makeSphere(5, App.Vector(), App.Vector(0, 0, 1), 0, 90, 360)
+    half = half.makeFillet(1, [e for e in half.Edges
+                               if e.Length > 1 and abs(e.BoundBox.ZMax) < 1e-9])
+    flat = [i + 1 for i, f in enumerate(half.Faces) if "Plane" in str(f.Surface)]
+    assert len(flat) == 1
+    thickness_case("halfball_rim1_flat_in1", half, flat, -1.0, "pass", 137.6414)
+
+
+_led_on_cases()
+
+
+# A hollow round, at a boss's foot: a plate 30 x 30 x 5 with a boss of radius 6 and height 8 on
+# it, the foot rounded 2, the boss's side removed. The round's offset, led on up over the edge,
+# meets the side a wall and a half above it (1183.4885 at wall 0.5, 2272.0662 at wall 1,
+# reckoned in the plane through the axis) -- but it cuts the side's cylinder as far below the
+# edge too, inside its own wall, and that cut alone is found: the wall was cut off inside the
+# boss, valid, 1146.2603 and 2163.2018. Where an offset led on is cut back along its own face
+# the tubes stand, as before: 1172.0148 and 2245.1484. The same with the boss's top rounded 1.5
+# as well, and, inside out, a round pocket of radius 6 in a plate 30 x 30 x 10: its floor
+# rounded 2 (hollow, as the foot), its mouth rounded 2 (a round that bulges: its offset carried
+# on never meets the side, and the tubes are the answer), or both.
+def _pocket(floor, mouth):
+    shape = Part.makeBox(30, 30, 10).cut(Part.makeCylinder(6, 6, App.Vector(15, 15, 4)))
+    for z in ([4.0] if floor else []) + ([10.0] if mouth else []):
+        shape = shape.makeFillet(2, [e for e in shape.Edges if "Circle" in str(e.Curve)
+                                     and abs(e.BoundBox.ZMin - z) < 1e-9
+                                     and abs(e.BoundBox.ZMax - z) < 1e-9])
+    return shape
+
+
+def _round_side(shape):
+    side = [i + 1 for i, f in enumerate(shape.Faces) if "Cylinder" in str(f.Surface)]
+    assert len(side) == 1
+    return side
+
+
+_cut_back = (("boss_foot_round2", _probe1.SHAPES["boss_fillet"]()),
+             ("boss_foot_round2_top_round1.5", _probe1.SHAPES["boss_fillet_both"]()),
+             ("pocket_floor_round2", _pocket(True, False)),
+             ("pocket_mouth_round2", _pocket(False, True)),
+             ("pocket_floor_round2_mouth_round2", _pocket(True, True)))
+for (_name, _shape), _walls in zip(_cut_back, (
+        ((0.5, [1115.4661, 56.5487]), (1.0, [2132.0511, 113.0973])),
+        ((0.5, [1115.4661, 71.6815]), (1.0, [2132.0511, 142.3517])),
+        ((0.5, [1374.4513, 93.1797]), (1.0, [2614.9027, 220.4582])),
+        ((0.5, [1397.5337, 56.5487]), (1.0, [2662.4158, 113.0973])),
+        ((0.5, [1397.5337, 93.1797]), (1.0, [2662.4158, 220.4582])))):
+    for _t, _solids in _walls:
+        pieces_case("%s_side_in%g_tubes" % (_name, _t), _shape, _round_side(_shape), -_t, _solids)
 
 counts = {}
 for _, verdict, _ in results:

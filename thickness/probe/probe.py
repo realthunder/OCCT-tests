@@ -21,6 +21,13 @@
 # solid made without the tubes (README.md sec 100: the neighbour's offset
 # carried on to the removed face, the wall cut off flush) differs from the
 # reading at the lips alone, off-lip 0.
+# Inward, a curved opening has no lips where the rule of README.md sec 133
+# holds: the removed face is no plane, and at EVERY edge where it runs smoothly into a face that
+# stays, that face's offset, carried on across the edge, comes to the removed
+# face before it comes nearer than the thickness to another face that stays.
+# led_on() asks that of the shape alone, by walking the carried-on surface,
+# and the run is then read against the wall led on up to the opening and
+# marked "led on"; where it does not hold, against the tubes, as before.
 # The shape is made anew for every run and compared with itself after it.
 import FreeCAD, Part, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -49,6 +56,62 @@ def beyond(face, p):
     try:
         u, v = face.Surface.parameter(p)
         return (p - face.Surface.value(u, v)).dot(face.normalAt(u, v)) > 1e-9
+    except Exception:
+        return False
+
+
+def led_on(rem, e, g, fi, t, beside):
+    """Whether the offset of g by t inward, carried on across the edge e into the removed face
+    rem, comes to rem before it comes nearer than t to another face that stays: walked from
+    three points of e over g's surface, in steps of t / 8."""
+    others = [f for i, f in enumerate(s.Faces) if i != fi and not f.isSame(g)]
+    others = Part.Compound(others) if others else None
+    a, b = e.ParameterRange
+    for k in (0.25, 0.5, 0.75):
+        u = a + (b - a) * k
+        q = e.valueAt(u)
+        nrm = g.normalAt(*g.Surface.parameter(q))
+        w = nrm.cross(e.tangentAt(u))
+        if w.Length < 1e-9:
+            return False
+        w.normalize()
+        ahead = Part.Vertex(q + w * 1e-3)
+        if rem.distToShape(ahead)[0] > g.distToShape(ahead)[0]:
+            w = w * -1
+        reached = False
+        for _ in range(200):
+            q = q + w * (t / 8)
+            uv = g.Surface.parameter(q)
+            q = g.Surface.value(*uv)
+            n2 = g.Surface.normal(*uv)
+            if n2.dot(nrm) < 0:
+                n2 = n2 * -1
+            nrm = n2
+            w = w - nrm * w.dot(nrm)
+            if w.Length < 1e-9:
+                return False
+            w.normalize()
+            c = q - nrm * t
+            if not solid.isInside(c, 1e-7, True):
+                cv = Part.Vertex(c)
+                reached = abs(rem.distToShape(cv)[0] - s.distToShape(cv)[0]) < 1e-6
+                break
+            if others is not None and others.distToShape(Part.Vertex(c))[0] < t - 1e-6:
+                break
+            if any(c.distanceToPoint(x.value(*x.parameter(c))) < t - 1e-6
+                   for x in beside if x is not g.Surface and not same_surface(x, g.Surface, c)):
+                break
+        if not reached:
+            return False
+    return True
+
+
+def same_surface(x, y, c):
+    """Whether two surfaces are one at c: the point of each nearest c, and their normals."""
+    try:
+        ux, uy = x.parameter(c), y.parameter(c)
+        return (x.value(*ux).distanceToPoint(y.value(*uy)) < 1e-6
+                and abs(abs(x.normal(*ux).dot(y.normal(*uy))) - 1) < 1e-9)
     except Exception:
         return False
 
@@ -94,6 +157,7 @@ def read(r, fi, t):
     kept = Part.Compound([f for i, f in enumerate(s.Faces) if i != fi])
     sharp = []
     beside = []
+    pairs = []
     for e in rem.Edges:
         for k, g in enumerate(s.Faces):
             if k == fi or not any(x.isSame(e) for x in g.Edges):
@@ -107,11 +171,15 @@ def read(r, fi, t):
                     sharp.append(e)
                 else:
                     beside.append(g.Surface)
+                    pairs.append((e, g))
             except Exception:
                 pass
     smooth = [e for e in rem.Edges if not any(e.isSame(x) for x in sharp)]
     smooth = Part.Compound(smooth) if smooth else None
     sharp = Part.Compound(sharp) if sharp else None
+    # (a removed plane keeps its tubes: the rule is for a curved opening)
+    led = (t < 0 and bool(pairs) and type(rem.Surface).__name__ != "Plane"
+           and all(led_on(rem, e, g, fi, abs(t), beside) for e, g in pairs))
     bb = s.BoundBox
     m = abs(t) + 0.5
     random.seed(11)
@@ -135,6 +203,13 @@ def read(r, fi, t):
             continue
         inside = solid.isInside(p, 1e-6, True)
         want = (not inside and d < abs(t)) if t > 0 else (inside and d < abs(t))
+        if led and on_lip:
+            # no tube: the wall is what lies nearer than the thickness to the surface, carried
+            # on, of a face beside the opening
+            on = min(p.distanceToPoint(g.value(*g.parameter(p))) for g in beside)
+            if abs(on - abs(t)) < 0.03:
+                continue
+            want = inside and on < abs(t)
         got = any(x.isInside(p, 1e-6, True) for x in rsols)
         used += 1
         if want != got:
@@ -146,7 +221,8 @@ def read(r, fi, t):
                 offlip += 1
             if not first:
                 first = " first (%.3f %.3f %.3f) kept %.3f want %s" % (p.x, p.y, p.z, d, want)
-    return "points %d wrong %d%s%s" % (used, bad, " off-lip %d" % offlip if bad else "", first)
+    return "%spoints %d wrong %d%s%s" % (
+        "led on " if led else "", used, bad, " off-lip %d" % offlip if bad else "", first)
 
 
 for fi in range(len(s.Faces)):
