@@ -1006,6 +1006,267 @@ def normal_at_a_pole():
 
 guarded(normal_at_a_pole)
 
+
+# Defeaturing: a round removed, the faces beside it run on until they meet
+# again (README.md, "Defeaturing: the piece of a face beyond"). Each case is a
+# plain solid, some of its edges rounded, and the rounds removed again: the
+# solid as it was, within 1e-6 of its volume and valid. Before the fix the
+# kernel gave the whole ball for half a ball, a ball for a domed post, a plain
+# hole for a countersunk one, and left a cone with a tip as it was, all
+# without a word; official OCCT does so still.
+def defeaturing_rounds():
+    V = App.Vector
+
+    def mid(e):
+        return e.valueAt((e.FirstParameter + e.LastParameter) / 2)
+
+    def rim(z, r):
+        return lambda e: abs(mid(e).z - z) < 1e-6 and abs(math.hypot(mid(e).x, mid(e).y) - r) < 1e-6
+
+    def edges(s, test):
+        out = []
+        for e in s.Edges:
+            try:
+                if not e.Degenerated and test(e):
+                    out.append(e)
+            except Exception:
+                pass  # a pole's edge has no curve
+        return out
+
+    def new_faces(q, s):
+        # the faces the rounding (or the chamfer of a cone's edge) made: of a
+        # kind of surface the solid had none of
+        return [
+            f for f in q.Faces if not any(f.Surface.TypeId == g.Surface.TypeId for g in s.Faces)
+        ]
+
+    def case(
+        name, s, r, test, right=None, turn=None, keep=None, chamfer=False, invalid=False, pick=None
+    ):
+        name = "defeature " + name
+        try:
+            es = edges(s, test)
+            q = s.makeChamfer(r, es) if chamfer else s.makeFillet(r, es)
+            fs = [f for f in q.Faces if pick(f)] if pick else new_faces(q, s)
+            if turn:
+                q = q.copy()
+                q.rotate(V(0, 0, 0), turn[0], turn[1])
+                fs = new_faces(q, s)
+            if keep:
+                fs = [f for f in fs if keep(f)]
+            want = s.Volume if right is None else right
+            if not fs:
+                report(name, False, "no face to remove")
+                return
+            d = q.defeaturing(fs)
+            good = abs(d.Volume - want) <= 1e-6 * max(1.0, want)
+            if invalid:
+                # as it is: the right solid, and not valid (README.md)
+                ok = good and not d.isValid()
+            else:
+                ok = good and d.isValid()
+            report(
+                name,
+                ok,
+                "%d removed: %.6f (%.6f), valid %s, %d faces"
+                % (len(fs), d.Volume, want, d.isValid(), len(d.Faces)),
+            )
+        except Exception as e:
+            report(name, False, "raised: " + " ".join(str(e).split())[:70])
+
+    ball = Part.makeSphere(5)
+
+    def half_ball(axis=None, ang=0.0):
+        b = ball.copy()
+        if axis:
+            b.rotate(V(0, 0, 0), axis, ang)
+        return b.common(Part.makeBox(20, 20, 10, V(-10, -10, 0)))
+
+    # half a ball, its rim rounded; the ball's seam and poles turned several ways
+    for tag, axis, ang in (
+        ("", None, 0),
+        ("_seam_z40", V(0, 0, 1), 40),
+        ("_axis_x30", V(1, 0, 0), 30),
+        ("_axis_x90", V(1, 0, 0), 90),
+        ("_axis_x180", V(1, 0, 0), 180),
+        ("_axis_xy45", V(1, 1, 0), 45),
+        ("_axis_y137", V(0, 1, 0), 137),
+    ):
+        case("half_ball_rim" + tag, half_ball(axis, ang), 1, rim(0, 5))
+    case("ball_cap_rim", ball.common(Part.makeBox(20, 20, 20, V(-10, -10, 3))), 0.5, rim(3, 4))
+    case(
+        "ball_flat_below_rim",
+        ball.common(Part.makeBox(20, 20, 20, V(-10, -10, -3))),
+        0.5,
+        rim(-3, 4),
+    )
+    case(
+        "ball_flat_above_rim", ball.cut(Part.makeBox(12, 12, 6, V(-6, -6, 2))), 0.5, rim(2, 21**0.5)
+    )
+
+    # a post with a cap of a ball (the bench's): the sphere meets the cylinder
+    # a second time, at the post's foot
+    cyl = Part.makeCylinder(4, 6)
+    cap = Part.makeSphere(5, V(0, 0, 3)).common(Part.makeBox(20, 20, 10, V(-10, -10, 6)))
+    post = cyl.fuse(cap).removeSplitter()
+    case("domed_post_rim", post, 1, rim(6, 4))
+    for a in (57.3, 143.0, 301.0):
+        case("domed_post_rim_turned_%g" % a, post, 1, rim(6, 4), turn=(V(0, 0, 1), a))
+    cap2 = cap.copy()
+    cap2.rotate(V(0, 0, 0), V(0, 0, 1), math.degrees(1.5))
+    case("domed_post_cap_turned_rim", cyl.fuse(cap2).removeSplitter(), 1, rim(6, 4))
+
+    # a ball flat on both sides: one rim, both rims with one round removed,
+    # both removed at once; the flats alike and not alike
+    barrel = ball.common(Part.makeBox(20, 20, 6, V(-10, -10, -3)))
+    both = lambda e: rim(3, 4)(e) or rim(-3, 4)(e)
+    case("barrel_top_rim", barrel, 0.5, rim(3, 4))
+    case("barrel_both_rims_both_removed", barrel, 0.5, both)
+    one = barrel.makeFillet(0.5, edges(barrel, rim(-3, 4)))
+    case(
+        "barrel_both_rims_top_removed",
+        barrel,
+        0.5,
+        both,
+        right=one.Volume,
+        keep=lambda f: f.CenterOfMass.z > 0,
+    )
+    barrel2 = ball.common(Part.makeBox(20, 20, 5, V(-10, -10, -1)))
+    case("barrel_unlike_both_removed", barrel2, 0.4, lambda e: rim(4, 3)(e) or rim(-1, 24**0.5)(e))
+
+    # cones with a tip: the face is not run on past it
+    case("flat_cone_foot", Part.makeCone(6.5, 0, 3.5), 0.15, rim(0, 6.5))
+    case("flat_cone_foot_r0.5", Part.makeCone(6.5, 0, 3.5), 0.5, rim(0, 6.5))
+    case("tall_cone_foot", Part.makeCone(5, 0, 10), 1, rim(0, 5))
+    case("tall_cone_foot_turned_200", Part.makeCone(5, 0, 10), 1, rim(0, 5), turn=(V(0, 0, 1), 200))
+    case("cone_tip_down_top_rim", Part.makeCone(0, 5, 10), 1, rim(10, 5))
+    pencil = Part.makeCylinder(4, 6).fuse(Part.makeCone(4, 0, 6, V(0, 0, 6))).removeSplitter()
+    case("pencil_with_a_tip_shoulder", pencil, 0.5, rim(6, 4))
+    case("pencil_with_a_tip_foot", pencil, 0.5, rim(0, 4))
+    # a cone cut by a slanted plane through its tip, one of the cut's two
+    # edges chamfered: the face removed ends at the tip itself
+    slab = Part.makeBox(40, 40, 40, V(-20, 0, -20))
+    slab.rotate(V(0, 0, 10), V(1, 0, 0), -20)
+    wedge = Part.makeCone(5, 0, 10).common(slab)
+    straight = lambda e: e.Curve.TypeId == "Part::GeomLine" and mid(e).z > 1e-6 and mid(e).x < -1e-6
+    case("cone_cut_through_the_tip_chamfer", wedge, 0.5, straight, chamfer=True)
+
+    # a countersunk hole: the cone meets the hole's cylinder again on its
+    # other nappe
+    csk = (
+        Part.makeBox(20, 20, 10, V(-10, -10, 0))
+        .cut(Part.makeCylinder(3, 12, V(0, 0, -1)))
+        .cut(Part.makeCone(3, 6, 3, V(0, 0, 7)))
+    )
+    case("countersink_inner_rim", csk, 0.4, rim(7, 3))
+    case("countersink_outer_rim", csk, 0.4, rim(10, 6))
+
+    # right before and after
+    case("cone_stump_foot", Part.makeCone(6.5, 3, 8), 0.5, rim(0, 6.5))
+    case("cone_stump_top", Part.makeCone(6.5, 3, 8), 0.5, rim(8, 3))
+    halfcone = Part.makeCone(5, 0, 10).common(Part.makeBox(20, 10, 20, V(-10, 0, -5)))
+    case(
+        "half_cone_foot_arc",
+        halfcone,
+        0.5,
+        lambda e: abs(mid(e).z) < 1e-6 and e.Curve.TypeId == "Part::GeomCircle",
+    )
+    stump_pencil = Part.makeCylinder(4, 6).fuse(Part.makeCone(4, 1, 3, V(0, 0, 6))).removeSplitter()
+    case("pencil_stump_shoulder", stump_pencil, 0.5, rim(6, 4))
+    case("cylinder_rim", Part.makeCylinder(4, 6), 1, rim(6, 4))
+    case(
+        "box_edge",
+        Part.makeBox(10, 10, 10),
+        1,
+        lambda e: mid(e).distanceToPoint(V(10, 10, 5)) < 1e-6,
+    )
+    corner = lambda e: any(v.Point.distanceToPoint(V(20, 20, 10)) < 1e-6 for v in e.Vertexes)
+    case("box_corner_three_edges", Part.makeBox(20, 20, 10), 2, corner)
+    plate = Part.makeBox(20, 20, 5, V(-10, -10, -5))
+    case("boss_foot", plate.fuse(Part.makeCylinder(4, 6)), 1, rim(0, 4))
+    case("ball_on_a_plate_foot", plate.fuse(Part.makeSphere(5)), 1, rim(0, 5))
+    half_torus = Part.makeTorus(8, 2).common(Part.makeBox(30, 30, 10, V(-15, -15, 0)))
+    case("half_torus_outer_rim", half_torus, 0.5, rim(0, 10))
+
+    # a whole rim removed: the face inside it keeps no edge of its own, and the
+    # faces round it, run on, cut it into several pieces that are all wanted
+    def level(z):
+        return lambda e: abs(mid(e).z - z) < 1e-6 and all(
+            abs(v.Point.z - z) < 1e-6 for v in e.Vertexes
+        )
+
+    def band(z0, z1):
+        # the rounds of a rim: not flat, and wholly between the two heights
+        return lambda f: (
+            f.Surface.TypeId != "Part::GeomPlane"
+            and f.BoundBox.ZMin > z0 - 1e-6
+            and f.BoundBox.ZMax < z1 + 1e-6
+        )
+
+    both = lambda f: band(7, 8)(f) or band(0, 1)(f)
+    rims = lambda e: level(8)(e) or level(0)(e)
+    box = Part.makeBox(20, 12, 8)
+    upright = lambda e: abs(e.Vertexes[0].Point.z - e.Vertexes[-1].Point.z) > 1
+    rbox = box.makeFillet(3, edges(box, upright))
+    case("rounded_box_top_rim_chain", rbox, 1, level(8), pick=band(7, 8))
+    case("rounded_box_both_rim_chains", rbox, 1, rims, pick=both)
+    low = rbox.makeFillet(1, edges(rbox, level(0))).Volume  # the lower rim's rounds alone
+    case("rounded_box_both_rims_top_removed", rbox, 1, rims, pick=band(7, 8), right=low)
+    case("box_top_rim_four_edges", box, 1, level(8), pick=band(7, 8))
+    case("box_both_rims_eight_edges", box, 1, rims, pick=both)
+    case("cylinder_both_rims", Part.makeCylinder(4, 8), 1, rims, pick=both)
+    slot = box.fuse(Part.makeCylinder(6, 8, V(20, 6, 0))).removeSplitter()
+    case("stadium_end_top_rim_chain", slot, 1, level(8), pick=band(7, 8))
+    ell = box.cut(Part.makeBox(12, 6, 10, V(8, 6, -1)))
+    case("ell_top_rim_chain", ell, 1, level(8), pick=band(7, 8))
+    # the rim's round nearly as large as the corners': the top's pieces in
+    # the corners lie wholly where the round was, so no point of theirs is on
+    # the face as it was; the removal without the pieces beyond makes no
+    # solid, and the one with all pieces takes over
+    for big, small in ((1, 1), (1, 0.9), (2, 1.9), (3, 2.9)):
+        rb = box.makeFillet(big, edges(box, upright))
+        case(
+            "rounded_box_r%s_top_rim_%s" % (big, small),
+            rb,
+            small,
+            level(8),
+            pick=band(8 - small, 8),
+        )
+
+    # two features removed in one call, each decided on its own: the top
+    # rim's rounds of a rounded box (the removal with all pieces takes over)
+    # and, on a domed post hanging under the box, the round between post and
+    # cap (removed without the piece beyond)
+    name = "defeature two_features_one_call"
+    try:
+        hung = post.copy()
+        hung.rotate(V(0, 0, 0), V(1, 0, 0), 180)
+        wide = Part.makeBox(40, 30, 10, V(-20, -15, 0))
+        body = wide.makeFillet(3, edges(wide, upright)).fuse(hung).removeSplitter()
+        q = body.makeFillet(2.9, edges(body, level(10)))
+        q = q.makeFillet(1, edges(q, rim(-6, 4)))
+        fs = [f for f in q.Faces if band(7.1, 10)(f)]
+        fs += [f for f in q.Faces if f.BoundBox.ZMax < -1 and f.Surface.TypeId.endswith("Surface")]
+        d = q.defeaturing(fs)
+        ok = len(fs) == 9 and abs(d.Volume - body.Volume) <= 1e-6 * body.Volume and d.isValid()
+        report(
+            name,
+            ok,
+            "%d removed: %.6f (%.6f), valid %s, %d faces"
+            % (len(fs), d.Volume, body.Volume, d.isValid(), len(d.Faces)),
+        )
+    except Exception as e:
+        report(name, False, "raised: " + " ".join(str(e).split())[:70])
+
+    # as it is: the right solid, called not valid -- the step that unifies
+    # faces at the end leaves a sphere's seam with a wrong flag (README.md)
+    tdome = Part.makeCylinder(5, 10).fuse(Part.makeSphere(5, V(0, 0, 10))).removeSplitter()
+    case("tangent_dome_foot_invalid_as_it_is", tdome, 1, rim(0, 5), invalid=True)
+    case("domed_post_foot_invalid_as_it_is", post, 1, rim(0, 4), invalid=True)
+
+
+guarded(defeaturing_rounds)
+
 failed = results.count(False)
 emit("---")
 emit("summary: PASS=%d%s" % (results.count(True), "  FAIL=%d" % failed if failed else ""))
