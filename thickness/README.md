@@ -8198,6 +8198,15 @@ beside a removed plane: its offset carried on does meet the plane again, and
 it keeps its tubes as every face beside a removed plane does. The box with
 the Intersection join (533.3098 for 542.0983).
 
+**Stopped by the user.** Where the wall led on gives no sound answer the
+thick solid is made once more with the tubes, and that second pass has no
+progress range: no one can stop it. Stopped in the first pass, it is not
+begun: no answer, `BRepOffset_UserBreak`. `stopped_by_the_user.cpp`, by the
+kernel's own maker: the boss's side removed 0.5 inward, the indicator saying
+stop from the 0th, 1st, 5th and 25th time it is asked -- answered 1172.0148
+all the same before. Asked of the new pass alone: the maker's older attempts
+go on after a stop as they did (the capsule is answered, stopped or not).
+
 ![the wall up to a curved opening](models/pictures/wall_up_to_a_curved_opening.png)
 
 ## A cut back along the face that stays, the Intersection join (level 5, 2027-01-01, sec 134)
@@ -8312,6 +8321,7 @@ tests/fork/thickness/
   bend_past_its_radius.cpp  the kernel's rows of sec 126 (a C++ driver)
   offsets_of_faces.cpp  the kernel's rows of sec 128 and 130 (a C++ driver)
   pieces_beyond_the_offset.cpp  the kernel's rows of sec 131 (a C++ driver)
+  stopped_by_the_user.cpp  the kernel's rows of sec 133's second pass (a C++ driver)
   models/            captured user models, one per reported issue
     Thickness.md     the fixes, before and after, in pictures
     pictures/        before and after, one PNG per fixed case
