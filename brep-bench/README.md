@@ -70,8 +70,8 @@ check.
 ## What it says (2026-12-31)
 
 Upstream: OCCT 8.0.1 as conda-forge packages it (`occt 8.0.1`, with
-`ocp 8.0.1.2`). Fork: its kernel at `9db802ad6d`, a branch that waits to
-land (`landing-2027-01`, 13 commits on `456879b774`: turned conics and whole
+`ocp 8.0.1.2`). Fork: its kernel at `9db802ad6d`, in `LinkVibe-801`
+(13 commits on `456879b774`: turned conics and whole
 faces through STEP and IGES, the offset of shapes of planes, a feature up to
 a face of its base, and `LocOpe_BuildShape` on many faces), its
 libraries put into the same environment; they were built here with `-O2` and without link-time
@@ -247,11 +247,15 @@ lands on `LinkVibe-801`; a branch that waits to land carries its own.
 |---|---|---|---|---|---|---|
 | 2026-12-30 | `52a78982a7` | 552 | 561 | 14 | 5 | 1 |
 | 2026-12-30 | `10fc40ab55` | 556 | 561 | 10 | 5 | 0 |
-| 2026-12-31 | `16c79a6339`, not landed | 562 | 561 | 4 | 5 | 0 |
-| 2026-12-31 | `70d291aef7`, not landed | 567 | 561 | 4 | 10 | 0 |
-| 2026-12-31 | `5e43cb2e01`, not landed | 566 | 561 | 4 | 10 | 1 |
-| 2026-12-31 | `456879b774`, not landed | 567 | 561 | 4 | 10 | 0 |
-| 2027-01-01 | `9db802ad6d`, not landed | 568 | 561 | 4 | 11 | 0 |
+| 2026-12-31 | `16c79a6339` | 562 | 561 | 4 | 5 | 0 |
+| 2026-12-31 | `70d291aef7` | 567 | 561 | 4 | 10 | 0 |
+| 2026-12-31 | `5e43cb2e01` | 566 | 561 | 4 | 10 | 1 |
+| 2026-12-31 | `456879b774` | 567 | 561 | 4 | 10 | 0 |
+| 2027-01-01 | `9db802ad6d` | 568 | 561 | 4 | 11 | 0 |
+
+Each of these kernels was run before it landed; all of them are in
+`LinkVibe-801` now. Its head, `ef9b64d545`, is one commit on
+`9db802ad6d`, and the bench gives the same line for every case on it.
 
 The one at the limit in the run of `5e43cb2e01` is
 `scale/plate-drilled-with-ten-thousand-holes`: 253 s in the run of
