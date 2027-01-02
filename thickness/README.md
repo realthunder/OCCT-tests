@@ -8515,6 +8515,70 @@ rounds themselves, the faces built are not the answer's, and the sewing is
 not for it; refused. A round removed where it mitres with the next:
 refused. The L outward (sec 135).
 
+## The offset of a consumed face left in the answer (level 5, 2027-01-02, sec 137)
+
+A face is consumed by an offset that goes beyond its radius of curvature on
+the side it moves to: a round of 1 moved more than 1 inward. Its own offset
+is then nearer to it than the offset is and belongs to no right answer. In
+most shapes the face vanishes and the answer is right. Not in this one:
+
+| half the ball of 5, rim rounded 1, shrunk by | before | right |
+|---|---|---|
+| 1.1 | 72.9770, called valid | 73.0693 |
+| 1.5 | 33.2974, called valid | 35.6047 |
+| 2 | 0.8515, called valid | 8.3776 |
+| 2.4 | 17.7706, called valid | 0.3183 |
+
+with either join (right: the cap of the ball of 5 - d above z = d). The
+round's face was kept, turned inside out.
+
+**The fix** (`9071a06f24`, level 5): the finished answer is asked, for every
+face of the shape given that is consumed at each of its samples, whether an
+image of it made of its own offset holds the offset of a sample. Then the
+offset is not done. The eight calls are refused
+(`half_ball5_rim_round1_offset_in*_round_consumed_refused`); at level 4 the
+answer is what it was (`..._in1.5_level4_as_it_was`).
+
+**Not asked, and right as before:** a face consumed in part. The round
+moved by less than itself and by exactly itself
+(`..._offset_in0.5`, `..._in1_round_to_a_circle`, the cap of the ball of 4
+above z = 1), the same shape open at its flat with a wall of 1
+(`half_ball5_rim_round1_flat_in1`), a cone open at its base whose tip is
+consumed (`cone_r6_h8_base_in1_tip_consumed`).
+
+**Made where it was refused:** a cylinder of 4 by 6, bottom rim rounded 1,
+open at its top, walls of 1.2 and 2 with the Intersection join
+(`cylinder_r4_h6_rim_round1_top_in*_inter_join`, 178.2761 and 246.2351,
+the body less the cylinder of 4 - t from z = t up). The first answer of
+that join held the round's offset (178.43) and was called valid, so the
+Arc join's answer was never asked and a later test refused; now the first
+answer is refused where it is made.
+
+**Not in it:** the right answer for the eight calls, which is the sharp
+solid's offset. The rounds removed first and the rest offset gives it
+exactly in every case tried; that is for after the release.
+
+**Cost:** a plane is not sampled, nor a cylinder, ball or ring moved by
+less than its least radius; another face costs 49 evaluations of its
+curvature.
+
+**Open, not this fix** (`ring_r10_r3_offset_out10_hole_closed`, xfail): a
+face consumed in part whose answer is wrong. A ring of 10 and 3 grown by
+more than 7 closes its hole; the answer is one face, called valid, and
+short of the right one (the disc of 3 + d about (10, 0) right of the axis,
+turned about it):
+
+| grown by | answer | right |
+|---|---|---|
+| 7 | 19739.2088 | 19739.2089 |
+| 7.1 | 20135.9669 | 20136.0145 |
+| 8 | 23884.4427 | 23900.0064 |
+| 10 | 33359.2629 | 33618.9272 |
+
+the same at every level and with either join. The ring is consumed only
+where it faces the axis, so it is not asked here, and a face consumed in
+part has no sign yet that tells a wrong answer from a right one.
+
 ## Determinism cases (intersection mode, Arc join)
 
 `arc_inter_boss_same_every_run`, `arc_inter_lbox_same_every_run`,

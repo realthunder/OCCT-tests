@@ -4656,6 +4656,169 @@ _blend = 0.01 * _h + (_h / 2) * (4 - _h * _h) ** 0.5 + 2 * math.asin(_h / 2) - 2
 _small_edge_case("box_low_round2_wall_step0.01_top_in2", _stepped,
                  _stepped.Volume - (1280 - 10 * (0.01 * 7.7 + _blend)))
 
+
+# An answer that still holds the offset of a face the offset consumes (level 5, 2027-01-02,
+# README sec 137). Half the ball of 5 with its rim rounded 1, shrunk: up to 1 the round's offset
+# is a round of 1 less, at 1 it is the circle the round turns about, and past 1 it is no part of
+# any right answer -- the shrunk solid is the ball's cap and the flat, meeting in a sharp rim.
+# The offset kept the round's face, turned inside out, and called the solid valid: 72.9770 for
+# 73.0693 by 1.1, 0.8515 for 8.3776 by 2, 17.7706 for 0.3183 by 2.4. From level 5 such an answer
+# is refused. Below it the answer stays what it was.
+def _at_level(level, case, *args, **kwargs):
+    """A case run at the fork's offset fix level `level`."""
+    previous = set_offset_fix_level(level)
+    try:
+        case(*args, **kwargs)
+    finally:
+        set_offset_fix_level(previous)
+
+
+def offset_own_refusal_case(name, shape, value, join=0):
+    """makeOffsetShape refused by the offset itself (FreeCAD's CADKernelError, "not done"), not
+    by an exception out of it, and the shape given left as it was."""
+    before = signature(shape)
+    try:
+        r = shape.makeOffsetShape(value, 1e-7, False, False, 0, join)
+        report(
+            name,
+            False,
+            False,
+            "answered: %s valid=%s vol=%.4f" % (r.ShapeType, r.isValid(), r.Volume),
+        )
+    except Part.OCCError as e:
+        report(
+            name, False, False, "an exception of the kernel's: %s" % " ".join(str(e).split())[:90]
+        )
+    except App.Base.FreeCADError:
+        problems = input_problems(shape, before)
+        report(name, not problems, False, "; ".join(problems) if problems else "refused")
+
+
+_ball5_half = Part.makeSphere(5).common(Part.makeBox(20, 20, 10, App.Vector(-10, -10, 0)))
+_ball5_round = _ball5_half.makeFillet(
+    1,
+    [
+        _e
+        for _e in _ball5_half.Edges
+        if not _e.Degenerated
+        and _e.Curve.TypeId == "Part::GeomCircle"
+        and abs(_e.Curve.Radius - 5) < 1e-9
+        and abs(_e.Curve.Center.z) < 1e-9
+        and abs(abs(_e.Curve.Axis.z) - 1) < 1e-9
+    ],
+)
+for _t in (1.1, 1.5, 2.0, 2.4):
+    for _join, _word in ((0, ""), (2, "inter_join_")):
+        _at_level(
+            5,
+            offset_own_refusal_case,
+            "half_ball5_rim_round1_offset_in%g_%sround_consumed_refused" % (_t, _word),
+            _ball5_round,
+            -_t,
+            join=_join,
+        )
+# (level 4: as it was, wrong and called valid)
+_at_level(
+    4,
+    offset_case,
+    "half_ball5_rim_round1_offset_in1.5_level4_as_it_was",
+    _ball5_round,
+    -1.5,
+    "pass",
+    33.2974,
+    exact=False,
+)
+# Not consumed, and right at level 5 as before: the round shrunk to less than itself, and to
+# the circle it turns about (the cap of the ball of 4 above z = 1, 27 pi).
+_at_level(
+    5, offset_case, "half_ball5_rim_round1_offset_in0.5", _ball5_round, -0.5, "pass", 156.8668
+)
+_at_level(
+    5,
+    offset_case,
+    "half_ball5_rim_round1_offset_in1_round_to_a_circle",
+    _ball5_round,
+    -1.0,
+    "pass",
+    27 * math.pi,
+)
+# Open at its flat, a wall of 1: the cavity is that cap and, below it, the disc of sqrt(15)
+# and 1 high less the quarter of the tube of 1 about the opening's rim.
+_wall = _ball5_round.Volume - (
+    27 * math.pi + 15 * math.pi - 2 * math.pi * (15**0.5 - 4 / (3 * math.pi)) * math.pi / 4
+)
+thickness_case(
+    "half_ball5_rim_round1_flat_in1",
+    _ball5_round,
+    [_i + 1 for _i, _f in enumerate(_ball5_round.Faces) if _f.Surface.TypeId == "Part::GeomPlane"],
+    -1.0,
+    "pass",
+    _wall,
+    fix_level=5,
+)
+# A cone open at its base, its tip consumed and the rest right: as before.
+thickness_case(
+    "cone_r6_h8_base_in1_tip_consumed",
+    Part.makeCone(6, 0, 8),
+    [
+        _i + 1
+        for _i, _f in enumerate(Part.makeCone(6, 0, 8).Faces)
+        if _f.Surface.TypeId == "Part::GeomPlane"
+    ],
+    -1.0,
+    "pass",
+    6965 * math.pi / 144,
+    fix_level=5,
+)
+# And made where it was refused: a cylinder of 4 by 6 with its bottom rim rounded 1, open at its
+# top, walls of 1.2 and of 2 with the Intersection join. That join's first answer held the
+# round's offset (178.43 for 178.2761) and was called valid, so the Arc join's, which is right
+# and is taken where the two joins cannot differ, was never asked, and a later test refused.
+_cyl46 = Part.makeCylinder(4, 6)
+_cyl46_round = _cyl46.makeFillet(
+    1,
+    [
+        _e
+        for _e in _cyl46.Edges
+        if not _e.Degenerated
+        and _e.Curve.TypeId == "Part::GeomCircle"
+        and abs(_e.Curve.Center.z) < 1e-9
+    ],
+)
+_top = [
+    _i + 1
+    for _i, _f in enumerate(_cyl46_round.Faces)
+    if _f.Surface.TypeId == "Part::GeomPlane" and abs(_f.CenterOfMass.z - 6) < 1e-9
+]
+for _t in (1.2, 2.0):
+    thickness_case(
+        "cylinder_r4_h6_rim_round1_top_in%g_inter_join" % _t,
+        _cyl46_round,
+        _top,
+        -_t,
+        "pass",
+        _cyl46_round.Volume - math.pi * (4 - _t) ** 2 * (6 - _t),
+        join=2,
+        fix_level=5,
+    )
+
+# Open, and not this fix's: a face consumed in part whose answer is wrong. A ring of 10 and 3
+# grown by more than 7 closes its hole. The answer is one face and called valid, and short of
+# the right one, the disc of 3 + d about (10, 0) right of the axis, turned about it: 20135.9669
+# for 20136.0145 by 7.1, 23884.4427 for 23900.0064 by 8, 33359.2629 for 33618.9272 by 10, at
+# every level; up to 7 it is right.
+_at_level(
+    5,
+    offset_case,
+    "ring_r10_r3_offset_out10_hole_closed",
+    Part.makeTorus(10, 3),
+    10.0,
+    "xfail",
+    33618.9272,
+    exact=False,
+)
+
+
 counts = {}
 for _, verdict, _ in results:
     counts[verdict] = counts.get(verdict, 0) + 1
