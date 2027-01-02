@@ -1571,6 +1571,58 @@ def ring_box():
 
 guarded(ring_box)
 
+# LAST, because a kernel before the fix does not get past them (no FAIL is
+# printed): a shape of splines that carries a mesh, converted to splines again
+# or stretched again by a general transformation. The conversion took the
+# copy of the mesh for a new face, which was made without a surface: a box
+# came back with six faces that have none, a cylinder, a ball and a ring
+# did not come back at all. Each is asked valid and to measure as the same
+# run without the mesh does. README.md, "A face that only gets a new mesh";
+# models/nurbs_mesh_face.cpp has the same runs and a face that is a mesh only.
+def nurbs_with_a_mesh():
+    V = App.Vector
+    stretch = App.Matrix()
+    stretch.scale(V(1, 2, 3))
+    back = App.Matrix()
+    back.scale(V(1, 0.5, 1.0 / 3.0))
+
+    def row(name, got, want):
+        ok = (
+            got.isValid()
+            and len(got.Faces) == len(want.Faces)
+            and abs(got.Volume - want.Volume) <= 1e-9 * want.Volume
+            and abs(got.Area - want.Area) <= 1e-9 * want.Area
+        )
+        report(
+            "nurbs mesh " + name,
+            ok,
+            "volume %.6f (%.6f) area %.6f (%.6f) valid %s, %d faces (%d)"
+            % (
+                got.Volume,
+                want.Volume,
+                got.Area,
+                want.Area,
+                got.isValid(),
+                len(got.Faces),
+                len(want.Faces),
+            ),
+        )
+
+    for name, prim in (
+        ("box", Part.makeBox(4, 5, 6)),
+        ("cylinder", Part.makeCylinder(3, 8)),
+        ("ball", Part.makeSphere(5)),
+        ("ring", Part.makeTorus(8, 2)),
+    ):
+        plain = prim.transformGeometry(stretch)
+        meshed = prim.transformGeometry(stretch)
+        meshed.tessellate(0.05)
+        row(name + "_converted_again", meshed.toNurbs(), plain.toNurbs())
+        row(name + "_stretched_back", meshed.transformGeometry(back), plain.transformGeometry(back))
+
+
+guarded(nurbs_with_a_mesh)
+
 failed = results.count(False)
 emit("---")
 emit("summary: PASS=%d%s" % (results.count(True), "  FAIL=%d" % failed if failed else ""))

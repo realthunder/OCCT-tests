@@ -2212,3 +2212,59 @@ is not cut out (common 0 for 0.242876; turned the same pair is right).
 For the thin rings among the `ring cap` rows the cut and the fuse are
 asked to agree with the common within 0.02 only, for the second of these.
 
+## A face that only gets a new mesh (`8605002171`, 2027-01-02)
+
+**Symptom.** A shape whose faces are splines and that carries a mesh does
+not survive a second conversion to splines: a box stretched (1, 2, 3) by a
+general transformation, meshed, and converted again
+(`BRepBuilderAPI_NurbsConvert`) or stretched again
+(`BRepBuilderAPI_GTransform`, which converts first) comes back with six
+faces that have no surface, which nothing that works on a shape afterwards
+is prepared for; a cylinder, a ball and a ring the same way do not get
+through the conversion (`BRepTools_NurbsConvertModification::NewCurve2d`
+asks the seam's face for its surface). Without the mesh all of it works.
+The official 8.0.1 does the same. Every shape shown in a view carries a
+mesh, so FreeCAD meets it wherever a shape of splines is transformed with
+different factors along the axes.
+
+**Cause, traced.** `BRepTools_Modifier::Rebuild` makes a new face where the
+modification gives a new surface, and where it gives a new triangulation.
+For the second alone it makes the face "with bare triangulation"
+(`BRep_Builder::MakeFace(face, triangulation)`), which is meant for a face
+that is a mesh and nothing else. The conversion to splines gives no new
+surface for a face that is a spline already, but its `NewTriangulation`
+answered true for it, being the copy of the mesh; so such a face was made
+bare too. The seam's face of a cylinder, ball or ring is then asked for its
+surface's bounds; a box has no seam and is handed on broken.
+
+**Fix.** `NewTriangulation` and `NewPolygonOnTriangulation` of the
+conversion answer false for a face that has a surface and gets no new one,
+as its `NewPolygon` does for an edge that keeps its curve. Such a face is
+then what it is without a mesh: the same face, mesh and all, where nothing
+of it changes, and an empty copy where one of its edges does (the mesh is
+not carried to the copy; it is made again when asked for). One file of
+TKBRep, no header. Tried first and dropped: the Modifier making the new face
+with the old surface. `NewCurve2d` then takes the face for a converted one,
+computes its pcurves again, and the Modifier writes them to the edges that
+did not change, the input's own; a frozen input refuses that
+(`TopoDS_LockedShape`), so the box through a FreeCAD Link failed that way.
+
+**Cases.** `models/nurbs_mesh_face.cpp` (16 runs). In plain terms first,
+without a frozen shape: a box of splines with a mesh is converted, and the
+pcurves of its own edges are afterwards the curves they were, as many, with
+the same ranges and ends (24 on 24 edges, 48 held). For the box stretched
+(1, 2, 3) that holds on the kernel before as well; for the box converted to
+splines as it is, the kernel before does not get through the conversion
+and the dropped candidate fails ("the same curves 0"). Then box, cylinder, ball and
+ring, stretched, meshed at 0.05, then converted again and stretched back:
+every face has a surface, the result is valid, and volume, area and the
+greatest edge tolerance are those of the same run without the mesh
+(cylinder stretched back: 226.194671, 207.345115, 3.78e-07 both ways); the
+meshed shape itself is afterwards what it was and has its mesh; and a face
+that is two triangles and nothing else, converted and stretched: it stays
+without a surface and keeps its four nodes, on the kernel before and now.
+On the kernel before the model stops at its first run, "6 of 6 faces
+without a surface". `run_tests.py`, `nurbs mesh ...` (8 rows, last in the
+collection): the same four shapes through Part (`transformGeometry`,
+`tessellate`, `toNurbs`). They were not run on the kernel before, which
+does not get past them.
