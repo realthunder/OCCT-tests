@@ -1040,9 +1040,7 @@ def defeaturing_rounds():
             f for f in q.Faces if not any(f.Surface.TypeId == g.Surface.TypeId for g in s.Faces)
         ]
 
-    def case(
-        name, s, r, test, right=None, turn=None, keep=None, chamfer=False, invalid=False, pick=None
-    ):
+    def case(name, s, r, test, right=None, turn=None, keep=None, chamfer=False, pick=None):
         name = "defeature " + name
         try:
             es = edges(s, test)
@@ -1059,12 +1057,7 @@ def defeaturing_rounds():
                 report(name, False, "no face to remove")
                 return
             d = q.defeaturing(fs)
-            good = abs(d.Volume - want) <= 1e-6 * max(1.0, want)
-            if invalid:
-                # as it is: the right solid, and not valid (README.md)
-                ok = good and not d.isValid()
-            else:
-                ok = good and d.isValid()
+            ok = abs(d.Volume - want) <= 1e-6 * max(1.0, want) and d.isValid()
             report(
                 name,
                 ok,
@@ -1313,14 +1306,84 @@ def defeaturing_rounds():
     except Exception as e:
         report(name, False, "raised: " + " ".join(str(e).split())[:70])
 
-    # as it is: the right solid, called not valid -- the step that unifies
-    # faces at the end leaves a sphere's seam with a wrong flag (README.md)
+    # the right solid, called not valid until the step that unifies faces at
+    # the end kept a sphere's seam edge its flags (unify_with_edges below)
     tdome = Part.makeCylinder(5, 10).fuse(Part.makeSphere(5, V(0, 0, 10))).removeSplitter()
-    case("tangent_dome_foot_invalid_as_it_is", tdome, 1, rim(0, 5), invalid=True)
-    case("domed_post_foot_invalid_as_it_is", post, 1, rim(0, 4), invalid=True)
+    case("tangent_dome_foot", tdome, 1, rim(0, 5))
+    case("domed_post_foot", post, 1, rim(0, 4))
 
 
 guarded(defeaturing_rounds)
+
+
+# ShapeUpgrade_UnifySameDomain with edges gave a right solid that is called
+# not valid: the unifier's context copies an edge whose vertex it replaces,
+# and the copy of a sphere's seam above the middle (a circle whose range
+# begins at the end of its period, or beyond) lost SameRange and
+# SameParameter; nothing put it right after the last step. README.md,
+# "UnifySameDomain: an edge left without its flags".
+def unify_with_edges():
+    V = App.Vector
+
+    def above(R, zc, zcut):
+        far = Part.makeBox(4 * R, 4 * R, 4 * R, V(-2 * R, -2 * R, zcut))
+        return Part.makeSphere(R, V(0, 0, zc)).common(far)
+
+    def below(R, zc, zcut):
+        far = Part.makeBox(4 * R, 4 * R, 4 * R, V(-2 * R, -2 * R, zcut - 4 * R))
+        return Part.makeSphere(R, V(0, 0, zc)).common(far)
+
+    def row(name, s, faces, edges):
+        name = "unify " + name
+        try:
+            u = Part.ShapeUpgrade.UnifySameDomain(s, True, True, False)
+            u.build()
+            r = u.shape()
+            ok = (
+                r.isValid()
+                and abs(r.Volume - s.Volume) <= 1e-6 * s.Volume
+                and (len(r.Faces), len(r.Edges)) == (faces, edges)
+            )
+            report(
+                name,
+                ok,
+                "%.6f (%.6f), valid %s, %d faces %d edges (%d %d)"
+                % (r.Volume, s.Volume, r.isValid(), len(r.Faces), len(r.Edges), faces, edges),
+            )
+        except Exception as e:
+            report(name, False, "raised: " + " ".join(str(e).split())[:70])
+
+    c1 = Part.makeCylinder(5, 4)
+    c2 = Part.makeCylinder(5, 6, V(0, 0, 4))
+    row("two_cylinders_half_ball_up", c1.fuse(c2).fuse(above(5, 10, 10)), 3, 5)
+    c2t = Part.makeCylinder(5, 6, V(0, 0, 4))
+    c2t.rotate(V(0, 0, 0), V(0, 0, 1), 70)
+    row("two_cylinders_seams_apart_half_ball_up", c1.fuse(c2t).fuse(above(5, 10, 10)), 3, 8)
+    # the half below the middle: the seam's range begins inside the circle's
+    row("two_cylinders_half_ball_down", c1.fuse(c2).fuse(below(5, 0, 0)), 3, 5)
+    e1 = Part.makeCylinder(4, 3)
+    e2 = Part.makeCylinder(4, 3, V(0, 0, 3))
+    row("two_cylinders_cap_up", e1.fuse(e2).fuse(above(5, 3, 6)), 3, 5)
+    row("two_cylinders_cap_down", e1.fuse(e2).fuse(below(5, 3, 0)), 3, 5)
+    low = Part.makeCylinder(4, 3, V(0, 0, -6))
+    slab = above(5, 0, -3).common(Part.makeBox(20, 20, 6, V(-10, -10, -3)))
+    top = Part.makeCylinder(4, 3, V(0, 0, 3))
+    row("cylinder_ball_slice_cylinder", low.fuse(slab).fuse(top), 5, 7)
+    b = Part.makeBox(10, 10, 5, V(-10, -5, 0)).fuse(Part.makeBox(10, 10, 5, V(0, -5, 0)))
+    row("two_boxes_half_ball_up", b.fuse(above(3, 5, 5)), 7, 15)
+    row("two_boxes_ball_sunk", b.fuse(Part.makeSphere(3, V(0, 0, 6))), 7, 15)
+    for ang in (40, 180):
+        hb = above(5, 10, 10)
+        hb.rotate(V(0, 0, 0), V(0, 0, 1), ang)
+        row("two_cylinders_half_ball_up_turned_%d" % ang, c1.fuse(c2).fuse(hb), 3, 6)
+    t = Part.makeTorus(8, 2).common(Part.makeBox(40, 40, 10, V(-20, -20, 0)))
+    ring = Part.makeCylinder(10, 3, V(0, 0, -3)).cut(Part.makeCylinder(6, 3, V(0, 0, -3)))
+    ring2 = Part.makeCylinder(10, 3, V(0, 0, -6)).cut(Part.makeCylinder(6, 3, V(0, 0, -6)))
+    row("two_rings_half_torus_up", ring.fuse(ring2).fuse(t), 4, 7)
+    row("two_cylinders_cone_up", c1.fuse(c2).fuse(Part.makeCone(5, 0, 6, V(0, 0, 10))), 3, 5)
+
+
+guarded(unify_with_edges)
 
 failed = results.count(False)
 emit("---")

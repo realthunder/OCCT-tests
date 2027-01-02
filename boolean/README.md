@@ -2017,20 +2017,17 @@ rounded box's rim and the round of a domed post hanging under it:
 rounding (a cone's foot round removed after a STEP round trip, flat and
 tall, and the tall cone's face ending 1e-8 or 5e-8 beyond the tip, or 1e-8
 short of it); and the two of the next paragraph. On `0e947a3700` 26 pass
-and 33 fail; now 59.
+and 33 fail; with this fix 59, the last two as "right, and not valid".
 
 ![Half a ball and a domed post, the round removed: before and now](models/pictures/defeature_ball.png)
 
-**As it is: the right solid, called not valid.** A cylinder with half a
-ball on it (tangent), or the post above, the round at its FOOT removed: the
-solid is right (1047.197551, 356.047167) and valid until the last step, and
-not valid after it. The last step is `ShapeUpgrade_UnifySameDomain`, which
-leaves a sphere's seam edge with a wrong same-range flag where it unifies
-edges. Without Defeaturing: two cylinders one on the other and half a ball
-on top, fused and not refined, then unified with edges: not valid, in
-official OCCT as well; unified without edges, or refined by the program's
-own Refine: valid. Two rows named `..._invalid_as_it_is` hold it, and turn
-red when it is mended.
+**The right solid, called not valid.** A cylinder with half a ball on it
+(tangent), or the post above, the round at its FOOT removed: the solid was
+right (1047.197551, 356.047167) and valid until the last step, and not
+valid after it. That was no fault of Defeaturing: its last step is
+`ShapeUpgrade_UnifySameDomain`, and the section below mends it. The two
+rows (`tangent_dome_foot`, `domed_post_foot`) held it as it was and are
+plain rows since.
 
 **Validation** (Linux x86-64, on `0e947a3700`). The 59 rows; the boolean
 collection 203 (144 + 59), no earlier row changed; the everyday shapes, 77
@@ -2069,3 +2066,74 @@ history per feature that has a first attempt. Taken again on it, the box
 busier (load 1.2 to 2): the plate 1941 ms before and 1973 ms now (rounds:
 1941 to 2261 before, 1973 to 2009 now); a rounded box's whole top rim, the
 first attempt taken, 33.0 and 33.8 ms.
+
+## UnifySameDomain: an edge left without its flags (`35dc7da848`, 2027-01-02)
+
+**The symptom.** `ShapeUpgrade_UnifySameDomain` with edges (Part's
+`ShapeUpgrade.UnifySameDomain`, and the last step of Defeaturing) gave a
+right solid that `BRepCheck` calls not valid: two cylinders one on the
+other with half a ball on top, fused and not refined, then unified; the
+same with a cap of a ball. Unified without edges, or refined by the
+program's own Refine: valid. Official OCCT 8.0.1 gives the same not valid
+solid for the half ball. With the half ball or the cap BELOW the cylinders:
+valid, always.
+
+**The cause, traced** by breakpoints on the two flag setters and a print.
+The unifier's context copies an edge whose vertex it has replaced, and
+`ShapeBuild_Edge::CopyRanges` clears `SameRange` and `SameParameter` of the
+copy where the range of a periodic 3D curve begins at the end of its period
+or beyond. A sphere's seam is a circle from 1.5 pi to 2.5 pi, so the part
+of it above the middle begins exactly there. For half a ball (2 pi to
+2.5 pi) nothing is moved and the flags are cleared all the same. For a cap
+(beyond 2 pi) the 3D range is moved back by a period while the pcurves,
+lines on the sphere, keep theirs: the flags are rightly cleared, the ranges
+are a period apart. In both the geometry is right (3D curve against pcurve
+2e-15). `ShapeFix_Face` puts edges right before the unifier's last `Apply`;
+nothing did after it, and a cleared flag is an error to `BRepCheck`.
+
+**The fix**, at the end of `ShapeUpgrade_UnifySameDomain::Build`, in the
+.cxx alone. Where every edge of the input holds both flags, an edge of the
+result that shares its curves with no edge of the input and lacks a flag
+gets `BRepLib::SameRange` and `BRepLib::SameParameter`, in place, so the
+unifier's history names the edge as before. The two calls run on a copy of
+the edge first: where that would leave a tolerance above the edge's own and
+above the largest of the input's edges (or 1e-4 where that is less), the
+edge is left as it is: a solid called not valid, as before, and no loose
+edge called valid. An input that has edges without their flags already (an
+import) comes out exactly as before. The result is asked first whether it
+has such an edge at all, so a call that leaves none pays one pass over the
+result's edges. `ShapeBuild_Edge::CopyRanges` is not
+changed, so every other caller of the shape healing gets what it got; the
+half ball's needless clearing there is known, and harmless after this.
+
+No fix level: the solid is the same solid, and valid.
+
+**The cases.** `run_tests.py`, `unify_with_edges`, 12 rows named
+`unify ...`: a fused solid unified with edges, valid, its volume kept, and
+as many faces and edges as expected. Two cylinders with half a ball or a
+cap on top (the two that were not valid); the same below; the cylinders'
+seams apart; the half ball turned 40 and 180 degrees; a slice of a ball
+between two cylinders; two boxes with half a ball, and with a ball sunk in;
+two rings with half a torus; two cylinders with a cone. And the two rows of
+Defeaturing above. On `971b6efa62` 67 of the 71 rows of both pass; now 71.
+
+**Validation** (Linux x86-64, the toolkit alone rebuilt on `971b6efa62`).
+The 71 rows; the boolean collection 215 (203 + 12), no earlier row changed;
+the thickness collection 1309, the fillet collection 1058 and 2 expected
+failures at the default level and the same rows at level 4, the draft
+collection 105, none changed; the everyday shapes, 77 lines as before;
+Part's and PartDesign's suites, 1766 tests with the one known failure; the
+bench, 714 cases against the kernel before, case by case: none changed.
+
+The edge taken back, shown by a build that makes every trial's tolerance
+too large: the twelve `unify` cases come out word for word as on
+`971b6efa62`, the two not valid among them. The history, by a driver that
+asks the unifier for the image of every face and edge of three of the
+inputs: the same lines as on `971b6efa62`, no image outside the result,
+and no edge of the result without a flag where there was one. In the rows
+a build that prints counts 2 edges put right, their tolerance unchanged
+(1e-7), and none left.
+
+Cost, on a plate of 999 faces in which the unifier finds nothing to join,
+least of several runs: 23.9 ms on `971b6efa62`, 24.4 ms now, within the
+scatter of either (23.9 to 25.6 and 24.4 to 24.6).
