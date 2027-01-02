@@ -2211,6 +2211,13 @@ near face has four section curves and the fourth gets no edge, so the cap
 is not cut out (common 0 for 0.242876; turned the same pair is right).
 For the thin rings among the `ring cap` rows the cut and the fuse are
 asked to agree with the common within 0.02 only, for the second of these.
+Measured on the thin ring at 12 degrees: the ring's face with the hole
+(area 3943.968922) and the cap (3.871382) have together 3947.840304 of the
+ring's 3947.841760, and the cut (9869.352090) and the common (0.240546) are
+together 0.011765 short of the ring (9869.604401). The plain integration
+and Gauss-Kronrod give the same figures, so the two pieces do not make up
+the ring's face: area is missing, not integrated wrongly. Where it is lost
+is not traced.
 
 ## A face that only gets a new mesh (`8605002171`, 2027-01-02)
 
