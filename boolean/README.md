@@ -2137,3 +2137,78 @@ a build that prints counts 2 edges put right, their tolerance unchanged
 Cost, on a plate of 999 faces in which the unifier finds nothing to join,
 least of several runs: 23.9 ms on `971b6efa62`, 24.4 ms now, within the
 scatter of either (23.9 to 25.6 and 24.4 to 24.6).
+
+## The box of a ring (`a1c6ad3792`, 2027-01-02)
+
+**Symptom.** A ring of radii 10 and 9 turned 67.5 degrees about Y, and a
+block 2 x 2 x 2 reaching 0.14 into it at its farthest point along X: the
+common is empty, the cut takes nothing and the fuse comes without the
+block, each called valid. The same two shapes turned back together, the
+ring along Z, give 0.466847, 15988.292281 and 15996.292282. The official
+8.0.1 does the same, line for line. Apart from that a ring's box was
+simply wrong: a ring 20 and 5 measured 54.12 across for 50, a box
+100 x 70 x 30 with rounded upright and bottom edges 101.318 x 71.318, a
+fat ring turned 12.66 to one side where it reaches 12.83, and a ring whose
+tube reaches across its axis (radii 5 and 10) lying along X 20 high for 30.
+
+**Cause, traced.** `BndLib::Add(gp_Torus, U1, U2, V1, V2)` took each
+circle about the axis by a polygon laid around it, 1 / cos(pi/8) of its
+radius, and the tube by points at the multiples of 45 degrees; for a ring
+whose tube reaches across its axis it took the box of one along Z whatever
+its axis. No intersection is lost by that: the filler finds the same
+curves in both frames. But a boolean asks the box of each piece a face is
+split into, and `BOPAlgo_Tools::ClassifyFaces` takes a piece for inside a
+solid only where the piece's box meets the solid's. The piece here is the
+cap the block bites out of the ring, some twenty degrees around the tube
+between two multiples of 45; the box it got did not hold it. The proof is
+an experiment on the kernel before: in a debugger, the box of a ring's
+part replaced by the right one (dense samples) for one caller at a time.
+For `ClassifyFaces` alone the common is right (0.466847; for a ring 20 and
+5 with the block 30 degrees up the tube 0.242876); for either of the two
+other callers that ask such a box (`IntTools_Context::BndBox`,
+`BOPAlgo_BuilderSolid::PerformAreas`) alone, or with the whole face's box
+right for every caller, it stays empty.
+
+**Fix.** The box is exact, for any two radii, whole or in part. Along an
+axis of which the ring's own axes have a, b and c a point of the patch is
+O + (Ra + Ri cos v) g + Ri c sin v, g = a cos u + b sin u; g runs over an
+interval as u runs over its range, the patch is greatest and least at an
+end of it, and there it is O + Ra g + Ri hypot(g, c) cos(v - atan2(c, g)).
+A whole ring reaches Ra hypot(a, b) + Ri to either side. The ring's
+`BoxOptimal` is its `Box`. Two files of TKGeomBase, no header.
+
+**Cases** (27 rows). `ring box ...` (17): the shape's box against a truth
+that does not come from the kernel's boxes: seven whole rings by the
+closed form (along Z, turned, fat and turned, standing, the tube reaching
+the axis, two with the tube across it), eight random parts of rings
+against the farthest points of the face found by samples and four finer
+passes, the rounded box straight (100 x 70 x 30) and turned (its round
+faces and corners). `ring cap ...` (10): five pairs of a ring and a block,
+each with the ring along Z and turned: the common against a count of
+400000 random points in the block tested by the ring's closed form, and
+what the cut takes and the fuse shares against the common. On the kernel
+before 5 of the 27 pass, the five pairs along Z; the same five turned
+give a common of 0, and no box is right.
+
+**Validation.** 6800 random patches (rings, the tube touching the axis,
+the tube across it; plain, spans of 1e-6, over the seam, more than a turn,
+ends the other way round, whole, ends not finite; turned and left-handed),
+241 x 241 samples each: before, a sample up to 1.39 (Ra + Ri) outside the
+box and the box up to 1.5 (Ra + Ri) beyond the patch; now 4.4e-14 and
+1.4e-4, the second being the samples' own coarseness. 1000 random pairs
+of a ring and a tool (block, ball, pin, cylinder, another ring; 0.005 to
+1 deep), each along Z and again turned and moved at random, judged against
+a count of a million points: along Z 994 right before and after, every
+line the same; turned 960 right before, 994 after; 34 from wrong to right,
+none from right to wrong.
+
+**Open, not this fix** (the same on both kernels, in both frames): of the
+1000 pairs six stay wrong. Three have no common at all (a pin 0.005 deep
+in a thin ring, a ball and a block in a fat one). In three the common is
+right and the cut takes more than it (0.0346 for 0.0290). And a ring 20
+and 5 along Z with a block tilted 30 degrees up the tube: the block's
+near face has four section curves and the fourth gets no edge, so the cap
+is not cut out (common 0 for 0.242876; turned the same pair is right).
+For the thin rings among the `ring cap` rows the cut and the fuse are
+asked to agree with the common within 0.02 only, for the second of these.
+

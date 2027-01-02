@@ -1385,6 +1385,192 @@ def unify_with_edges():
 
 guarded(unify_with_edges)
 
+# The box of a ring. BndLib took each circle about a ring's axis by a polygon
+# laid around it (1 / cos(pi/8) of its radius) and the tube by points at the
+# multiples of 45 degrees: a ring's box was 8% of its radius too large, and
+# too small where the ring is fat and turned; a ring whose tube reaches
+# across its axis had the box of one along Z whichever way it lay. A boolean
+# asks the box of each piece a face is split into and takes a piece for
+# inside a solid only where the two boxes meet (BOPAlgo_Tools::ClassifyFaces):
+# the cap a tool bites out of a ring between two multiples of 45 degrees
+# around the tube had the box of its rim, without its bulge, so the common
+# came out empty, the cut took nothing and the fuse lost the tool, each
+# called valid. README.md, "The box of a ring".
+def ring_box():
+    import math
+    import random
+
+    V = App.Vector
+
+    def far(face, axis):
+        # the farthest point of a face along an axis: samples of its surface,
+        # then four finer passes about the best
+        u1, u2, v1, v2 = face.ParameterRange
+        cu, cv, du, dv = (u1 + u2) / 2, (v1 + v2) / 2, u2 - u1, v2 - v1
+        best = None
+        for n in (40, 20, 20, 20, 20):
+            for i in range(n + 1):
+                u = min(max(cu - du / 2 + du * i / n, u1), u2)
+                for j in range(n + 1):
+                    v = min(max(cv - dv / 2 + dv * j / n, v1), v2)
+                    val = face.valueAt(u, v).dot(axis)
+                    if best is None or val > best[0]:
+                        best = (val, u, v)
+            cu, cv, du, dv = best[1], best[2], du / 10, dv / 10
+        return best[0]
+
+    def sampled(faces):
+        lo, hi = [], []
+        for k in range(3):
+            axis = V(*[1.0 if i == k else 0.0 for i in range(3)])
+            hi.append(max(far(f, axis) for f in faces))
+            lo.append(-max(far(f, axis * -1) for f in faces))
+        return lo + hi
+
+    def box_row(name, shape, want, tol=1e-7):
+        name = "ring box " + name
+        b = shape.BoundBox
+        got = [b.XMin, b.YMin, b.ZMin, b.XMax, b.YMax, b.ZMax]
+        worst = max(abs(g - w) for g, w in zip(got, want))
+        report(
+            name,
+            worst <= tol,
+            "%.6f x %.6f x %.6f (%.6f x %.6f x %.6f), off by at most %.2g"
+            % (
+                b.XLength,
+                b.YLength,
+                b.ZLength,
+                want[3] - want[0],
+                want[4] - want[1],
+                want[5] - want[2],
+                worst,
+            ),
+        )
+
+    def whole(Ra, Ri, at, z):
+        # a whole ring reaches Ra hypot(a, b) + Ri to either side along an
+        # axis of which its own two in-plane axes have a and b
+        z = V(z).normalize()
+        half = [Ra * math.sqrt(max(0.0, 1 - c * c)) + Ri for c in (z.x, z.y, z.z)]
+        return Part.makeTorus(Ra, Ri, at, z), [
+            at.x - half[0],
+            at.y - half[1],
+            at.z - half[2],
+            at.x + half[0],
+            at.y + half[1],
+            at.z + half[2],
+        ]
+
+    box_row("ring_along_z", *whole(20, 5, V(0, 0, 0), V(0, 0, 1)))
+    box_row("ring_turned", *whole(20, 5, V(3, -4, 5), V(1, 2, 3)))
+    t = math.radians(67.5)
+    box_row("fat_ring_turned", *whole(10, 9, V(0, 0, 0), V(math.sin(t), 0, math.cos(t))))
+    box_row("ring_standing", *whole(20, 5, V(0, 0, 0), V(1, 0, 0)))
+    box_row("tube_to_the_axis_turned", *whole(10, 10, V(0, 0, 0), V(math.sin(t), 0, math.cos(t))))
+    box_row("spindle_along_x", *whole(5, 10, V(0, 0, 0), V(1, 0, 0)))
+    box_row("spindle_turned", *whole(5, 10, V(1, 2, 3), V(math.sin(t), 0, math.cos(t))))
+
+    # parts of a ring: the ring's face alone against its own sampled points
+    rnd = random.Random(1692)
+    for k in range(8):
+        Ra = 5 + 15 * rnd.random()
+        Ri = Ra * (0.1 + 0.85 * rnd.random())
+        a1 = -180 + 300 * rnd.random()
+        a2 = a1 + (3 + 50 * rnd.random() if k % 2 else 40 + 200 * rnd.random())
+        ang = 5 + 40 * rnd.random() if k % 3 == 0 else 60 + 280 * rnd.random()
+        z = V(rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-1, 1))
+        s = Part.makeTorus(
+            Ra, Ri, V(rnd.uniform(-9, 9), rnd.uniform(-9, 9), 0), z, a1, min(a2, 180), ang
+        )
+        f = [f for f in s.Faces if f.Surface.TypeId == "Part::GeomToroid"][0]
+        box_row("part_%d" % k, f, sampled([f]))
+
+    b = Part.makeBox(100, 70, 30)
+    b = b.makeFillet(
+        8, [e for e in b.Edges if abs(e.Vertexes[0].Point.z - e.Vertexes[1].Point.z) > 29]
+    )
+    b = b.makeFillet(3, [e for e in b.Edges if all(abs(v.Point.z) < 1e-9 for v in e.Vertexes)])
+    box_row("rounded_box", b, [0, 0, 0, 100, 70, 30])
+    bt = b.copy()
+    bt.rotate(V(0, 0, 0), V(1, 2, 3), 40)
+    # a rounded box is convex: along any axis its farthest point is on a
+    # round face or at a corner
+    curved = [f for f in bt.Faces if f.Surface.TypeId != "Part::GeomPlane"]
+    want = sampled(curved)
+    for v in bt.Vertexes:
+        c = (v.Point.x, v.Point.y, v.Point.z)
+        want = [min(w, x) for w, x in zip(want[:3], c)] + [max(w, x) for w, x in zip(want[3:], c)]
+    box_row("rounded_box_turned", bt, want)
+
+    # the cap: a ring turned about Y and a block reaching `depth` into it at
+    # its farthest point along X, and the same two turned back together so
+    # that the ring lies along Z. The volume the two share by a count of
+    # random points in the block, tested by the ring's closed form.
+    # What the cut takes and what the fuse shares are asked to be the common's
+    # volume within `same`. For the thin ring that is wide: there the two are
+    # up to 0.012 above the common on either kernel, in either frame, which is
+    # another matter and open (README.md).
+    def cap_rows(name, Ra, Ri, deg, depth, same=1e-5):
+        t = math.radians(deg)
+        p = V(Ra * math.cos(t) + Ri, 0, -Ra * math.sin(t))
+        at = V(p.x - depth, -1, p.z - 1)
+        rnd = random.Random(int(deg * 10) + int(Ra))
+        count, inside = 400000, 0
+        ct, st = math.cos(t), math.sin(t)
+        for _ in range(count):
+            # only the slab of the block that can reach the ring
+            x, y, z = (
+                at.x + 2 * depth * rnd.random(),
+                at.y + 2 * rnd.random(),
+                at.z + 2 * rnd.random(),
+            )
+            xr, zr = x * ct - z * st, x * st + z * ct
+            if (math.hypot(xr, y) - Ra) ** 2 + zr * zr <= Ri * Ri:
+                inside += 1
+        slab = 2 * depth * 4.0
+        counted = slab * inside / count
+        sigma = slab * math.sqrt(max(inside, 1) * (1 - inside / count)) / count
+        ring0 = Part.makeTorus(Ra, Ri)
+        ring = ring0.copy()
+        ring.rotate(V(0, 0, 0), V(0, 1, 0), deg)
+        tool = Part.makeBox(2, 2, 2, at)
+        tool0 = tool.copy()
+        tool0.rotate(V(0, 0, 0), V(0, 1, 0), -deg)
+        tol = 5 * sigma + 1e-6
+        for frame, r, b in (("along_z", ring0, tool0), ("turned", ring, tool)):
+            try:
+                c, k, f = r.common(b), r.cut(b), r.fuse(b)
+                took, shared = r.Volume - k.Volume, r.Volume + b.Volume - f.Volume
+                ok = (
+                    c.isValid()
+                    and k.isValid()
+                    and f.isValid()
+                    and abs(c.Volume - counted) <= tol
+                    and abs(took - c.Volume) <= same
+                    and abs(shared - c.Volume) <= same
+                )
+                report(
+                    "ring cap %s_%s" % (name, frame),
+                    ok,
+                    "common %.6f, the cut takes %.6f, the fuse shares %.6f (counted %.6f +- %.6f)"
+                    % (c.Volume, took, shared, counted, sigma),
+                )
+            except Exception as e:
+                report(
+                    "ring cap %s_%s" % (name, frame),
+                    False,
+                    "raised: " + " ".join(str(e).split())[:70],
+                )
+
+    cap_rows("fat_ring_67", 10, 9, 67.5, 0.14)
+    cap_rows("fat_ring_22", 10, 9, 22.5, 0.1)
+    cap_rows("thin_ring_67", 20, 5, 67.5, 0.1, 0.02)
+    cap_rows("thin_ring_12", 20, 5, 12.0, 0.1, 0.02)
+    cap_rows("fat_ring_80", 10, 9, 80.0, 0.05)
+
+
+guarded(ring_box)
+
 failed = results.count(False)
 emit("---")
 emit("summary: PASS=%d%s" % (results.count(True), "  FAIL=%d" % failed if failed else ""))
