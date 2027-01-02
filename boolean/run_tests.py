@@ -1571,6 +1571,41 @@ def ring_box():
 
 guarded(ring_box)
 
+# The optimal box of a spline surface holds the surface: a ball r 5 stretched
+# (1, 2, 3) along the axes is 10 x 20 x 30 about the origin, and its optimal
+# box began at x -4.956576. The search for the true extreme was not started
+# where the extreme by samples lies midway between two equal grid points.
+# Against the exact size, and turned a quarter about Z (then it was y that
+# was short). README.md, "The optimal box of a surface is not short";
+# models/optimal_box_surface.cpp counts 2000 spline surfaces.
+def optimal_box():
+    V = App.Vector
+    stretch = App.Matrix()
+    stretch.scale(V(1, 2, 3))
+    for name, turn in (("along_x", 0.0), ("quarter_turn", 90.0)):
+        ball = Part.makeSphere(5)
+        ball.rotate(V(0, 0, 0), V(0, 0, 1), turn)
+        b = ball.transformGeometry(stretch).optimalBoundingBox(False, False)
+        got = (b.XMin, b.YMin, b.ZMin, b.XMax, b.YMax, b.ZMax)
+        want = (-5.0, -10.0, -15.0, 5.0, 10.0, 15.0)
+        short = max(
+            max(g - w for g, w in zip(got[:3], want[:3])),
+            max(w - g for g, w in zip(got[3:], want[3:])),
+        )
+        wide = max(
+            max(w - g for g, w in zip(got[:3], want[:3])),
+            max(g - w for g, w in zip(got[3:], want[3:])),
+        )
+        report(
+            "optimal box stretched_ball_" + name,
+            short < 1e-6 and wide < 1e-5,
+            "x %.6f..%.6f y %.6f..%.6f z %.6f..%.6f, short by %.6f (10 x 20 x 30 about the origin)"
+            % (got[0], got[3], got[1], got[4], got[2], got[5], max(short, 0.0)),
+        )
+
+
+guarded(optimal_box)
+
 # LAST, because a kernel before the fix does not get past them (no FAIL is
 # printed): a shape of splines that carries a mesh, converted to splines again
 # or stretched again by a general transformation. The conversion took the

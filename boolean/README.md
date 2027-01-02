@@ -2268,3 +2268,47 @@ without a surface". `run_tests.py`, `nurbs mesh ...` (8 rows, last in the
 collection): the same four shapes through Part (`transformGeometry`,
 `tessellate`, `toNurbs`). They were not run on the kernel before, which
 does not get past them.
+
+## The optimal box of a surface is not short (`c980a9ff89`, 2027-01-02)
+
+**Symptom.** `BRepBndLib::AddOptimal` gives a ball r 5 stretched (1, 2, 3)
+along the axes, which is 10 x 20 x 30 about the origin, a box from x
+-4.956576: 0.043 short on one side. Turned a quarter about Z before the
+stretch it is y that is short (-9.913151). The official 8.0.1 does the same.
+Found through FreeCAD: OpenSCAD's projection made its cutting plane from
+that box and lost a sliver of the section (area 157.003 for 157.080).
+
+**Cause, traced** (by replaying the routine with prints). The optimal box
+of a spline, Bezier or general surface (`GeomBndLib_BSplineSurface`,
+`_BezierSurface`, `_OtherSurface`, `BoxOptimal`) takes least and greatest
+over a grid of samples and the midpoints between them, and then starts a
+search for the true extreme around every grid point whose value is within
+the largest midpoint deflection of that extreme. "Within" was "less than".
+On the stretched ball (18 x 12 samples) the least x is a midpoint value, its
+two neighbours on the grid have the same value, so they are exactly the
+deflection away, and that deflection (0.1018) is the surface's largest: no
+point qualifies, no search is started on that side. The other side lies on
+the seam, where four points qualify, and comes out 5.0.
+
+**Fix.** The comparison takes in the deflection itself, to the tolerance
+(`value - extreme < deflection + tolerance`), in the three surface
+routines. It can only start searches that were skipped: a box can come out
+larger by it, not smaller. Private sources, no header.
+
+**Cases.** `models/optimal_box_surface.cpp`: the ball, exact; 2000 spline
+surfaces (ball, ring, cylinder, cone, stretched along the axes and stretched
+turned, 200 each; 400 free surfaces through random points) against 300 x 300
+of their own points; 200 symmetric Bezier domes; 200 offset surfaces of
+balls along the axes (the general routine); 200 extruded arches. The kernel
+before: the ball short by 0.043424; 78 of the 2000 short, all of them balls
+along the axes, by up to 0.43% of the size; 28 of the 200 domes, by up to
+0.78%; offsets and arches not short. Now none. `run_tests.py`, `optimal box
+...` (2 rows): the ball and the ball turned a quarter, through Part.
+
+**Not changed, and why.** The same comparison stands in the curve routines
+(`GeomBndLib_SplineHelpers.pxx`, `_OtherCurve`, `_OtherCurve2d`). 2000
+circles stretched along the axes, whole and as symmetric arcs, and 200
+random spline edges: none short; they are left as they are. For the general
+surface routine no short case is known either (the 200 offsets); it is
+changed with the two others because it is the same loop.
+
