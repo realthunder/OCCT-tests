@@ -67,13 +67,13 @@ program that knows nothing of the fork gets.
 word "wrong": `measure.py` builds the case once more and asks the kernel's
 check.
 
-## What it says (2026-12-31)
+## What it says (2027-01-02)
 
 Upstream: OCCT 8.0.1 as conda-forge packages it (`occt 8.0.1`, with
-`ocp 8.0.1.2`). Fork: its kernel at `9db802ad6d`, in `LinkVibe-801`
-(13 commits on `456879b774`: turned conics and whole
-faces through STEP and IGES, the offset of shapes of planes, a feature up to
-a face of its base, and `LocOpe_BuildShape` on many faces), its
+`ocp 8.0.1.2`). Fork: its kernel at `0e947a3700`, the head of
+`LinkVibe-801` (nine commits on `ef9b64d545`: seven in the offset of a
+shape, on the wall at a curved opening and at a round as thick as itself,
+and two in chamfers), its
 libraries put into the same environment; they were built here with `-O2` and without link-time
 optimization, where the package of either kernel is built with `-O3` and
 with it. Both by the one command, one case at a time, on one Linux
@@ -85,8 +85,8 @@ the bench.
 
 | result, of 697 | upstream | fork |
 |---|---|---|
-| pass | 561 | 568 |
-| wrong, called valid | 34 | 27 |
+| pass | 561 | 569 |
+| wrong, called valid | 34 | 26 |
 | wrong, invalid | 5 | 3 |
 | refused | 82 | 87 |
 | crashed | 9 | 6 |
@@ -114,7 +114,7 @@ number is both:
 | primitives | 8 | 8 | 0 | 0 | 0 | 0 |
 | scale | 16 | 12 | 0 | 0 | 4 | 0 |
 | sew | 2 | 2 | 0 | 0 | 0 | 0 |
-| shell | 58 | 42 / 46 | 10 / 5 | 2 / 1 | 2 / 6 | 2 / 0 |
+| shell | 58 | 42 / 47 | 10 / 4 | 2 / 1 | 2 / 6 | 2 / 0 |
 | singular | 14 | 13 / 14 | 1 / 0 | 0 | 0 | 0 |
 | spline | 8 | 8 | 0 | 0 | 0 | 0 |
 | sweep | 17 | 17 | 0 | 0 | 0 | 0 |
@@ -126,12 +126,11 @@ What the fork lost against upstream: cases upstream passes and the fork
 does not.
 
 - `offset/rounded-hemisphere-shrunk-past-its-round`: refused
-- `shell/capsule-open-at-its-dome`: wrong, called valid
 - `shell/frustum-too-thick-to-hollow`: refused
 - `shell/round-consumed`: wrong, called valid
 
-Two of these are wrong and called valid, the kind that tells a user
-nothing; they come first in the work that is open. What the fork won:
+One of these is wrong and called valid, the kind that tells a user
+nothing; it comes first in the work that is open. What the fork won:
 
 - `fillet/nearly-flat-ridge`: upstream crashed
 - `offset/oblate-spheroid-grown`: upstream wrong, called valid
@@ -197,6 +196,13 @@ axis" on) as with the whole line; which of the seven does it was not asked.
 No other case of the 714 changes, in the offset of shapes of planes neither
 (`../thickness/README.md`, sec 127 to 130; `../flat/README.md`).
 
+Against `9db802ad6d` one more passes, `shell/capsule-open-at-its-dome`,
+wrong and called valid before and a pass on upstream: the fourth of the
+cases the fork had lost. It passes from the first four of the nine on
+(`../thickness/README.md`, sec 132 to 134), and in every whole run since;
+which of the four does it was not asked. No other case of the 714 changes
+over the nine commits.
+
 **How stable the lists are.** Every case named above, and the four that
 pass since `10fc40ab55`, was run three more times on the fork: the same
 result each time in all of them (the lists' cases on `16c79a6339`, the five
@@ -252,10 +258,11 @@ lands on `LinkVibe-801`; a branch that waits to land carries its own.
 | 2026-12-31 | `5e43cb2e01` | 566 | 561 | 4 | 10 | 1 |
 | 2026-12-31 | `456879b774` | 567 | 561 | 4 | 10 | 0 |
 | 2027-01-01 | `9db802ad6d` | 568 | 561 | 4 | 11 | 0 |
+| 2027-01-02 | `0e947a3700` | 569 | 561 | 3 | 11 | 0 |
 
 Each of these kernels was run before it landed; all of them are in
-`LinkVibe-801` now. Its head, `ef9b64d545`, is one commit on
-`9db802ad6d`, and the bench gives the same line for every case on it.
+`LinkVibe-801` now, and `0e947a3700` is its head. `ef9b64d545`, one
+commit on `9db802ad6d`, gave the same line for every case as that one.
 
 The one at the limit in the run of `5e43cb2e01` is
 `scale/plate-drilled-with-ten-thousand-holes`: 253 s in the run of
